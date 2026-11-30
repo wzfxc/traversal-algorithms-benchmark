@@ -1,0 +1,16 @@
+{
+  "name": "@pathfinding/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pathfinding/algorithms": "workspace:*",
+    "@pathfinding/experiments": "workspace:*",
+    "@pathfinding/graph": "workspace:*",
+    "@pathfinding/grid": "workspace:*",
+    "@pathfinding/shared": "workspace:*"
+  }
+}

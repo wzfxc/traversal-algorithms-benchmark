@@ -1,0 +1,32 @@
+{
+  "name": "pathfinding-thesis",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "dev": "node scripts/not-implemented.mjs dev 4",
+    "build": "node scripts/not-implemented.mjs build 4",
+    "test": "vitest run",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "node scripts/not-implemented.mjs db:migrate 4",
+    "db:sync-graphs": "node scripts/not-implemented.mjs db:sync-graphs 4",
+    "bench": "node scripts/not-implemented.mjs bench 7",
+    "data:build": "node scripts/not-implemented.mjs data:build 2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

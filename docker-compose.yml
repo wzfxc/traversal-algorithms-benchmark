@@ -1,0 +1,21 @@
+name: pathfinding
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: pathfinding
+      POSTGRES_PASSWORD: pathfinding
+      POSTGRES_DB: pathfinding
+    ports:
+      - '127.0.0.1:${DB_PORT:-5433}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pathfinding -d pathfinding']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:

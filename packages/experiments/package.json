@@ -1,0 +1,17 @@
+{
+  "name": "@pathfinding/experiments",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pathfinding/algorithms": "workspace:*",
+    "@pathfinding/graph": "workspace:*",
+    "@pathfinding/shared": "workspace:*"
+  }
+}

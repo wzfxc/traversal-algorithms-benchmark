@@ -1,0 +1,94 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project state
+
+Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real Ukrainian road graphs from OpenStreetMap, with the emphasis on reproducible benchmarks.
+
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **So far only the monorepo scaffold exists** (stage 1): every package is an empty stub, so the architecture below is the intended design. Update this file wherever the code diverges.
+
+## Workflow (SPEC §15–16)
+
+- [docs/PLAN.md](docs/PLAN.md) (in Ukrainian) tracks progress. Implement one stage at a time and show the result before starting the next; tick items only once verified and keep the progress table current. Its section on approved spec changes overrides SPEC.md.
+- After each stage: run lint, typecheck and tests; commit with a Conventional Commits message; report what was done, how to verify it and what comes next.
+- Ask the author when the spec is contradictory, infeasible or clearly improvable; do not change it silently. Decisions in §2 are fixed.
+- Justify any dependency or service outside the §3 stack. No Redis/BullMQ.
+- Code and identifiers in English; UI text in Ukrainian, all of it in a single dictionary file `uk.ts`.
+
+## Commands
+
+Node 26, pnpm 12.
+
+```bash
+pnpm install
+docker compose up -d db  # PostgreSQL on localhost:5433 (5432 is taken by a local install)
+pnpm test                # Vitest, all workspaces
+pnpm test packages/graph/src/foo.test.ts -t "name"   # one file / one test
+pnpm lint                # ESLint + Prettier check
+pnpm format              # Prettier write
+pnpm typecheck
+```
+
+Planned, not implemented yet (the pnpm scripts below exit with a pointer to their stage in docs/PLAN.md):
+
+```bash
+pnpm dev                 # api + web with hot reload
+pnpm build
+pnpm db:migrate
+pnpm db:sync-graphs      # *.meta.json -> `graphs` table
+pnpm data:build
+
+pnpm bench run --config experiments/main.yaml
+pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --repeats 5 --seed 42 --metric length
+pnpm bench list
+pnpm bench export <experimentId> --out results.csv
+pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16
+
+docker compose up        # web :3000, api :4000 (Swagger at /api/docs), db :5432
+docker compose run --rm pipeline build_city.py --city kyiv
+```
+
+Python (stage 2) will use pytest and ruff in `data-pipeline/`.
+
+TypeScript is pinned to 6.0 because typescript-eslint does not support 7. Packages export their TypeScript source directly (no build step). `tsconfig.base.json` has `types: []`; only `api`, `bench` and `experiments` get Node types, and ESLint forbids Node imports in the browser-reachable packages. Tests go in `{apps,packages}/*/{src,test}/**/*.test.ts`.
+
+## Architecture
+
+pnpm monorepo: `apps/{web,api,bench}`, `packages/{graph,algorithms,grid,shared,experiments}`, and a separate Python `data-pipeline/`.
+
+Data flow: Python (OSMnx, offline only) → `data/graphs/<id>.bin` + `<id>.meta.json` → TypeScript runtime reads them. PostgreSQL (Prisma) stores only graph metadata, experiments and results, never the graphs themselves.
+
+Package dependencies: `shared` ← `graph` ← `algorithms` ← (`api`, `bench`). `grid` depends on `graph` and `algorithms`. `web` imports only `shared` (types) and `grid` (maze generation and cell ↔ node mapping). `experiments` depends on `shared`, `graph` and `algorithms` and is used by `api` and `bench`. The main entry points of `graph`, `algorithms` and `grid` must stay browser-safe; file reading goes in a separate `./node` entry.
+
+Env: `.env.example` holds host values (database on `localhost`, local graphs path, a relative `GRAPHS_DIR` resolves from the repo root); `docker-compose.yml` overrides them for containers.
+
+Invariants that span several packages:
+
+- **Algorithms are written once**, in `packages/algorithms`, and used by both the API and the bench CLI. The frontend never searches, not even on the grid: it calls the API and replays the returned trace.
+- Algorithms are pure functions over the `Graph` interface with one shared signature, with no Fastify, Prisma or filesystem dependencies. Grids are built as an in-memory `Graph`, so the same code serves grids and roads (JPS is grid-only).
+- **Binary graph format** (CSR, little-endian, 64-byte header with magic `PFG1`, 8-byte aligned sections, SPEC §6) is written by Python and read zero-copy by `packages/graph`. A shared fixture file tests both sides; change writer, reader and fixture together.
+- The online `ExperimentRunner` in the API and the bench CLI must execute the same `runExperiment` code from `packages/experiments`. The queue is the `experiments` table.
+- API request/response schemas are Zod, in `packages/shared`, shared with the frontend. Errors are `{ error: { code, message } }`.
+- Searches in the API run in a `worker_threads` pool.
+
+## Rules that affect measurement validity
+
+- Hot loops allocate no per-node objects: typed arrays, a typed-array binary heap with lazy deletion, and a `SearchWorkspace` reused through a generation counter, used identically by every algorithm.
+- `trace: 'none'` (what benchmarks measure) must add no tracing overhead; stats counters are always collected.
+- With `metric: 'time'` the heuristic is distance divided by the graph's maximum speed (from `meta.json`), otherwise it is inadmissible.
+- DFS is iterative.
+- Benchmarks (SPEC §11.2): identical seeded pairs for all algorithms, warm-up, repeats with median and all samples stored, shuffled algorithm order per pair, `--expose-gc` with GC only between blocks, one worker for final timings, environment recorded. A cost mismatch with Dijkstra from an optimal algorithm stops the run.
+- TypeScript `strict`, no `any` in public interfaces. Each algorithm gets its own file with JSDoc (idea, complexity, guarantees, source); this feeds the thesis text, so keep the code readable.
+
+## Frontend constraints
+
+- MapLibre and deck.gl only in client components, loaded via `next/dynamic` with `ssr: false`.
+- Trace animation updates deck.gl attributes through `requestAnimationFrame`, not React state per event.
+- Page state (city, points, algorithms) lives in URL query parameters.
+- Algorithm colors come from one colorblind-safe palette in `shared`.
+- Show the "© OpenStreetMap contributors" attribution on maps (ODbL).
+
+## Out of scope
+
+Hosting/deployment (but keep everything configurable by environment variables), authentication, arbitrary user-requested cities, traffic, turn restrictions, public transport, mobile UI.

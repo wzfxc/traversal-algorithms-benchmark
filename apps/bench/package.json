@@ -1,0 +1,15 @@
+{
+  "name": "@pathfinding/bench",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pathfinding/algorithms": "workspace:*",
+    "@pathfinding/experiments": "workspace:*",
+    "@pathfinding/graph": "workspace:*",
+    "@pathfinding/shared": "workspace:*"
+  }
+}

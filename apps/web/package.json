@@ -1,0 +1,13 @@
+{
+  "name": "@pathfinding/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pathfinding/grid": "workspace:*",
+    "@pathfinding/shared": "workspace:*"
+  }
+}
