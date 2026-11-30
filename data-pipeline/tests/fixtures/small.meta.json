@@ -1,0 +1,21 @@
+{
+  "id": "small",
+  "kind": "city",
+  "name_uk": "Тестовий граф",
+  "format_version": 1,
+  "nodes": 4,
+  "edges": 5,
+  "bbox": [
+    30.0,
+    50.0,
+    30.01,
+    50.01
+  ],
+  "center": {
+    "lat": 50.005,
+    "lon": 30.005
+  },
+  "max_speed_mps": 25.0,
+  "file_size": 328,
+  "file_sha256": "195f0862e498da013ef8f75ab8340a4f6b869971c7720a32326cf20fd1ac2ded"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "kopychyntsi",
+  "kind": "city",
+  "name_uk": "Копичинці",
+  "oblast": "Тернопільська",
+  "population": 6867,
+  "osm_relation_id": 3167073,
+  "built_at": "2026-11-30T21:23:01+00:00",
+  "osmnx_version": "2.2.0",
+  "format_version": 1,
+  "nodes": 162,
+  "edges": 432,
+  "bbox": [
+    25.8892075,
+    49.0942455,
+    25.9328206,
+    49.1245739
+  ],
+  "center": {
+    "lat": 49.1094097,
+    "lon": 25.911014
+  },
+  "max_speed_mps": 24.999998879036795,
+  "file_size": 35848,
+  "file_sha256": "5e1ff93e9ac85de409f16291b95ff36c6323c16f153969d15627b3e02600e2b0"
+}

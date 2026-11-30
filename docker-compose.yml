@@ -17,5 +17,14 @@ services:
       timeout: 3s
       retries: 10
 
+  pipeline:
+    build: ./data-pipeline
+    profiles: [tools]
+    environment:
+      GRAPHS_DIR: /data/graphs
+      DATA_RAW_DIR: /data/raw
+    volumes:
+      - ./data:/data
+
 volumes:
   db-data:

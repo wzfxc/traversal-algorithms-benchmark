@@ -16,7 +16,8 @@
     "db:migrate": "node scripts/not-implemented.mjs db:migrate 4",
     "db:sync-graphs": "node scripts/not-implemented.mjs db:sync-graphs 4",
     "bench": "node scripts/not-implemented.mjs bench 7",
-    "data:build": "node scripts/not-implemented.mjs data:build 2"
+    "data:build": "node scripts/data-build.mjs",
+    "graph:info": "tsx packages/graph/scripts/info.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -25,6 +26,7 @@
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"

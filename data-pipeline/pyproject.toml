@@ -1,0 +1,26 @@
+[project]
+name = "pathfinding-pipeline"
+version = "0.0.0"
+description = "Offline OSM to binary graph conversion"
+requires-python = ">=3.11"
+dependencies = ["osmnx>=2.0,<3", "numpy>=2", "pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["build_city", "config", "export_format"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]

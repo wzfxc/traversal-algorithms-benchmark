@@ -11,6 +11,9 @@ coverage/
 data/raw/
 data/graphs/*
 !data/graphs/.gitkeep
+!data/graphs/kopychyntsi.bin
+!data/graphs/kopychyntsi.meta.json
+*.egg-info/
 
 __pycache__/
 .venv/

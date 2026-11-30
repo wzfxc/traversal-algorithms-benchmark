@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real Ukrainian road graphs from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **So far only the monorepo scaffold exists** (stage 1): every package is an empty stub, so the architecture below is the intended design. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the Python pipeline and `packages/graph`. The other packages and apps are stubs, so for them the architecture below is the intended design. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -28,6 +28,15 @@ pnpm test packages/graph/src/foo.test.ts -t "name"   # one file / one test
 pnpm lint                # ESLint + Prettier check
 pnpm format              # Prettier write
 pnpm typecheck
+pnpm data:build --city kyiv       # also --all, --force; downloads from OSM, takes minutes
+pnpm graph:info kyiv              # N, M, load time
+docker compose run --rm pipeline build_city.py --city kyiv
+
+# Python, from data-pipeline/ (venv in .venv, setup in README)
+.venv/Scripts/python -m pytest -k name
+.venv/Scripts/python -m ruff check .
+.venv/Scripts/python -m ruff format .
+.venv/Scripts/python tests/make_fixture.py   # after a format change
 ```
 
 Planned, not implemented yet (the pnpm scripts below exit with a pointer to their stage in docs/PLAN.md):
@@ -37,7 +46,6 @@ pnpm dev                 # api + web with hot reload
 pnpm build
 pnpm db:migrate
 pnpm db:sync-graphs      # *.meta.json -> `graphs` table
-pnpm data:build
 
 pnpm bench run --config experiments/main.yaml
 pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --repeats 5 --seed 42 --metric length
@@ -46,10 +54,7 @@ pnpm bench export <experimentId> --out results.csv
 pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16
 
 docker compose up        # web :3000, api :4000 (Swagger at /api/docs), db :5432
-docker compose run --rm pipeline build_city.py --city kyiv
 ```
-
-Python (stage 2) will use pytest and ruff in `data-pipeline/`.
 
 TypeScript is pinned to 6.0 because typescript-eslint does not support 7. Packages export their TypeScript source directly (no build step). `tsconfig.base.json` has `types: []`; only `api`, `bench` and `experiments` get Node types, and ESLint forbids Node imports in the browser-reachable packages. Tests go in `{apps,packages}/*/{src,test}/**/*.test.ts`.
 
@@ -59,7 +64,7 @@ pnpm monorepo: `apps/{web,api,bench}`, `packages/{graph,algorithms,grid,shared,e
 
 Data flow: Python (OSMnx, offline only) → `data/graphs/<id>.bin` + `<id>.meta.json` → TypeScript runtime reads them. PostgreSQL (Prisma) stores only graph metadata, experiments and results, never the graphs themselves.
 
-Package dependencies: `shared` ← `graph` ← `algorithms` ← (`api`, `bench`). `grid` depends on `graph` and `algorithms`. `web` imports only `shared` (types) and `grid` (maze generation and cell ↔ node mapping). `experiments` depends on `shared`, `graph` and `algorithms` and is used by `api` and `bench`. The main entry points of `graph`, `algorithms` and `grid` must stay browser-safe; file reading goes in a separate `./node` entry.
+Package dependencies: `shared` ← `graph` ← `algorithms` ← (`api`, `bench`). `grid` depends on `graph` and `algorithms`. `web` imports only `shared` (types) and `grid` (maze generation and cell ↔ node mapping). `experiments` depends on `shared`, `graph` and `algorithms` and is used by `api` and `bench`. The main entry points of `graph`, `algorithms` and `grid` must stay browser-safe; file reading goes in a separate `./node` entry (`src/node/`). In `graph`, `src/node`, `test` and `scripts` each have their own `tsconfig.json` with Node types, so that the main one proves browser safety.
 
 Env: `.env.example` holds host values (database on `localhost`, local graphs path, a relative `GRAPHS_DIR` resolves from the repo root); `docker-compose.yml` overrides them for containers.
 
@@ -67,7 +72,8 @@ Invariants that span several packages:
 
 - **Algorithms are written once**, in `packages/algorithms`, and used by both the API and the bench CLI. The frontend never searches, not even on the grid: it calls the API and replays the returned trace.
 - Algorithms are pure functions over the `Graph` interface with one shared signature, with no Fastify, Prisma or filesystem dependencies. Grids are built as an in-memory `Graph`, so the same code serves grids and roads (JPS is grid-only).
-- **Binary graph format** (CSR, little-endian, 64-byte header with magic `PFG1`, 8-byte aligned sections, SPEC §6) is written by Python and read zero-copy by `packages/graph`. A shared fixture file tests both sides; change writer, reader and fixture together.
+- **Binary graph format** (CSR, little-endian, 64-byte header with magic `PFG1`, 8-byte aligned sections, SPEC §6) is written by Python and read zero-copy by `packages/graph`. The writer is `data-pipeline/export_format.py`, the reader `packages/graph/src/format.ts`, the shared fixture `data-pipeline/tests/fixtures/`; change them together. The committed test city is `data/graphs/kopychyntsi.bin`; other graphs are generated and git-ignored.
+- Edge lengths are never below the haversine distance of their end points (the writer enforces it; both sides use radius 6 371 009 m).
 - The online `ExperimentRunner` in the API and the bench CLI must execute the same `runExperiment` code from `packages/experiments`. The queue is the `experiments` table.
 - API request/response schemas are Zod, in `packages/shared`, shared with the frontend. Errors are `{ error: { code, message } }`.
 - Searches in the API run in a `worker_threads` pool.
