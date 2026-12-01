@@ -6,6 +6,7 @@ export {
   findExperiment,
   listExperiments,
   pairStore,
+  queueExperiment,
   readExperiment,
 } from './experiments';
 export { experimentCsv, experimentRuns, experimentSummary } from './results';

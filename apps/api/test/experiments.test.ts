@@ -1,4 +1,4 @@
-import { createDatabase, publicError } from '@pathfinding/db';
+import { createDatabase, publicError, queueExperiment } from '@pathfinding/db';
 import { prepareTestDatabase } from '@pathfinding/db/testing';
 import { ConfigError, CSV_COLUMNS } from '@pathfinding/experiments';
 import {
@@ -142,6 +142,23 @@ describe('online experiments', () => {
     const response = await post(request);
     expect(response.statusCode).toBe(429);
     expect(response.json()).toMatchObject({ error: { code: 'queue_full' } });
+    await database.experiment.deleteMany({ where: { name: 'waiting' } });
+
+    // One place left and several requests at once: only one of them may take it.
+    await database.experiment.createMany({
+      data: Array.from({ length: ONLINE_LIMITS.queued - 1 }, () => ({
+        name: 'waiting',
+        source: 'web' as const,
+        status: 'running' as const,
+        config,
+      })),
+    });
+    const limit = ONLINE_LIMITS.queued;
+    const stored = { ...config, name: 'waiting' };
+    const ids = await Promise.all(
+      Array.from({ length: 5 }, () => queueExperiment(database, stored, limit)),
+    );
+    expect(ids.filter((value) => value !== undefined)).toHaveLength(1);
     await database.experiment.deleteMany({ where: { name: 'waiting' } });
     await database.$disconnect();
   });

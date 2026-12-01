@@ -24,7 +24,7 @@ const canonical = (value: unknown): string =>
   );
 
 export async function createExperiment(
-  db: Database,
+  db: Pick<Database, 'experiment'>,
   source: Source,
   config: StoredConfig,
 ): Promise<number> {
@@ -33,6 +33,25 @@ export async function createExperiment(
     select: { id: true },
   });
   return id;
+}
+
+/**
+ * Add an experiment to the online queue unless `limit` are already waiting or running, in which
+ * case `undefined` is returned. A lock held for the transaction makes simultaneous requests take
+ * turns, so that they cannot all pass the check before any of them is counted.
+ */
+export function queueExperiment(
+  db: Database,
+  config: StoredConfig,
+  limit: number,
+): Promise<number | undefined> {
+  return db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('experiment-queue'))`;
+    const waiting = await tx.experiment.count({
+      where: { source: 'web', status: { in: ['queued', 'running'] } },
+    });
+    return waiting < limit ? createExperiment(tx, 'web', config) : undefined;
+  });
 }
 
 /** The newest experiment with exactly this configuration, to continue it. */

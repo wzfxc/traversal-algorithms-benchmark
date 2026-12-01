@@ -2,11 +2,11 @@
 import { Readable } from 'node:stream';
 
 import {
-  createExperiment,
   experimentCsv,
   experimentRuns,
   experimentSummary,
   listExperiments,
+  queueExperiment,
   readExperiment,
 } from '@pathfinding/db';
 import { ConfigError, planExperiment } from '@pathfinding/experiments';
@@ -63,13 +63,10 @@ export function experimentRoutes(app: App, { catalog, database, experiments }: S
         throw error;
       }
       // There is no authentication: at least the queue must not grow without bound.
-      const waiting = await database.experiment.count({
-        where: { source: 'web', status: { in: ['queued', 'running'] } },
-      });
-      if (waiting >= ONLINE_LIMITS.queued) {
+      const id = await queueExperiment(database, config, ONLINE_LIMITS.queued);
+      if (id === undefined) {
         throw new HttpError(429, 'queue_full', 'Too many experiments are waiting');
       }
-      const id = await createExperiment(database, 'web', config);
       const created = await found(id);
       experiments.poke();
       return reply.code(201).send(created);
