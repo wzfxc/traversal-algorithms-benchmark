@@ -26,6 +26,11 @@ def test_catalog_is_consistent():
     # 24 oblasts, Crimea, Sevastopol and the city of Kyiv.
     assert len(graphs["ukraine"]["relations"]) == 27
     assert source["file"] in source["url"]
+    unions = [g for g in graphs.values() if g["kind"] == "union"]
+    assert [len(g["members"]) for g in unions] == [3, 6, 12]
+    for smaller, larger in zip(unions, unions[1:], strict=False):
+        assert set(smaller["members"]) < set(larger["members"])
+    assert not any(graphs[m].get("partial") for g in unions for m in g["members"])
     assert sorted(i for i, g in graphs.items() if g.get("partial")) == ["kherson", "zaporizhzhia"]
 
 

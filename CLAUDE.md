@@ -6,9 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the Python pipeline and `packages/graph`. The other packages and apps are stubs, so for them the architecture below is the intended design.
-
-Stage 2a (own graph builder, oblast graphs) is in progress; decisions are in SPEC §1, §2 and §5. `spikes/region-sizing/` is throwaway measurement code: never import it. **Waiting for the author:** the Kherson and Zaporizhzhia oblast graphs are incomplete (see docs/measurements/graphs.md). Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs (stages 1, 2, 2а) and `packages/graph`. The other packages and apps are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -33,7 +31,12 @@ pnpm typecheck
 pnpm data:build --graph chernivtsi  # also --kind oblast, --all, --force; first run reads the 886 MB extract
 pnpm graph:info chernivtsi          # N, M, load time
 docker compose run --rm pipeline build_graphs.py --graph chernivtsi
-.venv/Scripts/python validate_builder.py --graph chernivtsi   # from data-pipeline/: builder vs OSMnx
+pnpm graph:info --all               # TypeScript reads every built graph
+
+# from data-pipeline/
+.venv/Scripts/python validate_builder.py --graph chernivtsi   # builder vs OSMnx
+.venv/Scripts/python report_graphs.py    # tables of docs/measurements/graphs.md (all graphs built)
+.venv/Scripts/python analyze_gaps.py     # why partial graphs fall apart
 
 # Python, from data-pipeline/ (venv in .venv, setup in README)
 .venv/Scripts/python -m pytest -k name
@@ -75,7 +78,7 @@ Invariants that span several packages:
 
 - **Algorithms are written once**, in `packages/algorithms`, and used by both the API and the bench CLI. The frontend never searches, not even on the grid: it calls the API and replays the returned trace.
 - Algorithms are pure functions over the `Graph` interface with one shared signature, with no Fastify, Prisma or filesystem dependencies. Grids are built as an in-memory `Graph`, so the same code serves grids and roads (JPS is grid-only).
-- **Binary graph format** (CSR, little-endian, 64-byte header with magic `PFG1`, 8-byte aligned sections, SPEC §6) is written by Python and read zero-copy by `packages/graph`. The writer is `data-pipeline/export_format.py`, the reader `packages/graph/src/format.ts`, the shared fixture `data-pipeline/tests/fixtures/`; change them together. Graphs are listed in `data-pipeline/regions.yaml` and built by `builder.py` (vertices only at junctions and road ends, largest strongly connected component; `meta.connectivity` says how much it keeps). The committed test graph is `data/graphs/kopychyntsi.bin`; other graphs are generated and git-ignored.
+- **Binary graph format** (CSR, little-endian, 64-byte header with magic `PFG1`, 8-byte aligned sections, SPEC §6) is written by Python and read zero-copy by `packages/graph`. The writer is `data-pipeline/export_format.py`, the reader `packages/graph/src/format.ts`, the shared fixture `data-pipeline/tests/fixtures/`; change them together. Graphs are listed in `data-pipeline/regions.yaml` and built by `builder.py` (vertices only at junctions and road ends, largest strongly connected component; `meta.connectivity` says how much it keeps). `kherson` and `zaporizhzhia` are `partial`: the component with the oblast centre, with `partial_reason`; experiments E1 and E2 skip partial graphs unless asked, and `/region` shows a note. Towns farther than 5 km from a graph are not anchors (`meta.dropped_anchors`). Measurement reports are in docs/measurements/. The committed test graph is `data/graphs/kopychyntsi.bin`; other graphs are generated and git-ignored.
 - Edge lengths are never below the haversine distance of their end points (the writer enforces it; both sides use radius 6 371 009 m).
 - The online `ExperimentRunner` in the API and the bench CLI must execute the same `runExperiment` code from `packages/experiments`. The queue is the `experiments` table.
 - API request/response schemas are Zod, in `packages/shared`, shared with the frontend. Errors are `{ error: { code, message } }`.

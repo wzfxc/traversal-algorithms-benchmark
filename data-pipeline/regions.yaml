@@ -1,8 +1,8 @@
 # Every graph of the project. See docs/SPEC.md, sections 1 and 5.
 #
-# `partial` marks a graph that covers only a part of its area: the component at `component_of`.
 # `relations` are OSM boundary relations, pinned by id so that a name can never resolve to
 # something else. `members` are ids of other entries; `oblasts` stands for all of kind `oblast`.
+# `partial` marks a graph that covers only a part of its area: the component at `component_of`.
 
 source:
   file: ukraine-261129.osm.pbf
@@ -26,7 +26,7 @@ graphs:
     kind: oblast
     name_uk: Херсонська область
     relations: [71022]
-    partial: { component_of: Херсон, reason: "Частини області не з'єднані дорогами в межах її кордонів; граф — частина з обласним центром." }
+    partial: { component_of: Херсон, reason: "Антонівський і Дар'ївський мости позначені в OSM як highway=proposed; граф охоплює лише частину області з Херсоном." }
   - { id: khmelnytskyi, kind: oblast, name_uk: Хмельницька область, relations: [90742] }
   - { id: kirovohrad, kind: oblast, name_uk: Кіровоградська область, relations: [101859] }
   # Together with the city: without it the oblast falls apart.
@@ -46,8 +46,24 @@ graphs:
     kind: oblast
     name_uk: Запорізька область
     relations: [71980]
-    partial: { component_of: Запоріжжя, reason: "Частини області не з'єднані дорогами в межах її кордонів; граф — частина з обласним центром." }
+    partial: { component_of: Запоріжжя, reason: "У даних OSM немає дороги між північчю та півднем області; граф охоплює лише частину із Запоріжжям." }
   - { id: zhytomyr, kind: oblast, name_uk: Житомирська область, relations: [71245] }
+
+  # Nested, contiguous and without partial regions. Sizes are chosen to step evenly on a log
+  # scale from the largest oblast (~85k vertices) to the whole country (~1.1M).
+  - id: union-3
+    kind: union
+    name_uk: "Об'єднання 3 областей"
+    members: [vinnytsia, cherkasy, poltava]
+  - id: union-6
+    kind: union
+    name_uk: "Об'єднання 6 областей"
+    members: [vinnytsia, cherkasy, poltava, kyiv-oblast, kirovohrad, mykolaiv]
+  - id: union-12
+    kind: union
+    name_uk: "Об'єднання 12 областей"
+    members: [vinnytsia, cherkasy, poltava, kyiv-oblast, kirovohrad, mykolaiv,
+              zhytomyr, khmelnytskyi, dnipropetrovsk, odesa, chernihiv, sumy]
 
   - { id: ukraine-major, kind: national, name_uk: Магістралі України, members: oblasts }
   - { id: ukraine, kind: full, name_uk: Уся Україна, members: oblasts }

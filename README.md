@@ -2,7 +2,7 @@
 
 Вебдодаток дипломного проєкту: BFS, DFS, Dijkstra, A* та інші алгоритми на сітці й на дорожніх графах міст України.
 
-> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних і читання графів. Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
+> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи та їх читання. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
 
 ## Вимоги
 
@@ -32,7 +32,7 @@ pnpm test
 python -m venv data-pipeline/.venv
 data-pipeline/.venv/Scripts/python -m pip install -e "data-pipeline[dev]"
 pnpm data:build --graph chernivtsi   # або --kind oblast, --all; --force перезбирає
-pnpm graph:info chernivtsi
+pnpm graph:info chernivtsi           # або --all
 ```
 
 Або через Docker:
@@ -40,6 +40,8 @@ pnpm graph:info chernivtsi
 ```bash
 docker compose run --rm pipeline build_graphs.py --graph chernivtsi
 ```
+
+Херсонська та Запорізька області — часткові графи: у даних OSM їхні частини не з'єднані дорогами, тому граф охоплює лише частину з обласним центром.
 
 ## Структура
 
