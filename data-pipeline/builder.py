@@ -56,12 +56,14 @@ def build_graph(
     inside=None,
     highways: frozenset[str] | None = None,
     stats: dict | None = None,
+    component_at: tuple[float, float] | None = None,
 ) -> GraphData:
     """Build the largest strongly connected graph of the selected roads.
 
     `inside(lon, lat)` returns a mask of the points that belong to the region; a road segment
     is used only if both of its ends do. `highways` restricts the road classes.
-    `stats`, if given, receives how much of the network the largest component keeps.
+    `stats`, if given, receives how much of the network the chosen component keeps.
+    The component is the largest one, or the one at the `(lat, lon)` of `component_at`.
     """
     way_count = np.diff(roads.offsets)
     selected = np.ones(len(way_count), bool)
@@ -112,7 +114,7 @@ def build_graph(
     edges = _merge_chains(src, dst, arc_m, arc_s, endpoint, k)
     if len(edges["src"]) == 0:
         raise ValueError("the roads form no edge between junctions or road ends")
-    return _finish(edges, node_lat, node_lon, stats)
+    return _finish(edges, node_lat, node_lon, stats, component_at)
 
 
 def _endpoints(src: np.ndarray, dst: np.ndarray, k: int) -> np.ndarray:
@@ -208,25 +210,39 @@ def _useful_edges(src, dst, length, time) -> np.ndarray:
     return order[keep]
 
 
-def _finish(edges: dict, node_lat, node_lon, stats: dict | None) -> GraphData:
+def _component_at(labels, lat, lon, point: tuple[float, float]) -> int:
+    """Label of the component with most vertices around the point."""
+    near = haversine_m(lat, lon, *point) <= config.COMPONENT_SEARCH_RADIUS_M
+    if not near.any():
+        raise ValueError(f"no road junction near {point}")
+    return int(np.bincount(labels[near]).argmax())
+
+
+def _finish(edges: dict, node_lat, node_lon, stats: dict | None, component_at) -> GraphData:
     keep = _useful_edges(edges["src"], edges["dst"], edges["length"], edges["time"])
     src, dst = edges["src"][keep], edges["dst"][keep]
 
-    # Largest strongly connected component, so that a path exists between any two vertices.
+    # One strongly connected component, so that a path exists between any two vertices.
     vertices, inverse = np.unique(np.concatenate((src, dst)), return_inverse=True)
     n = len(vertices)
     u, v = inverse[: len(src)], inverse[len(src) :]
     adjacency = csr_matrix((np.ones(len(u), np.int8), (u, v)), shape=(n, n))
     _, labels = connected_components(adjacency, directed=True, connection="strong")
-    largest = np.bincount(labels).argmax()
-    member = labels == largest
+    sizes = np.bincount(labels)
+    if component_at is None:
+        chosen = int(sizes.argmax())
+    else:
+        chosen = _component_at(labels, node_lat[vertices], node_lon[vertices], component_at)
+    member = labels == chosen
     inside = member[u] & member[v]
     if stats is not None:
         metres = edges["length"][keep]
-        sizes = np.sort(np.bincount(labels))[::-1]
-        stats["kept_vertex_share"] = round(float(sizes[0] / n), 4)
+        others = np.delete(sizes, chosen)
+        stats["kept_vertex_share"] = round(float(sizes[chosen] / n), 4)
         stats["kept_length_share"] = round(float(metres[inside].sum() / metres.sum()), 4)
-        stats["second_component_vertices"] = int(sizes[1]) if len(sizes) > 1 else 0
+        stats["dropped_vertices"] = int(n - sizes[chosen])
+        stats["dropped_length_km"] = round(float(metres[~inside].sum() / 1000), 1)
+        stats["largest_dropped_component_vertices"] = int(others.max()) if len(others) else 0
     keep, u, v = keep[inside], u[inside], v[inside]
     vertices = vertices[member]
     compact = np.cumsum(member) - 1

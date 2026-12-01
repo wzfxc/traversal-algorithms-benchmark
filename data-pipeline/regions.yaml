@@ -1,5 +1,6 @@
 # Every graph of the project. See docs/SPEC.md, sections 1 and 5.
 #
+# `partial` marks a graph that covers only a part of its area: the component at `component_of`.
 # `relations` are OSM boundary relations, pinned by id so that a name can never resolve to
 # something else. `members` are ids of other entries; `oblasts` stands for all of kind `oblast`.
 
@@ -21,7 +22,11 @@ graphs:
   - { id: donetsk, kind: oblast, name_uk: Донецька область, relations: [71973] }
   - { id: ivano-frankivsk, kind: oblast, name_uk: Івано-Франківська область, relations: [72488] }
   - { id: kharkiv, kind: oblast, name_uk: Харківська область, relations: [71254] }
-  - { id: kherson, kind: oblast, name_uk: Херсонська область, relations: [71022] }
+  - id: kherson
+    kind: oblast
+    name_uk: Херсонська область
+    relations: [71022]
+    partial: { component_of: Херсон, reason: "Частини області не з'єднані дорогами в межах її кордонів; граф — частина з обласним центром." }
   - { id: khmelnytskyi, kind: oblast, name_uk: Хмельницька область, relations: [90742] }
   - { id: kirovohrad, kind: oblast, name_uk: Кіровоградська область, relations: [101859] }
   # Together with the city: without it the oblast falls apart.
@@ -37,7 +42,11 @@ graphs:
   - { id: vinnytsia, kind: oblast, name_uk: Вінницька область, relations: [90726] }
   - { id: volyn, kind: oblast, name_uk: Волинська область, relations: [71064] }
   - { id: zakarpattia, kind: oblast, name_uk: Закарпатська область, relations: [72489] }
-  - { id: zaporizhzhia, kind: oblast, name_uk: Запорізька область, relations: [71980] }
+  - id: zaporizhzhia
+    kind: oblast
+    name_uk: Запорізька область
+    relations: [71980]
+    partial: { component_of: Запоріжжя, reason: "Частини області не з'єднані дорогами в межах її кордонів; граф — частина з обласним центром." }
   - { id: zhytomyr, kind: oblast, name_uk: Житомирська область, relations: [71245] }
 
   - { id: ukraine-major, kind: national, name_uk: Магістралі України, members: oblasts }

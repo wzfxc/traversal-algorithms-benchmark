@@ -19,6 +19,8 @@ NODES = {
     5: (30.02, 50.01),
     6: (30.01, 50.01),
     7: (30.04, 50.00),
+    8: (31.00, 50.00),  # 70 km away, for separate components
+    9: (31.01, 50.00),
 }
 
 
@@ -91,8 +93,19 @@ def test_reports_how_much_the_largest_component_keeps():
     build_graph(roads(([1, 2, 3], {}), ([3, 4], {"oneway": "yes"})), stats=stats)
     # Node 4 can be reached but not left: two thirds of the length remain.
     assert stats["kept_vertex_share"] == pytest.approx(2 / 3, abs=1e-4)
-    assert stats["second_component_vertices"] == 1
+    assert (stats["dropped_vertices"], stats["largest_dropped_component_vertices"]) == (1, 1)
     assert 0.7 < stats["kept_length_share"] < 0.85
+
+
+def test_component_can_be_chosen_by_a_point():
+    network = roads(([1, 2], {}), ([2, 3], {}), ([2, 6], {}), ([8, 9], {}))
+    assert build_graph(network).n == 4  # the star around node 2
+    stats = {}
+    graph = build_graph(network, stats=stats, component_at=(50.0, 31.0))
+    assert (graph.n, stats["dropped_vertices"]) == (2, 4)
+    assert stats["largest_dropped_component_vertices"] == 4
+    with pytest.raises(ValueError, match="no road junction"):
+        build_graph(network, component_at=(51.0, 30.0))
 
 
 def test_segments_leaving_the_area_are_cut():

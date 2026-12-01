@@ -9,15 +9,19 @@
   "connectivity": {
     "kept_vertex_share": 1.0,
     "kept_length_share": 1.0,
-    "second_component_vertices": 0
+    "dropped_vertices": 0,
+    "dropped_length_km": 0.0,
+    "largest_dropped_component_vertices": 0
   },
+  "partial": false,
+  "partial_reason": null,
   "source": {
     "file": "ukraine-261129.osm.pbf",
     "md5": "7bfbd0e479b48e28809769ed7fea9226"
   },
-  "builder_version": 1,
-  "built_at": "2026-12-01T10:45:12+00:00",
-  "build_seconds": 1.9,
+  "builder_version": 2,
+  "built_at": "2026-12-01T11:07:29+00:00",
+  "build_seconds": 1.2,
   "anchors": [
     {
       "name_uk": "Копичинці",
@@ -27,6 +31,7 @@
       "distance_m": 83
     }
   ],
+  "dropped_anchors": [],
   "format_version": 1,
   "nodes": 168,
   "edges": 444,

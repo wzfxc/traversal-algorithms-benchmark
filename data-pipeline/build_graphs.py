@@ -62,8 +62,11 @@ def mask_of(outline):
     return lambda lon, lat: shapely.intersects_xy(outline, lon, lat)
 
 
-def anchors_of(graph: GraphData, kind: str, outline, places: list[dict]) -> list[dict]:
-    """Towns inside the area, each with the vertex nearest to its centre."""
+def anchors_of(graph: GraphData, kind: str, outline, places: list[dict]):
+    """Towns inside the area, each with the vertex nearest to its centre.
+
+    Returns the anchors and the towns left out because the graph does not reach them.
+    """
     wanted = ("city",) if kind in ("national", "full") else ("city", "town")
     chosen = [p for p in places if p["place"] in wanted]
     if chosen:
@@ -72,7 +75,7 @@ def anchors_of(graph: GraphData, kind: str, outline, places: list[dict]) -> list
         inside = shapely.contains_xy(outline, lon, lat)
         chosen = [p for p, keep in zip(chosen, inside, strict=True) if keep]
     if not chosen:
-        return []
+        return [], []
 
     def on_sphere(lat, lon):
         lat, lon = np.radians(lat), np.radians(lon)
@@ -82,30 +85,50 @@ def anchors_of(graph: GraphData, kind: str, outline, places: list[dict]) -> list
     lon = np.array([p["lon"] for p in chosen])
     _, vertices = cKDTree(on_sphere(graph.lat, graph.lon)).query(on_sphere(lat, lon))
     distance = haversine_m(lat, lon, graph.lat[vertices], graph.lon[vertices])
-    anchors = [
-        {
-            "name_uk": place["name_uk"],
-            "place": place["place"],
-            "population": place["population"],
-            "vertex": int(vertex),
-            "distance_m": round(float(d)),
-        }
-        for place, vertex, d in zip(chosen, vertices, distance, strict=True)
+    anchors, dropped = [], []
+    for place, vertex, d in zip(chosen, vertices, distance, strict=True):
+        town = {k: place[k] for k in ("name_uk", "place", "population")}
+        if d <= config.MAX_ANCHOR_DISTANCE_M:
+            anchors.append({**town, "vertex": int(vertex), "distance_m": round(float(d))})
+        else:
+            dropped.append({**town, "distance_m": round(float(d))})
+
+    def by_size(town):
+        return (-(town["population"] or 0), town["name_uk"])
+
+    return sorted(anchors, key=by_size), sorted(dropped, key=by_size)
+
+
+def position_of(town: str, outline, places: list[dict]) -> tuple[float, float]:
+    """(lat, lon) of the most populous town of that name inside the area."""
+    found = [
+        p
+        for p in places
+        if p["name_uk"] == town and shapely.intersects_xy(outline, p["lon"], p["lat"])
     ]
-    return sorted(anchors, key=lambda a: (-(a["population"] or 0), a["name_uk"]))
+    if not found:
+        raise ValueError(f"town {town} not found in the area")
+    best = max(found, key=lambda p: p["population"] or 0)
+    return best["lat"], best["lon"]
 
 
 def build(entry: dict, extract: Extract, source: dict, graphs_dir: Path) -> dict:
     started = time.perf_counter()
     outline = unary_union([extract.boundaries[r] for r in entry["relations"]])
+    partial = entry.get("partial")
     connectivity: dict = {}
     graph = build_graph(
         extract.roads,
         inside=mask_of(outline),
         highways=config.NATIONAL_HIGHWAYS if entry["kind"] == "national" else None,
         stats=connectivity,
+        component_at=position_of(partial["component_of"], outline, extract.places)
+        if partial
+        else None,
     )
-    anchors = anchors_of(graph, entry["kind"], outline, extract.places)
+    if not partial and connectivity["kept_length_share"] < config.EXPECTED_KEPT_SHARE:
+        log.warning("%s: only part of the roads is connected, check the data", entry["id"])
+    anchors, dropped = anchors_of(graph, entry["kind"], outline, extract.places)
     seconds = time.perf_counter() - started
     meta = write_graph(
         graph,
@@ -117,11 +140,14 @@ def build(entry: dict, extract: Extract, source: dict, graphs_dir: Path) -> dict
             "relations": entry["relations"],
             "area_km2": round(area_km2(outline)),
             "connectivity": connectivity,
+            "partial": bool(partial),
+            "partial_reason": partial["reason"] if partial else None,
             "source": {"file": source["file"], "md5": source["md5"]},
             "builder_version": config.BUILDER_VERSION,
             "built_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
             "build_seconds": round(seconds, 1),
             "anchors": anchors,
+            "dropped_anchors": dropped,
         },
     )
     log.info(

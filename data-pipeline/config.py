@@ -57,5 +57,14 @@ NATIONAL_HIGHWAYS = frozenset(
 # otherwise the straight-line heuristic could exceed an edge length.
 EARTH_RADIUS_M = 6_371_009.0
 
+# A town farther than this from every vertex of a graph is not offered as its anchor.
+MAX_ANCHOR_DISTANCE_M = 5000.0
+
+# When a graph is built around a town, its component is the one with most junctions this close.
+COMPONENT_SEARCH_RADIUS_M = 3000.0
+
+# A graph keeping less of its road length than this is reported unless marked `partial`.
+EXPECTED_KEPT_SHARE = 0.95
+
 # Bump when the extraction or the construction of graphs changes: it invalidates the cache.
-BUILDER_VERSION = 1
+BUILDER_VERSION = 2

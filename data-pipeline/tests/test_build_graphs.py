@@ -12,6 +12,7 @@ def extract():
     collector.add({"highway": "primary"}, [(1, 30.0, 50.0), (2, 30.01, 50.0)])
     places = [
         {"name_uk": "Мале", "place": "town", "population": 10, "lon": 30.011, "lat": 50.001},
+        {"name_uk": "Відрізане", "place": "town", "population": 5, "lon": 30.09, "lat": 50.0},
         {"name_uk": "Далеке", "place": "city", "population": 99, "lon": 35.0, "lat": 50.0},
     ]
     return Extract(collector.result(), {7: box(29.9, 49.9, 30.1, 50.1)}, places)
@@ -25,6 +26,7 @@ def test_catalog_is_consistent():
     # 24 oblasts, Crimea, Sevastopol and the city of Kyiv.
     assert len(graphs["ukraine"]["relations"]) == 27
     assert source["file"] in source["url"]
+    assert sorted(i for i, g in graphs.items() if g.get("partial")) == ["kherson", "zaporizhzhia"]
 
 
 def test_batch_writes_meta_skips_built_and_survives_a_failure(tmp_path, monkeypatch):
@@ -49,6 +51,9 @@ def test_batch_writes_meta_skips_built_and_survives_a_failure(tmp_path, monkeypa
     assert meta["source"] == {"file": "x.osm.pbf", "md5": "abc"}
     assert [a["name_uk"] for a in meta["anchors"]] == ["Мале"]  # the far city is outside
     assert 100 < meta["anchors"][0]["distance_m"] < 200
+    # Inside the area but more than 5 km from the graph: not offered, only recorded.
+    assert [a["name_uk"] for a in meta["dropped_anchors"]] == ["Відрізане"]
+    assert (meta["partial"], meta["partial_reason"]) == (False, None)
 
 
 def test_a_node_on_the_boundary_belongs_to_the_area():
