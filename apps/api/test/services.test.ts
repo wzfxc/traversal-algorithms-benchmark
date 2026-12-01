@@ -1,6 +1,8 @@
 import { readFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+import { buildLandmarks } from '@pathfinding/algorithms/node';
+import { parseGraph } from '@pathfinding/graph';
 import { loadGraph, loadSharedGraph } from '@pathfinding/graph/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -143,6 +145,31 @@ describe('RouteService', () => {
     expect(output!.result.found).toBe(true);
     await patient.close();
   }, 30_000);
+});
+
+describe('landmarks in the cache', () => {
+  it('are computed for one graph at a time, so that searches keep their workers', async () => {
+    let running = 0;
+    let most = 0;
+    let builds = 0;
+    const cache = new GraphCache(catalog, 1e9, {
+      preprocess: async (task) => {
+        most = Math.max(most, ++running);
+        builds++;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        const graph = parseGraph(task.buffer, { maxSpeed: task.maxSpeed });
+        await buildLandmarks(graph, task.request);
+        running--;
+      },
+    });
+    await Promise.all([
+      cache.landmarks('kopychyntsi', 'length'),
+      cache.landmarks('kopychyntsi', 'length'),
+      cache.landmarks('whole', 'length'),
+      cache.landmarks('kopychyntsi', 'time'),
+    ]);
+    expect([builds, most]).toEqual([3, 1]);
+  });
 });
 
 describe('search worker', () => {

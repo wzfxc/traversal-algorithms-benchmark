@@ -58,6 +58,11 @@ export class GraphCache {
   private turn: Promise<unknown> = Promise.resolve();
   /** Landmarks being computed, by their file. */
   private readonly building = new Map<string, Promise<void>>();
+  /**
+   * Settles when the computation before the next one has ended. One at a time: a computation
+   * occupies a search worker for a long while, and the others must stay free for searches.
+   */
+  private buildTurn: Promise<unknown> = Promise.resolve();
   private loads = 0;
 
   constructor(
@@ -115,7 +120,11 @@ export class GraphCache {
         if (!preprocess) throw new Error(`${path} is missing: run \`pnpm bench preprocess\``);
         const { key, buffer, graph } = await this.get(request.graphId);
         const maxSpeed = graph.maxSpeed;
-        await preprocess({ type: 'preprocess', graphKey: key, buffer, maxSpeed, request });
+        const build = this.buildTurn.then(() =>
+          preprocess({ type: 'preprocess', graphKey: key, buffer, maxSpeed, request }),
+        );
+        this.buildTurn = build.catch(() => {}); // the caller receives the error
+        await build;
       })().finally(() => this.building.delete(path));
       this.building.set(path, building);
     }
