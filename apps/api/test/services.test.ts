@@ -58,6 +58,26 @@ describe('GraphCache', () => {
     expect(loads).toEqual(['kopychyntsi.bin', 'whole.bin', 'kopychyntsi.bin']);
   });
 
+  it('stays within the limit when different graphs are requested at once', async () => {
+    const one = catalog.get('kopychyntsi');
+    const size = one.file_size + 12 * one.nodes;
+    let running = 0;
+    const seen: { running: number; usedBytes: number }[] = [];
+    // Room for one of the two graphs, not for both.
+    const cache: GraphCache = new GraphCache(catalog, size * 1.5, async (path) => {
+      seen.push({ running: ++running, usedBytes: cache.status().usedBytes });
+      const loaded = await loadSharedGraph(path);
+      running--;
+      return loaded;
+    });
+    const [a, b] = await Promise.all([cache.get('kopychyntsi'), cache.get('whole')]);
+    expect([a.meta.id, b.meta.id]).toEqual(['kopychyntsi', 'whole']);
+    expect(seen.map((s) => s.running)).toEqual([1, 1]);
+    // Each load saw only its own reservation: the first graph had left before the second.
+    for (const { usedBytes } of seen) expect(usedBytes).toBeLessThanOrEqual(size * 1.5);
+    expect(cache.status().graphs.map((g) => g.id)).toEqual(['whole']);
+  });
+
   it('forgets a failed load, so that it can be retried', async () => {
     let fail = true;
     const cache = new GraphCache(catalog, 1e9, (path) =>
