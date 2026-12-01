@@ -8,7 +8,7 @@ Diploma thesis project: a web app comparing pathfinding algorithms on grids and 
 
 The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the Python pipeline and `packages/graph`. The other packages and apps are stubs, so for them the architecture below is the intended design.
 
-**In transition (stage 2a):** the main data unit changed from city to oblast. The specification already says so; the code (`build_city.py`, `cities.yaml`, `kind: city`) does not yet. Open decisions and measurements: [docs/measurements/regions.md](docs/measurements/regions.md). Do not continue implementation until the author has confirmed them. `spikes/region-sizing/` is throwaway measurement code. Update this file wherever the code diverges.
+Stage 2a (own graph builder, oblast graphs) is in progress; decisions are in SPEC §1, §2 and §5. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -64,7 +64,7 @@ TypeScript is pinned to 6.0 because typescript-eslint does not support 7. Packag
 
 pnpm monorepo: `apps/{web,api,bench}`, `packages/{graph,algorithms,grid,shared,experiments}`, and a separate Python `data-pipeline/`.
 
-Data flow: Python (OSMnx, offline only) → `data/graphs/<id>.bin` + `<id>.meta.json` → TypeScript runtime reads them. PostgreSQL (Prisma) stores only graph metadata, experiments and results, never the graphs themselves.
+Data flow: Python (offline only) → `data/graphs/<id>.bin` + `<id>.meta.json` → TypeScript runtime reads them. PostgreSQL (Prisma) stores only graph metadata, experiments and results, never the graphs themselves.
 
 Package dependencies: `shared` ← `graph` ← `algorithms` ← (`api`, `bench`). `grid` depends on `graph` and `algorithms`. `web` imports only `shared` (types) and `grid` (maze generation and cell ↔ node mapping). `experiments` depends on `shared`, `graph` and `algorithms` and is used by `api` and `bench`. The main entry points of `graph`, `algorithms` and `grid` must stay browser-safe; file reading goes in a separate `./node` entry (`src/node/`). In `graph`, `src/node`, `test` and `scripts` each have their own `tsconfig.json` with Node types, so that the main one proves browser safety.
 
@@ -78,7 +78,8 @@ Invariants that span several packages:
 - Edge lengths are never below the haversine distance of their end points (the writer enforces it; both sides use radius 6 371 009 m).
 - The online `ExperimentRunner` in the API and the bench CLI must execute the same `runExperiment` code from `packages/experiments`. The queue is the `experiments` table.
 - API request/response schemas are Zod, in `packages/shared`, shared with the frontend. Errors are `{ error: { code, message } }`.
-- Searches in the API run in a `worker_threads` pool.
+- Searches in the API run in a `worker_threads` pool; graphs are shared with workers through `SharedArrayBuffer` (`GRAPH_CACHE_MB` defaults to 1024).
+- A trace is an `Int32Array` of `[type, node, prev]` triples, at most 200 000 events, sampled above that.
 
 ## Rules that affect measurement validity
 
@@ -86,17 +87,18 @@ Invariants that span several packages:
 - `trace: 'none'` (what benchmarks measure) must add no tracing overhead; stats counters are always collected.
 - With `metric: 'time'` the heuristic is distance divided by the graph's maximum speed (from `meta.json`), otherwise it is inadmissible.
 - DFS is iterative.
-- Benchmarks (SPEC §11.2): identical seeded pairs for all algorithms, warm-up, repeats with median and all samples stored, shuffled algorithm order per pair, `--expose-gc` with GC only between blocks, one worker for final timings, environment recorded. A cost mismatch with Dijkstra from an optimal algorithm stops the run.
+- Benchmarks (SPEC §11.2): identical seeded pairs for all algorithms, warm-up, repeats with median and all samples stored, shuffled algorithm order per pair, `--expose-gc` with GC only between blocks, one worker for final timings, environment recorded including the power state (final runs on mains power). 1000 pairs × 5 repeats for `city`/`oblast`/`national`, 300 × 5 for `union`/`full`; results are stored pair by pair and a rerun skips finished pairs. A cost mismatch with Dijkstra from an optimal algorithm stops the run.
 - TypeScript `strict`, no `any` in public interfaces. Each algorithm gets its own file with JSDoc (idea, complexity, guarantees, source); this feeds the thesis text, so keep the code readable.
 
 ## Frontend constraints
 
 - MapLibre and deck.gl only in client components, loaded via `next/dynamic` with `ssr: false`.
 - Trace animation updates deck.gl attributes through `requestAnimationFrame`, not React state per event.
-- Page state (city, points, algorithms) lives in URL query parameters.
+- Page state (graph, points, algorithms) lives in URL query parameters.
 - Algorithm colors come from one colorblind-safe palette in `shared`.
+- The road network is not drawn by default (only trace and path); the "show network" toggle exists for `city`, `oblast` and `national` graphs only.
 - Show the "© OpenStreetMap contributors" attribution on maps (ODbL).
 
 ## Out of scope
 
-Hosting/deployment (but keep everything configurable by environment variables), authentication, arbitrary user-requested cities, traffic, turn restrictions, public transport, mobile UI.
+Hosting/deployment (but keep everything configurable by environment variables), authentication, arbitrary user-requested areas, traffic, turn restrictions, public transport, mobile UI.
