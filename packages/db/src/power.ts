@@ -7,5 +7,7 @@ import type { Environment } from '@pathfinding/shared';
  */
 export function powerDiffers(sessions: readonly Environment[]): boolean {
   const states = sessions.flatMap((s) => (s.powerAtEnd ? [s.power, s.powerAtEnd] : [s.power]));
-  return states.some((p) => p.source !== states[0]!.source || p.plan !== states[0]!.plan);
+  const same = (a: Environment['power'], b: Environment['power']) =>
+    a.source === b.source && a.plan === b.plan && a.mode === b.mode;
+  return states.some((p) => !same(p, states[0]!));
 }

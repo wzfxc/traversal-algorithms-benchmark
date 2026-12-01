@@ -16,6 +16,7 @@ describe('powerDiffers', () => {
     const battery: Power = { ...ac, source: 'battery' };
     expect(powerDiffers([session(ac, battery)])).toBe(true);
     expect(powerDiffers([session(ac, { ...ac, plan: 'saver' })])).toBe(true);
+    expect(powerDiffers([session(ac, { ...ac, mode: 'best-efficiency' })])).toBe(true);
     expect(powerDiffers([session(ac, ac), session(battery, battery)])).toBe(true);
   });
 });

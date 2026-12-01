@@ -64,7 +64,12 @@ export const experimentConfigSchema = z.strictObject({
   /** Graphs that cover only a part of their area are skipped unless this is set. */
   includePartial: z.boolean().default(false),
   /** Where each variant is measured, apart from the others (docs/SPEC.md, 11.2). */
-  isolation: z.enum(ISOLATIONS).default('thread'),
+  isolation: z.enum(ISOLATIONS).default('process'),
+  /**
+   * Restrict the measuring processes to the performance cores of a hybrid processor. Needs
+   * `isolation: process`: threads of one process cannot be restricted apart from it.
+   */
+  pinPerformanceCores: z.boolean().default(true),
   /** Refuse to run on battery: for final timings. */
   requireAcPower: z.boolean().default(false),
   /**
@@ -82,6 +87,7 @@ export const onlineExperimentSchema = experimentConfigSchema
     pairsFrom: true,
     landmarkStrategy: true,
     isolation: true,
+    pinPerformanceCores: true,
   })
   .extend({
     // Road graphs only: a grid is generated while the request is being planned, which a large
@@ -143,6 +149,8 @@ export type StoredConfig = z.infer<typeof storedConfigSchema>;
 const powerSchema = z.object({
   source: z.enum(['ac', 'battery', 'unknown']),
   plan: z.string().nullable(),
+  /** The Windows power mode (overlay of the plan), such as `best-performance`. */
+  mode: z.string().nullable().optional(),
 });
 
 export type Power = z.infer<typeof powerSchema>;
@@ -161,6 +169,8 @@ export const environmentSchema = z.object({
   power: powerSchema,
   /** Absent if the session was killed before it could look. */
   powerAtEnd: powerSchema.optional(),
+  /** The processors the measuring processes were restricted to, e.g. `0xff`. */
+  affinity: z.string().nullable().optional(),
   workers: z.int(),
 });
 

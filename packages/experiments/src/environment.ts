@@ -8,6 +8,8 @@ import { promisify } from 'node:util';
 
 import type { Environment } from '@pathfinding/shared';
 
+import { powershell } from './affinity';
+
 const run = promisify(execFile);
 
 /** Output of a command, or `null` if it cannot be run. */
@@ -19,22 +21,33 @@ async function output(command: string, args: string[], cwd?: string): Promise<st
   }
 }
 
+/** The overlays of Windows ("power mode" in the settings). */
+const POWER_MODES: Readonly<Record<string, string>> = {
+  'ded574b5-45a0-4f42-8737-46345c09c238': 'best-performance',
+  '3af9b8d9-7c97-431d-ad78-34a8bfea439f': 'better-performance',
+  '00000000-0000-0000-0000-000000000000': 'balanced',
+  '961cc777-2547-4f9d-8174-7d86181b8a7a': 'best-efficiency',
+};
+
 export async function powerState(): Promise<Environment['power']> {
   if (process.platform === 'win32') {
-    const [line, plan] = await Promise.all([
-      output('powershell.exe', [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
+    const [state, plan] = await Promise.all([
+      // The power line, then the overlay in force for it.
+      powershell(
         'Add-Type -AssemblyName System.Windows.Forms; ' +
-          '[System.Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus',
-      ]),
+          '$line = [System.Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus; ' +
+          "$schemes = Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes'; " +
+          '$line; if ($line -eq "Offline") { $schemes.ActiveOverlayDcPowerScheme } ' +
+          'else { $schemes.ActiveOverlayAcPowerScheme }',
+      ).catch(() => ''),
       // `chcp` makes powercfg print localized plan names in UTF-8.
       output('cmd.exe', ['/d', '/s', '/c', 'chcp 65001 >nul && powercfg /getactivescheme']),
     ]);
+    const [line, overlay] = state.split(/\r?\n/);
     return {
       source: line === 'Online' ? 'ac' : line === 'Offline' ? 'battery' : 'unknown',
       plan: plan?.replace(/^[^:]*:\s*/, '') || null,
+      mode: overlay ? (POWER_MODES[overlay.toLowerCase()] ?? overlay) : null,
     };
   }
   if (process.platform === 'linux') {

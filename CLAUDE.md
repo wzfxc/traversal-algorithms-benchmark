@@ -88,7 +88,7 @@ Invariants that span several packages:
 
 Experiments (`packages/experiments`, `packages/db`, `apps/bench`):
 
-- Every variant is measured in an isolate of its own (`isolate.ts`, `config.isolation`: worker thread or process), one at a time; the caller only coordinates. Without `createMeasurer` (tests) everything runs in the calling thread. Do not measure two variants in one isolate: it changes their times (docs/measurements/isolation.md).
+- Every variant is measured in an isolate of its own (`isolate.ts`, `config.isolation`: a process by default, or a worker thread), one at a time; processes are pinned to the performance cores (`affinity.ts`). Final runs need the Windows power mode "best performance" and a discarded warm-up run before a series; the caller only coordinates. Without `createMeasurer` (tests) everything runs in the calling thread. Do not measure two variants in one isolate: it changes their times (docs/measurements/isolation.md).
 - Grids are graphs named by their generator (`parseGridId` in shared); `graphs` rows of kind `grid` have no files.
 - `runExperiment` knows nothing of the database: it hands results to an `ExperimentStore`, pair by pair in one transaction, and skips pairs the store already has (`query_pairs.seq`). Measuring is synchronous; saving is awaited between pairs.
 - Every random choice is seeded per graph and purpose (`randomFor`), so a continued run has the same pairs and the same algorithm order.

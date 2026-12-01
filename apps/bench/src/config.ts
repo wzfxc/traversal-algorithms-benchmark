@@ -20,6 +20,7 @@ export const OPTIONS = {
   sampling: { type: 'string' },
   'pairs-from': { type: 'string' },
   isolation: { type: 'string' },
+  'no-pin': { type: 'boolean' },
   'include-partial': { type: 'boolean' },
   'require-ac': { type: 'boolean' },
   workers: { type: 'string' },
@@ -62,6 +63,7 @@ export function readOptions(file: Raw, values: Values): ExperimentConfig {
   set('sampling', text('sampling'));
   set('pairsFrom', text('pairs-from'));
   set('isolation', text('isolation'));
+  set('pinPerformanceCores', values['no-pin'] ? false : undefined);
   set('includePartial', values['include-partial']);
   set('requireAcPower', values['require-ac']);
 

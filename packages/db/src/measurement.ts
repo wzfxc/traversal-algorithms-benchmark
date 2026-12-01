@@ -6,6 +6,8 @@ import {
   buildGridGraph,
   garbageCollector,
   isolatedMeasurer,
+  performanceCores,
+  type IsolateInit,
   type RunContext,
 } from '@pathfinding/experiments';
 import { loadSharedGraph } from '@pathfinding/graph/node';
@@ -14,6 +16,13 @@ import { isGridId, type StoredConfig } from '@pathfinding/shared';
 import type { Database } from './client';
 import { pairStore, readPairs } from './experiments';
 import { landmarksFor } from './landmarks';
+
+/** The processors the measuring processes of this configuration are restricted to. */
+export function affinityFor(config: StoredConfig): Promise<string | null> {
+  return config.pinPerformanceCores && config.isolation === 'process'
+    ? performanceCores()
+    : Promise.resolve(null);
+}
 
 export function measurementContext(
   db: Database,
@@ -40,8 +49,9 @@ export function measurementContext(
     sharedPairs: (graphId) => readPairs(db, config.plan.pairsExperimentId!, graphId),
     loadLandmarks: async (graphId, graph, options) =>
       (await landmarksFor(db, graph, request(graphId, options))).landmarks,
-    createMeasurer: ({ graphId, graph, variant, options: { landmarks, ...options } }) =>
-      isolatedMeasurer(config.isolation, {
+    createMeasurer: async ({ graphId, graph, variant, options: { landmarks, ...options } }) => {
+      const affinity = await affinityFor(config);
+      const init: IsolateInit = {
         algorithm: variant.algorithm,
         options,
         repeats: config.repeats,
@@ -63,7 +73,9 @@ export function measurementContext(
           ),
           buffer: landmarks.from.buffer as SharedArrayBuffer,
         },
-      }),
+      };
+      return isolatedMeasurer(config.isolation, init, affinity);
+    },
     collect: garbageCollector(),
   };
 }

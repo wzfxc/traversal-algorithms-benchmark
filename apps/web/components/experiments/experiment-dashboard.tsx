@@ -49,7 +49,7 @@ function Conditions({ experiment }: { experiment: Experiment }) {
       <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
         <li>
           {t.metric[config.metric]}; {t.repeats}: {config.repeats}; {t.warmup}: {config.warmup};
-          seed: {config.seed}; {t.sampling[config.sampling]}
+          seed: {config.seed}; {t.sampling[config.sampling]}; {t.isolation[config.isolation]}
         </li>
         {config.plan.pairsExperimentId !== undefined && (
           <li>

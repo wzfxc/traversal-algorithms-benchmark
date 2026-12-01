@@ -12,6 +12,7 @@ import { Worker } from 'node:worker_threads';
 
 import type { AlgorithmId, Isolation, SearchOptions } from '@pathfinding/shared';
 
+import { setAffinity } from './affinity';
 import type { Measurement, Measurer, QueryEnds } from './measure';
 
 /** Bytes shared with a thread, or the file a process reads itself. */
@@ -66,7 +67,7 @@ function threadChannel(): Channel {
   };
 }
 
-function processChannel(): Channel {
+function processChannel(): Channel & { pid: number } {
   const child = fork(fileURLToPath(ENTRY), [], {
     execArgv: EXEC_ARGV,
     // JSON would turn the Infinity of a missing path into null.
@@ -74,6 +75,7 @@ function processChannel(): Channel {
   });
   let closing = false;
   return {
+    pid: child.pid!,
     send: (request) => void child.send(request),
     onReply: (listener) => child.on('message', (reply) => listener(reply as Reply)),
     onDeath(listener) {
@@ -90,8 +92,14 @@ function processChannel(): Channel {
   };
 }
 
-export async function isolatedMeasurer(mode: Isolation, init: IsolateInit): Promise<Measurer> {
-  const channel = mode === 'thread' ? threadChannel() : processChannel();
+export async function isolatedMeasurer(
+  mode: Isolation,
+  init: IsolateInit,
+  /** The processors a process is restricted to; not applied to threads. */
+  affinity?: string | null,
+): Promise<Measurer> {
+  const child = mode === 'process' ? processChannel() : undefined;
+  const channel = child ?? threadChannel();
   let pending: { resolve(reply: Reply): void; reject(error: Error): void } | undefined;
   let dead: Error | undefined;
   channel.onReply((reply) => pending?.resolve(reply));
@@ -115,6 +123,8 @@ export async function isolatedMeasurer(mode: Isolation, init: IsolateInit): Prom
   const shared = <T extends Source>(source: T): T =>
     mode === 'thread' ? source : { ...source, buffer: undefined };
   try {
+    // Before the graph is loaded and anything is compiled.
+    if (child && affinity) await setAffinity(child.pid, affinity);
     await call({
       type: 'init',
       init: {

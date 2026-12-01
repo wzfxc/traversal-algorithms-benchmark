@@ -13,7 +13,7 @@ import { storedConfigSchema, type Environment, type StoredConfig } from '@pathfi
 import { syncGraphs, syncGrid, type Database } from './client';
 import { REPO_ROOT } from './env';
 import { sessionsOf } from './experiments';
-import { measurementContext } from './measurement';
+import { affinityFor, measurementContext } from './measurement';
 import { powerDiffers } from './power';
 
 export interface ExecuteOptions {
@@ -56,8 +56,18 @@ export async function executeExperiment(
     return meta;
   });
 
-  const environment = await collectEnvironment(REPO_ROOT, workers);
-  const { source } = environment.power;
+  const environment: Environment = {
+    ...(await collectEnvironment(REPO_ROOT, workers)),
+    affinity: await affinityFor(config),
+  };
+  const { source, mode } = environment.power;
+  // Final timings need mains power and, where Windows has the setting, the fastest power mode.
+  if (config.requireAcPower && mode && mode !== 'best-performance') {
+    throw new ConfigError(
+      `The experiment requires the power mode "best performance", the mode is: ${mode}`,
+    );
+  }
+  if (mode && mode !== 'best-performance') warn(`Power mode ${mode}: these timings are not final.`);
   if (config.requireAcPower && source !== 'ac') {
     throw new ConfigError(`The experiment requires mains power, the power source is: ${source}`);
   }
@@ -73,7 +83,7 @@ export async function executeExperiment(
     const ended: Environment = { ...environment, powerAtEnd: await powerState() };
     const all = [...sessions, ended];
     const powerChanged = powerDiffers(all);
-    if (powerChanged) warn('The power source or plan changed: these timings are suspect.');
+    if (powerChanged) warn('The power source, plan or mode changed: these timings are suspect.');
     return { environment: { sessions: all }, powerChanged };
   };
 

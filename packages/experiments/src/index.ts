@@ -1,4 +1,5 @@
 export { CSV_COLUMNS, csvHeader, csvLine, type CsvRow } from './csv';
+export { affinityOf, cpuListMask, performanceCores, setAffinity } from './affinity';
 export { collectEnvironment, garbageCollector, powerState } from './environment';
 export { buildGridGraph, gridPairs, largestRegion } from './grids';
 export { isolatedMeasurer, type IsolateInit, type Source } from './isolate';
