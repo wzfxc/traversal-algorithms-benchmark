@@ -1,8 +1,7 @@
 import { resolve } from 'node:path';
 
+import { REPO_ROOT } from '@pathfinding/db';
 import { z } from 'zod';
-
-import { REPO_ROOT } from './env';
 
 const positive = z.coerce.number().int().positive();
 

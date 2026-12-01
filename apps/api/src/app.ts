@@ -12,12 +12,15 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 
+import { createDatabase, type Database } from '@pathfinding/db';
+
 import { Catalog } from './catalog';
 import type { Config } from './config';
-import { createDatabase, type Database } from './db';
 import { HttpError } from './errors';
+import { ExperimentRunner } from './experiment-runner';
 import { GraphCache } from './graph-cache';
 import { RouteService } from './route-service';
+import { experimentRoutes } from './routes/experiments';
 import { graphRoutes } from './routes/graphs';
 import { infoRoutes } from './routes/info';
 import { searchRoutes } from './routes/search';
@@ -28,6 +31,7 @@ export interface Services {
   cache: GraphCache;
   routes: RouteService;
   database: Database;
+  experiments: ExperimentRunner;
 }
 
 function createServer(logger: FastifyServerOptions['logger']) {
@@ -83,6 +87,7 @@ export async function buildApp(
 
   const catalog = await Catalog.read(config.graphsDir);
   for (const problem of catalog.problems) app.log.warn(`graph skipped: ${problem}`);
+  const database = createDatabase(config.databaseUrl);
   const services: Services = {
     config,
     catalog,
@@ -90,9 +95,17 @@ export async function buildApp(
       app.log.warn(details, message),
     ),
     routes: new RouteService(config.routeWorkers, config.routeTimeoutMs),
-    database: createDatabase(config.databaseUrl),
+    database,
+    experiments: new ExperimentRunner(
+      database,
+      { databaseUrl: config.databaseUrl, graphsDir: config.graphsDir },
+      (error, message) => app.log.error({ error }, message),
+    ),
   };
+  // Not awaited: the server starts without the database too.
+  app.addHook('onReady', async () => void services.experiments.start());
   app.addHook('onClose', async () => {
+    await services.experiments.close();
     await services.routes.close();
     await services.database.$disconnect();
   });
@@ -103,6 +116,13 @@ export async function buildApp(
       infoRoutes(api, services);
       graphRoutes(api, services);
       searchRoutes(api, services);
+    },
+    { prefix: '/api' },
+  );
+  // A scope of its own: these routes have a hook that requires the database.
+  await app.register(
+    async (scope) => {
+      experimentRoutes(scope.withTypeProvider<ZodTypeProvider>() as unknown as App, services);
     },
     { prefix: '/api' },
   );

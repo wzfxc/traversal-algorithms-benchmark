@@ -1,0 +1,26 @@
+{
+  "name": "@pathfinding/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:sync-graphs": "tsx scripts/sync-graphs.ts"
+  },
+  "dependencies": {
+    "@pathfinding/experiments": "workspace:*",
+    "@pathfinding/graph": "workspace:*",
+    "@pathfinding/shared": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1"
+  }
+}

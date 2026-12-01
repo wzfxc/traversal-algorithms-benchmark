@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { loadGraph, loadSharedGraph } from '@pathfinding/graph/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { REPO_ROOT } from '@pathfinding/db';
+
 import { Catalog } from '../src/catalog';
 import { readConfig } from '../src/config';
-import { REPO_ROOT } from '../src/env';
 import { networkOf, pathCoordinates } from '../src/geometry';
 import { GraphCache } from '../src/graph-cache';
 import { RouteService } from '../src/route-service';

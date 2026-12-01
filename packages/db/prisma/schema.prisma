@@ -64,6 +64,8 @@ model Experiment {
   environment Json?
   createdAt   DateTime         @default(now()) @map("created_at")
   finishedAt  DateTime?        @map("finished_at")
+  /// Why a failed experiment stopped.
+  error       String?
 
   queryPairs QueryPair[]
 
@@ -74,6 +76,8 @@ model QueryPair {
   id             Int     @id @default(autoincrement())
   experimentId   Int     @map("experiment_id")
   graphId        String  @map("graph_id")
+  /// Position of the pair in the sequence of its graph: a continued run skips saved ones.
+  seq            Int
   source         Int
   target         Int
   crowDistanceM  Float   @map("crow_distance_m")
@@ -84,7 +88,7 @@ model QueryPair {
   graph      Graph      @relation(fields: [graphId], references: [id])
   runs       Run[]
 
-  @@index([experimentId, graphId])
+  @@unique([experimentId, graphId, seq])
   @@map("query_pairs")
 }
 

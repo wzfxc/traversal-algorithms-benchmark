@@ -1,0 +1,217 @@
+/** A benchmark experiment: its configuration and what the API answers about it. */
+import { z } from 'zod';
+
+import {
+  algorithmIdSchema,
+  GRAPH_KINDS,
+  graphIdSchema,
+  heuristicSchema,
+  metricSchema,
+  type GraphKind,
+} from './api';
+import { ALGORITHM_NAMES } from './palette';
+import type { AlgorithmId, HeuristicKind } from './search';
+
+/** Limits of experiments started from the web page (docs/SPEC.md, 9.1). */
+export const ONLINE_LIMITS = { pairs: 200, graphs: 5, repeats: 10, algorithms: 8 } as const;
+
+/** Cost may differ from the optimum by rounding only: the relative tolerance of every check. */
+export const COST_TOLERANCE = 1e-9;
+
+/** Pairs per graph unless the configuration says otherwise (docs/SPEC.md, 11.2). */
+export const defaultPairs = (kind: GraphKind): number =>
+  kind === 'union' || kind === 'full' ? 300 : 1000;
+
+/** One measured configuration: an algorithm with the options that change its behaviour. */
+export const variantSchema = z.strictObject({
+  algorithm: algorithmIdSchema,
+  heuristic: heuristicSchema.optional(),
+  weight: z.number().min(1).max(3).optional(),
+});
+
+const count = z.int().positive();
+
+export const experimentConfigSchema = z.strictObject({
+  name: z.string().trim().min(1).max(100),
+  graphs: z.array(graphIdSchema).min(1),
+  algorithms: z.array(variantSchema).min(1),
+  metric: metricSchema.default('length'),
+  /**
+   * `random`: independent random pairs. `rank`: from random sources, the targets that Dijkstra
+   * expands as number 2^k.
+   */
+  sampling: z.enum(['random', 'rank']).default('random'),
+  /** Per graph; the number of sources with `rank`. Default: by the kind of the graph. */
+  pairs: count.max(100_000).optional(),
+  repeats: count.max(50).default(5),
+  seed: z.int().nonnegative().default(42),
+  /** Pairs every algorithm runs before the measurements, so that V8 compiles the hot code. */
+  warmup: z.int().nonnegative().max(500).default(30),
+  /** Graphs that cover only a part of their area are skipped unless this is set. */
+  includePartial: z.boolean().default(false),
+  /** Refuse to run on battery: for final timings. */
+  requireAcPower: z.boolean().default(false),
+});
+
+export const onlineExperimentSchema = experimentConfigSchema
+  .omit({ sampling: true, requireAcPower: true, warmup: true })
+  .extend({
+    graphs: z.array(graphIdSchema).min(1).max(ONLINE_LIMITS.graphs),
+    algorithms: z.array(variantSchema).min(1).max(ONLINE_LIMITS.algorithms),
+    pairs: count.max(ONLINE_LIMITS.pairs),
+    repeats: count.max(ONLINE_LIMITS.repeats).default(3),
+  });
+
+export type Variant = z.infer<typeof variantSchema>;
+export type ExperimentConfig = z.infer<typeof experimentConfigSchema>;
+export type ExperimentConfigInput = z.input<typeof experimentConfigSchema>;
+export type OnlineExperiment = z.input<typeof onlineExperimentSchema>;
+
+export function variantLabel(variant: {
+  algorithm: AlgorithmId;
+  heuristic?: HeuristicKind;
+  weight?: number;
+}): string {
+  const details = [
+    // The default heuristic of the road graphs goes without saying.
+    variant.heuristic && variant.heuristic !== 'haversine' ? variant.heuristic : undefined,
+    variant.weight === undefined ? undefined : `w=${variant.weight}`,
+  ].filter(Boolean);
+  const name = ALGORITHM_NAMES[variant.algorithm];
+  return details.length ? `${name} (${details.join(', ')})` : name;
+}
+
+const plannedGraphSchema = z.object({
+  id: z.string(),
+  kind: z.enum(GRAPH_KINDS),
+  nodes: z.int(),
+  edges: z.int(),
+  /** Pairs to measure. */
+  pairs: z.int(),
+  /** A rebuilt graph has other vertices: its stored pairs could not be continued. */
+  fileSha256: z.string(),
+});
+
+/** The configuration as stored: with the graphs it resolved to. */
+export const storedConfigSchema = experimentConfigSchema.extend({
+  plan: z.object({
+    graphs: z.array(plannedGraphSchema),
+    skippedPartial: z.array(z.string()),
+  }),
+});
+
+export type PlannedGraph = z.infer<typeof plannedGraphSchema>;
+export type StoredConfig = z.infer<typeof storedConfigSchema>;
+
+export const environmentSchema = z.object({
+  startedAt: z.string(),
+  cpu: z.string(),
+  cores: z.int(),
+  ramBytes: z.number(),
+  os: z.string(),
+  node: z.string(),
+  v8: z.string(),
+  gitCommit: z.string().nullable(),
+  /** Uncommitted changes in the working tree. */
+  gitDirty: z.boolean().nullable(),
+  power: z.object({
+    source: z.enum(['ac', 'battery', 'unknown']),
+    plan: z.string().nullable(),
+  }),
+  workers: z.int(),
+});
+
+export type Environment = z.infer<typeof environmentSchema>;
+
+export const experimentSchema = z.object({
+  id: z.int(),
+  name: z.string(),
+  source: z.enum(['cli', 'web']),
+  status: z.enum(['queued', 'running', 'done', 'failed']),
+  config: storedConfigSchema,
+  /** One entry per session: an interrupted experiment may be continued later. */
+  sessions: z.array(environmentSchema),
+  createdAt: z.string(),
+  finishedAt: z.string().nullable(),
+  error: z.string().nullable(),
+  progress: z.object({ done: z.int(), total: z.int() }),
+});
+
+export const experimentsResponseSchema = z.object({ experiments: z.array(experimentSchema) });
+
+const distributionSchema = z.object({
+  min: z.number(),
+  p5: z.number(),
+  p25: z.number(),
+  median: z.number(),
+  p75: z.number(),
+  p95: z.number(),
+  max: z.number(),
+  mean: z.number(),
+  /** Half width of the 95% confidence interval of the mean. */
+  ci95: z.number(),
+});
+
+const variantFields = {
+  graphId: z.string(),
+  algorithm: algorithmIdSchema,
+  heuristic: heuristicSchema.optional(),
+  weight: z.number().optional(),
+};
+
+export const summaryRowSchema = z.object({
+  ...variantFields,
+  count: z.int(),
+  found: z.int(),
+  /** Share of the found paths whose cost is the optimum. */
+  optimalShare: z.number(),
+  timeMs: distributionSchema,
+  expanded: distributionSchema,
+  suboptimality: z.object({ mean: z.number(), median: z.number(), max: z.number() }).nullable(),
+});
+
+/** Medians of the pairs whose Dijkstra rank lies in `[rank, 2 * rank)`. */
+export const rankRowSchema = z.object({
+  ...variantFields,
+  rank: z.int(),
+  count: z.int(),
+  timeMs: z.number(),
+  expanded: z.number(),
+});
+
+export const summarySchema = z.object({
+  rows: z.array(summaryRowSchema),
+  ranks: z.array(rankRowSchema),
+});
+
+export const runsQuerySchema = z.object({
+  graphId: graphIdSchema.optional(),
+  algorithm: algorithmIdSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(10_000).default(100),
+  offset: z.coerce.number().int().nonnegative().default(0),
+});
+
+export const runSchema = z.object({
+  ...variantFields,
+  seq: z.int(),
+  source: z.int(),
+  target: z.int(),
+  crowDistanceM: z.number(),
+  dijkstraRank: z.int().nullable(),
+  optimalCost: z.number().nullable(),
+  timeMs: z.number(),
+  expanded: z.int(),
+  cost: z.number().nullable(),
+  suboptimality: z.number().nullable(),
+  found: z.boolean(),
+});
+
+export const runsResponseSchema = z.object({ total: z.int(), runs: z.array(runSchema) });
+
+export type Experiment = z.infer<typeof experimentSchema>;
+export type Distribution = z.infer<typeof distributionSchema>;
+export type SummaryRow = z.infer<typeof summaryRowSchema>;
+export type RankRow = z.infer<typeof rankRowSchema>;
+export type ExperimentSummary = z.infer<typeof summarySchema>;
+export type ExperimentRun = z.infer<typeof runSchema>;
+export type RunsQuery = z.input<typeof runsQuerySchema>;

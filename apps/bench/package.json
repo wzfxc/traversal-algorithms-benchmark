@@ -8,8 +8,10 @@
   },
   "dependencies": {
     "@pathfinding/algorithms": "workspace:*",
+    "@pathfinding/db": "workspace:*",
     "@pathfinding/experiments": "workspace:*",
     "@pathfinding/graph": "workspace:*",
-    "@pathfinding/shared": "workspace:*"
+    "@pathfinding/shared": "workspace:*",
+    "yaml": "^2.9.1"
   }
 }

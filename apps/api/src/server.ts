@@ -1,6 +1,7 @@
+import { loadRootEnv } from '@pathfinding/db';
+
 import { buildApp } from './app';
 import { readConfig } from './config';
-import { loadRootEnv } from './env';
 
 loadRootEnv();
 const config = readConfig();

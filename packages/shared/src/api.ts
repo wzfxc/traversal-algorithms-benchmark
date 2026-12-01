@@ -29,11 +29,11 @@ export const searchOptionsSchema = z.object({
   maxExpanded: z.int().positive().optional(),
 });
 
-const graphId = z.string().regex(/^[a-z0-9-]{1,64}$/);
+export const graphIdSchema = z.string().regex(/^[a-z0-9-]{1,64}$/);
 const vertex = z.int().nonnegative();
 
 export const routeRequestSchema = z.object({
-  graphId,
+  graphId: graphIdSchema,
   source: vertex,
   target: vertex,
   algorithm: algorithmIdSchema,
@@ -46,7 +46,7 @@ const runSchema = z.object({
 });
 
 export const compareRequestSchema = z.object({
-  graphId,
+  graphId: graphIdSchema,
   source: vertex,
   target: vertex,
   runs: z.array(runSchema).min(1).max(MAX_COMPARED),

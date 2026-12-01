@@ -4,6 +4,8 @@ import { open, readFile } from 'node:fs/promises';
 import { parseGraph } from '../format';
 import type { Graph } from '../graph';
 
+export { readGraphMetas, type GraphMeta, type GraphMetaFiles } from './meta';
+
 export async function loadGraph(path: string): Promise<Graph> {
   return parseGraph(await readFile(path));
 }

@@ -13,13 +13,13 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "pnpm -r typecheck",
-    "db:migrate": "pnpm --filter @pathfinding/api db:migrate",
-    "db:sync-graphs": "pnpm --filter @pathfinding/api db:sync-graphs",
-    "bench": "node scripts/not-implemented.mjs bench 7",
+    "db:migrate": "pnpm --filter @pathfinding/db db:migrate",
+    "db:sync-graphs": "pnpm --filter @pathfinding/db db:sync-graphs",
+    "bench": "node --expose-gc --import tsx apps/bench/src/index.ts",
     "data:build": "node scripts/data-build.mjs",
     "graph:info": "tsx packages/graph/scripts/info.ts",
     "search:compare": "tsx packages/algorithms/scripts/compare.ts",
-    "postinstall": "pnpm --filter @pathfinding/api db:generate"
+    "postinstall": "pnpm --filter @pathfinding/db db:generate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

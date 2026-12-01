@@ -1,0 +1,27 @@
+# E1: how do the algorithms compare on the graph of an oblast? (docs/SPEC.md, 11.3)
+#
+# Five oblasts of different size, none of them partial. For now with the basic algorithms; the
+# bidirectional searches and ALT join after stage 8, in a new run of the whole experiment.
+#
+# Final timings: on mains power, without Docker for the bench itself, one worker (the default).
+name: E1
+graphs:
+  - zakarpattia # 25k vertices
+  - kirovohrad # 35k
+  - cherkasy # 48k
+  - dnipropetrovsk # 60k
+  - kyiv-oblast # 85k
+algorithms:
+  - bfs
+  - dfs
+  - dijkstra
+  - greedy
+  - astar
+  - { algorithm: wastar, weight: 1.5 }
+metric: length
+sampling: random
+pairs: 1000
+repeats: 5
+warmup: 30
+seed: 42
+requireAcPower: true

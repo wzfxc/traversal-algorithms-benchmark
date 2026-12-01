@@ -1,3 +1,5 @@
+import { createDatabase, syncGraphs } from '@pathfinding/db';
+import { prepareTestDatabase } from '@pathfinding/db/testing';
 import { loadGraph } from '@pathfinding/graph/node';
 import {
   decodeEnvelope,
@@ -15,8 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp, type App } from '../src/app';
 import { Catalog } from '../src/catalog';
 import { readConfig } from '../src/config';
-import { createDatabase, syncGraphs } from '../src/db';
-import { prepareTestDatabase, testGraphsDirectory } from './helpers';
+import { testGraphsDirectory } from './helpers';
 
 let app: App;
 let directory: string;
@@ -306,8 +307,8 @@ describe('graphs table', () => {
       });
       const catalog = await Catalog.read(directory);
       expect(catalog.problems).toHaveLength(1);
-      expect(await syncGraphs(database, catalog)).toEqual({ missing: ['gone'] });
-      await syncGraphs(database, catalog); // idempotent
+      expect(await syncGraphs(database, catalog.list())).toEqual({ missing: ['gone'] });
+      await syncGraphs(database, catalog.list()); // idempotent
       const rows = await database.graph.findMany({ orderBy: { id: 'asc' } });
       expect(rows.map((r) => [r.id, r.kind])).toEqual([
         ['gone', 'oblast'],

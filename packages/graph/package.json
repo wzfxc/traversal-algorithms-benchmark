@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit && tsc -p src/node && tsc -p test && tsc -p scripts"
   },
   "dependencies": {
-    "@pathfinding/shared": "workspace:*"
+    "@pathfinding/shared": "workspace:*",
+    "zod": "^4.6.7"
   }
 }

@@ -1,6 +1,6 @@
+import type { GraphMeta } from '@pathfinding/graph/node';
 import { PrismaPg } from '@prisma/adapter-pg';
 
-import type { Catalog } from './catalog';
 import { PrismaClient } from './generated/prisma/client';
 
 export type Database = PrismaClient;
@@ -15,8 +15,11 @@ export function createDatabase(url: string): Database {
  * Bring the `graphs` table up to date with the metadata files. Rows of graphs whose files are
  * gone are kept, because stored experiment results refer to them; their ids are returned.
  */
-export async function syncGraphs(db: Database, catalog: Catalog): Promise<{ missing: string[] }> {
-  for (const meta of catalog.list()) {
+export async function syncGraphs(
+  db: Database,
+  graphs: readonly GraphMeta[],
+): Promise<{ missing: string[] }> {
+  for (const meta of graphs) {
     const row = {
       kind: meta.kind,
       nameUk: meta.name_uk,
@@ -32,7 +35,7 @@ export async function syncGraphs(db: Database, catalog: Catalog): Promise<{ miss
     };
     await db.graph.upsert({ where: { id: meta.id }, create: { id: meta.id, ...row }, update: row });
   }
-  const known = new Set(catalog.list().map((g) => g.id));
+  const known = new Set(graphs.map((g) => g.id));
   const rows = await db.graph.findMany({ select: { id: true } });
   return { missing: rows.map((r) => r.id).filter((id) => !known.has(id)) };
 }
