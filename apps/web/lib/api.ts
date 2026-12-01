@@ -133,8 +133,9 @@ export async function createExperiment(body: OnlineExperiment): Promise<Experime
   return (await post('/experiments', body)).json() as Promise<Experiment>;
 }
 
-export async function fetchSummary(id: number): Promise<ExperimentSummary> {
-  return (await request(`/experiments/${id}/summary`)).json() as Promise<ExperimentSummary>;
+export async function fetchSummary(id: number, subset?: 'centres'): Promise<ExperimentSummary> {
+  const query = subset ? `?subset=${subset}` : '';
+  return (await request(`/experiments/${id}/summary${query}`)).json() as Promise<ExperimentSummary>;
 }
 
 /** Every run on one graph, page by page. */

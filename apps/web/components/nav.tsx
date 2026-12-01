@@ -4,6 +4,8 @@ import { uk } from '@pathfinding/shared';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { ThemeToggle } from './theme-toggle';
+
 const PAGES = [
   { href: '/', label: uk.nav.home, ready: true },
   { href: '/grid', label: uk.nav.grid, ready: true },
@@ -35,6 +37,7 @@ export function Nav() {
             </span>
           ),
         )}
+        <ThemeToggle />
       </nav>
     </header>
   );

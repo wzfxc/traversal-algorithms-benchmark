@@ -31,7 +31,7 @@ const params = z.object({ id: z.coerce.number().int().positive().max(2_147_483_6
 
 export function experimentRoutes(app: App, { catalog, database, experiments }: Services): void {
   /** The results of a finished experiment never change. */
-  const summaries = new Map<number, ExperimentSummary>();
+  const summaries = new Map<string, ExperimentSummary>();
 
   // Searches work without the database; these routes do not.
   app.addHook('preHandler', async (request) => {
@@ -87,13 +87,32 @@ export function experimentRoutes(app: App, { catalog, database, experiments }: S
 
   app.get(
     '/experiments/:id/summary',
-    { schema: { params, response: { 200: summarySchema } } },
+    {
+      schema: {
+        params,
+        // `centres`: only the pairs of the oblast centres, for experiments that have them.
+        querystring: z.object({ subset: z.enum(['centres']).optional() }),
+        response: { 200: summarySchema },
+      },
+    },
     async (request) => {
-      const { id, status } = await found(request.params.id);
-      const cached = status === 'done' ? summaries.get(id) : undefined;
+      const { id, status, config } = await found(request.params.id);
+      const { subset } = request.query;
+      const key = `${id}:${subset ?? 'all'}`;
+      const cached = status === 'done' ? summaries.get(key) : undefined;
       if (cached) return cached;
-      const summary = await experimentSummary(database, id);
-      if (status === 'done') summaries.set(id, summary);
+      const centres = config.plan.graphs.flatMap((g) =>
+        g.centres ? [{ graphId: g.id, vertices: g.centres }] : [],
+      );
+      if (subset === 'centres' && centres.length === 0) {
+        throw new HttpError(404, 'not_found', 'This experiment has no oblast centres');
+      }
+      const summary = await experimentSummary(
+        database,
+        id,
+        subset === 'centres' ? centres : undefined,
+      );
+      if (status === 'done') summaries.set(key, summary);
       return summary;
     },
   );

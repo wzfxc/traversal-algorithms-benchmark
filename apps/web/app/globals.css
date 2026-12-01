@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Theme variables of shadcn/ui (neutral). The dark theme follows the system for now. */
+/* Theme variables of shadcn/ui (neutral). */
 :root {
   --radius: 0.5rem;
   --background: oklch(1 0 0);
@@ -23,8 +23,9 @@
   --ring: oklch(0.6 0 0);
 }
 
+/* The system theme, unless the user chose one with the button in the header. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --background: oklch(0.17 0 0);
     --foreground: oklch(0.97 0 0);
     --card: oklch(0.21 0 0);
@@ -44,6 +45,31 @@
     --input: oklch(0.36 0 0);
     --ring: oklch(0.55 0 0);
   }
+}
+
+:root[data-theme='dark'] {
+  --background: oklch(0.17 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.21 0 0);
+  --card-foreground: oklch(0.97 0 0);
+  --popover: oklch(0.21 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+  --primary: oklch(0.92 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.28 0 0);
+  --secondary-foreground: oklch(0.97 0 0);
+  --muted: oklch(0.28 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.33 0 0);
+  --accent-foreground: oklch(0.97 0 0);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(0.32 0 0);
+  --input: oklch(0.36 0 0);
+  --ring: oklch(0.55 0 0);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @theme inline {

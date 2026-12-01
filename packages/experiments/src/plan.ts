@@ -89,6 +89,9 @@ export function planExperiment(
     }
     if (config.sampling === 'anchors') {
       const anchors = [...new Set(meta.anchors.map((a) => a.vertex))];
+      const centres = [
+        ...new Set(meta.anchors.filter((a) => a.oblast_centre).map((a) => a.vertex)),
+      ];
       const count = anchorPairs(anchors).length;
       if (count === 0) throw new ConfigError(`"${id}" has no pair of towns`);
       graphs.push({
@@ -99,6 +102,7 @@ export function planExperiment(
         pairs: count,
         fileSha256: meta.file_sha256,
         anchors,
+        ...(centres.length > 1 && { centres }),
       });
       continue;
     }

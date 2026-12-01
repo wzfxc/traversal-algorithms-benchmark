@@ -134,6 +134,8 @@ const plannedGraphSchema = z.object({
   fileSha256: z.string(),
   /** The vertices of the towns, with `sampling: anchors`. */
   anchors: z.array(z.int()).optional(),
+  /** Those of `anchors` that are the centres of oblasts: a second summary covers their pairs. */
+  centres: z.array(z.int()).optional(),
 });
 
 /** The configuration as stored: with the graphs it resolved to. */

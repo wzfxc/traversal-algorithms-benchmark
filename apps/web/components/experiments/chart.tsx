@@ -7,24 +7,14 @@
 import { uk } from '@pathfinding/shared';
 import * as echarts from 'echarts';
 import ReactECharts from 'echarts-for-react';
-import { useSyncExternalStore } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useDark } from '@/components/theme-toggle';
 import { THEMES, type ChartTheme } from '@/lib/experiment-charts';
 
 const EXPORT = { width: 900, height: 520 };
-const DARK = '(prefers-color-scheme: dark)';
-
 function useTheme(): ChartTheme {
-  const dark = useSyncExternalStore(
-    (changed) => {
-      const media = window.matchMedia(DARK);
-      media.addEventListener('change', changed);
-      return () => media.removeEventListener('change', changed);
-    },
-    () => window.matchMedia(DARK).matches,
-  );
-  return THEMES[dark ? 'dark' : 'light'];
+  return THEMES[useDark() ? 'dark' : 'light'];
 }
 
 function download(href: string, name: string): void {

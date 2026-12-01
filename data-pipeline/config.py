@@ -60,6 +60,14 @@ EARTH_RADIUS_M = 6_371_009.0
 # A town farther than this from every vertex of a graph is not offered as its anchor.
 MAX_ANCHOR_DISTANCE_M = 5000.0
 
+# Administrative centres of the 24 oblasts and Kyiv (Simferopol for the AR of Crimea).
+# An anchor with one of these names is marked `oblast_centre`: E7 gives a summary of their pairs.
+OBLAST_CENTRES = frozenset(
+    "Київ Харків Дніпро Одеса Донецьк Львів Запоріжжя Миколаїв Луганськ Вінниця Сімферополь "
+    "Полтава Херсон Чернігів Черкаси Хмельницький Суми Житомир Чернівці Рівне Кропивницький "
+    "Івано-Франківськ Луцьк Тернопіль Ужгород".split()
+)
+
 # When a graph is built around a town, its component is the one with most junctions this close.
 COMPONENT_SEARCH_RADIUS_M = 3000.0
 

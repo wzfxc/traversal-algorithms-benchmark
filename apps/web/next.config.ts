@@ -12,6 +12,8 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 const config: NextConfig = {
   // Do not let `next dev` write instruction files for AI agents into the project.
   agentRules: false,
+  // A self-contained server for the Docker image.
+  output: 'standalone',
   // Browsers ask for it whatever icon the page declares.
   rewrites: async () => [{ source: '/favicon.ico', destination: '/icon.svg' }],
   // Workspace packages are published as TypeScript sources.

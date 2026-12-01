@@ -218,14 +218,14 @@ describe('runExperiment', () => {
     const { store, saved } = memoryStore();
     const towns = [3, 40, 90, 120].map((vertex) => ({
       name_uk: 'town',
-      place: 'town',
       population: null,
       vertex,
-      distance_m: 0,
+      oblast_centre: vertex < 50,
     }));
     expect(() => plan({ sampling: 'anchors' })).toThrow(/no pair of towns/);
     const config = plan({ sampling: 'anchors' }, [{ ...meta, anchors: towns } as GraphMeta]);
     expect(config.plan.graphs[0]!.pairs).toBe(6);
+    expect(config.plan.graphs[0]!.centres).toEqual([3, 40]);
     await runExperiment(config, context(store));
     expect(saved.size).toBe(config.plan.graphs[0]!.pairs);
   });

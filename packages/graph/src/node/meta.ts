@@ -24,7 +24,13 @@ const metaSchema = z.object({
   partial_reason: z.string().nullable(),
   connectivity: z.object({ kept_length_share: z.number() }),
   anchors: z.array(
-    z.object({ name_uk: z.string(), population: z.int().nullable(), vertex: z.int() }),
+    z.object({
+      name_uk: z.string(),
+      population: z.int().nullable(),
+      vertex: z.int(),
+      /** The administrative centre of an oblast (or Kyiv); absent in graphs built before the flag. */
+      oblast_centre: z.boolean().default(false),
+    }),
   ),
 });
 

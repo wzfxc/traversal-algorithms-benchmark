@@ -88,6 +88,10 @@ def anchors_of(graph: GraphData, kind: str, outline, places: list[dict]):
     anchors, dropped = [], []
     for place, vertex, d in zip(chosen, vertices, distance, strict=True):
         town = {k: place[k] for k in ("name_uk", "place", "population")}
+        # A namesake town (Mykolaiv in the Lviv oblast) is not the centre: only cities count.
+        town["oblast_centre"] = (
+            place["place"] == "city" and place["name_uk"] in config.OBLAST_CENTRES
+        )
         if d <= config.MAX_ANCHOR_DISTANCE_M:
             anchors.append({**town, "vertex": int(vertex), "distance_m": round(float(d))})
         else:

@@ -20,6 +20,7 @@ import maplibregl from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 
 import { darker, hexToRgb, PATH_COLOR } from '@/lib/grid-image';
+import { boundaryPath, FALLBACK_STYLE, STYLE_TIMEOUT_MS } from '@/lib/map-offline';
 import { useMapStore, type MapOutcome } from '@/lib/map-store';
 import {
   buildTraceGeometry,
@@ -46,20 +47,25 @@ export interface MapViewProps {
   /** Roads to draw, if the user asked for them. */
   roads?: Network['lines'];
   sync: ViewSync;
+  /** The base map is not available: draw on a plain background, with the boundary of the graph. */
+  offline: boolean;
+  /** Called when the base style cannot be loaded. */
+  onOffline: () => void;
   onPick: (lat: number, lon: number) => void;
 }
 
 const binary = (values: Float32Array, size: number) => ({ value: values, size });
 
 export default function MapView(props: MapViewProps) {
-  const { algorithm, graph, vertices, roads, sync } = props;
+  const { algorithm, graph, vertices, roads, sync, offline } = props;
   const container = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const overlay = useRef<MapboxOverlay | null>(null);
   const onPick = useRef(props.onPick);
+  const onOffline = useRef(props.onOffline);
   useEffect(() => {
     onPick.current = props.onPick;
+    onOffline.current = props.onOffline;
   });
 
   // The map itself is created once.
@@ -79,19 +85,34 @@ export default function MapView(props: MapViewProps) {
     created.addControl(deck);
     overlay.current = deck;
     created.on('click', (event) => onPick.current(event.lngLat.lat, event.lngLat.lng));
-    // Missing tiles are not fatal, a style that never loads is.
-    created.on('error', () => {
-      if (!created.isStyleLoaded()) setFailed(true);
+    // Missing tiles are not fatal, a style that never loads is: the page goes on without it.
+    let loaded = false;
+    const giveUp = () => {
+      if (!loaded) onOffline.current();
+    };
+    // A failed tile or sprite has a source or a tile in the event; a failed style has neither.
+    created.on('error', (event) => {
+      const detail = event as { sourceId?: string; tile?: unknown };
+      if (detail.sourceId === undefined && detail.tile === undefined) giveUp();
     });
-    created.on('load', () => setFailed(false));
+    created.on('load', () => {
+      loaded = true;
+    });
+    const timeout = setTimeout(giveUp, STYLE_TIMEOUT_MS);
     const leave = sync.join(created);
     setMap(created);
     return () => {
+      clearTimeout(timeout);
       leave();
       overlay.current = null;
       created.remove();
     };
   }, [sync]);
+
+  // Without the internet the base style is replaced by a plain background.
+  useEffect(() => {
+    if (map && offline) map.setStyle(FALLBACK_STYLE);
+  }, [map, offline]);
 
   // Show the whole graph when it changes.
   const [west, south, east, north] = graph.bbox;
@@ -110,6 +131,7 @@ export default function MapView(props: MapViewProps) {
     if (!map) return;
     const color = hexToRgb(ALGORITHM_COLORS[algorithm]);
     const network = roads && segmentsOf(roads);
+    const boundary = boundaryPath(graph.bbox);
     const roadData = network && {
       length: network.length,
       attributes: {
@@ -187,6 +209,29 @@ export default function MapView(props: MapViewProps) {
 
       overlay.current?.setProps({
         layers: [
+          offline &&
+            new PathLayer<[number, number][]>({
+              id: 'boundary',
+              data: [boundary],
+              getPath: (path) => path,
+              getColor: [100, 100, 110, 220],
+              getWidth: 2,
+              widthUnits: 'pixels',
+            }),
+          // The roads, or at least the vertices when there are too many roads to draw.
+          offline &&
+            !roadData &&
+            vertices &&
+            new ScatterplotLayer({
+              id: 'vertices',
+              data: {
+                length: vertices.length / 2,
+                attributes: { getPosition: binary(vertices, 2) },
+              },
+              getFillColor: [90, 90, 110, 120],
+              radiusUnits: 'pixels',
+              getRadius: 1,
+            }),
           roadData &&
             new LineLayer({
               id: 'roads',
@@ -252,16 +297,11 @@ export default function MapView(props: MapViewProps) {
       unsubscribe();
       cancelAnimationFrame(frame);
     };
-  }, [map, algorithm, vertices, roads]);
+  }, [map, algorithm, vertices, roads, offline, graph.bbox]);
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-md border">
       <div ref={container} className="h-full w-full" data-testid={`map-${algorithm}`} />
-      {failed && (
-        <p className="absolute inset-x-2 top-2 rounded bg-card p-2 text-sm text-destructive">
-          {uk.map.mapError}
-        </p>
-      )}
     </div>
   );
 }

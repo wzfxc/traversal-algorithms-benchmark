@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, all packages, `apps/api`, the `apps/bench` CLI, and `apps/web` with the home, `/grid`, `/region`, `/national`, `/compare` and `/experiments` pages. All algorithms but the optional CH are in place (stages 1–9). Experiments run on road graph files or on generated grids (E8). `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, all packages, `apps/api`, the `apps/bench` CLI, and `apps/web` with the home, `/grid`, `/region`, `/national`, `/compare` and `/experiments` pages. All algorithms but the optional CH are in place (stages 1–10; the final runs of stage 10 are started by the author, never by Claude). Experiments run on road graph files or on generated grids (E8). `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -60,10 +60,11 @@ pnpm search:compare chernivtsi 100 length   # quick algorithm comparison, not th
 .venv/Scripts/python tests/make_fixture.py   # after a format change
 ```
 
-Planned, not implemented yet:
+Docker (root `Dockerfile` with targets `api` and `web`):
 
 ```bash
-docker compose up        # web :3000, api :4000 (Swagger at /api/docs), db :5432 (stage 10)
+docker compose up                      # db, api :4000 (Swagger at /api/docs), web :3000; graphs are mounted from data/graphs
+docker compose run --rm bench list     # CLI in a container (profile tools); final timings only on the host
 ```
 
 TypeScript is pinned to 6.0 because typescript-eslint does not support 7. Packages export their TypeScript source directly (no build step). `tsconfig.base.json` has `types: []`; only `api`, `bench`, `db` and `experiments` get Node types, and ESLint forbids Node imports in the browser-reachable packages. Tests go in `{apps,packages}/*/{src,test}/**/*.test.ts`.
@@ -142,6 +143,7 @@ Web (`apps/web`, Next.js 16, Tailwind 4, shadcn/ui):
 - Algorithm colors come from one colorblind-safe palette in `shared`.
 - The road network is not drawn by default (only trace and path); the "show network" toggle exists for `city`, `oblast` and `national` graphs only.
 - Show the "© OpenStreetMap contributors" attribution on maps (ODbL).
+- Without the internet the base style fails to load: `MapView` calls `onOffline`, switches to `FALLBACK_STYLE` (`lib/map-offline.ts`) and the page draws the graph boundary and the roads. Theme: `lib/theme.ts` (system/light/dark, `data-theme` on `<html>`, set by a script before the first paint); components that cannot follow CSS variables use `useDark()`.
 
 ## Out of scope
 

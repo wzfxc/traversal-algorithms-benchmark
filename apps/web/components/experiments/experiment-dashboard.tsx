@@ -106,6 +106,13 @@ export function ExperimentDashboard({ id }: { id: number }) {
     queryFn: () => fetchSummary(id),
     enabled: done > 0,
   });
+  // Experiments on the towns of a graph (E7) also have a summary of the pairs of oblast centres.
+  const hasCentres = experiment.data?.config.plan.graphs.some((g) => g.centres) ?? false;
+  const centres = useQuery({
+    queryKey: ['summary', id, status, 'centres'],
+    queryFn: () => fetchSummary(id, 'centres'),
+    enabled: done > 0 && hasCentres,
+  });
   const runs = useQuery({
     queryKey: ['runs', id, graphId, status],
     queryFn: () => fetchAllRuns(id, graphId!),
@@ -239,6 +246,21 @@ export function ExperimentDashboard({ id }: { id: number }) {
       ) : (
         <>
           <SummaryTable series={series} rows={graphRows} scanned={onGrids} />
+          {centres.data && (
+            <section className="space-y-1" data-testid="centres-summary">
+              <h2 className="text-sm font-medium">
+                {t.centresTitle.replace(
+                  '{pairs}',
+                  String(centres.data.rows.find((r) => r.graphId === graphId)?.count ?? 0),
+                )}
+              </h2>
+              <SummaryTable
+                series={series}
+                rows={centres.data.rows.filter((r) => r.graphId === graphId)}
+                scanned={false}
+              />
+            </section>
+          )}
           <div className="grid grid-cols-2 gap-3">
             {(['timeMs', 'expanded'] as const).map((value) => (
               <Chart

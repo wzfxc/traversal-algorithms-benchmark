@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { Nav } from '@/components/nav';
 import { Providers } from '@/components/providers';
+import { THEME_SCRIPT } from '@/lib/theme';
 
 import './globals.css';
 
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="uk">
+    <html lang="uk" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen antialiased">
         <Providers>
           <Nav />

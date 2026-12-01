@@ -51,7 +51,26 @@ function distribution(q: number[], mean: number, sd: number | null, count: numbe
   return { min, p5, p25, median, p75, p95, max, mean, ci95 };
 }
 
-export async function experimentSummary(db: Database, id: number): Promise<ExperimentSummary> {
+/**
+ * Aggregates over all pairs, or with `centres` only over the pairs whose both ends are the
+ * centres listed for their graph in the plan (E7).
+ */
+export async function experimentSummary(
+  db: Database,
+  id: number,
+  centres?: { graphId: string; vertices: number[] }[],
+): Promise<ExperimentSummary> {
+  const only = centres
+    ? centres.length === 0
+      ? Prisma.sql`AND false`
+      : Prisma.sql`AND (${Prisma.join(
+          centres.map(
+            ({ graphId, vertices }) =>
+              Prisma.sql`(q.graph_id = ${graphId} AND q.source = ANY(${vertices}::int[]) AND q.target = ANY(${vertices}::int[]))`,
+          ),
+          ' OR ',
+        )})`
+    : Prisma.empty;
   const rows = await db.$queryRaw<
     (Group & {
       count: number;
@@ -88,7 +107,7 @@ export async function experimentSummary(db: Database, id: number): Promise<Exper
         ORDER BY r.time_ms_median * 1000000 / nullif(r.expanded, 0)
       ) AS ns_per_expanded
     FROM runs r JOIN query_pairs q ON q.id = r.pair_id
-    WHERE q.experiment_id = ${id}
+    WHERE q.experiment_id = ${id} ${only}
     GROUP BY q.graph_id, r.algorithm, r.options`;
 
   const ranks = await db.$queryRaw<
@@ -100,7 +119,7 @@ export async function experimentSummary(db: Database, id: number): Promise<Exper
       percentile_cont(0.5) WITHIN GROUP (ORDER BY r.time_ms_median) AS time_ms,
       percentile_cont(0.5) WITHIN GROUP (ORDER BY r.expanded) AS expanded
     FROM runs r JOIN query_pairs q ON q.id = r.pair_id
-    WHERE q.experiment_id = ${id} AND q.dijkstra_rank >= 1
+    WHERE q.experiment_id = ${id} AND q.dijkstra_rank >= 1 ${only}
     GROUP BY q.graph_id, r.algorithm, r.options, bucket
     ORDER BY bucket`;
 

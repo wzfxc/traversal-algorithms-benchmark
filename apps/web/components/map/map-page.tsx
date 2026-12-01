@@ -51,10 +51,14 @@ export function MapPage({ mode }: { mode: MapMode }) {
   const outcomes = useMapStore((state) => state.outcomes);
   const revision = useMapStore((state) => state.revision);
   const [sync] = useState(createViewSync);
+  // Set when the base map cannot be loaded: then the roads are drawn as the only content.
+  const [offline, setOffline] = useState(false);
+  const goOffline = useCallback(() => setOffline(true), []);
 
   const graphs = useQuery({ queryKey: ['graphs'], queryFn: fetchGraphs, staleTime: Infinity });
   const graph = graphs.data?.find((g) => g.id === query.graphId && offeredOn(mode, g.kind));
-  const showNetwork = graph !== undefined && canShowNetwork(graph.kind) && query.showNetwork;
+  const showNetwork =
+    graph !== undefined && canShowNetwork(graph.kind) && (query.showNetwork || offline);
 
   // The data of a graph never changes while the server runs: fetched once, then cached.
   const vertices = useQuery({
@@ -148,6 +152,11 @@ export function MapPage({ mode }: { mode: MapMode }) {
                 ? uk.map.pickGoal
                 : ' '}
         </p>
+        {offline && (
+          <p className="text-xs text-muted-foreground" role="status" data-testid="offline-note">
+            {uk.map.offlineNote}
+          </p>
+        )}
         {error && (
           <p
             role="alert"
@@ -175,6 +184,8 @@ export function MapPage({ mode }: { mode: MapMode }) {
                     vertices={vertices.data?.vertices}
                     roads={showNetwork ? roads.data?.lines : undefined}
                     sync={sync}
+                    offline={offline}
+                    onOffline={goOffline}
                     onPick={onPick}
                   />
                 </div>

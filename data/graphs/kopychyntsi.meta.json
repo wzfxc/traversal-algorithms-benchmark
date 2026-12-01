@@ -28,7 +28,8 @@
       "place": "town",
       "population": 6869,
       "vertex": 23,
-      "distance_m": 83
+      "distance_m": 83,
+      "oblast_centre": false
     }
   ],
   "dropped_anchors": [],
