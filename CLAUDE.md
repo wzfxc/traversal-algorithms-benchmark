@@ -4,9 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real Ukrainian road graphs from OpenStreetMap, with the emphasis on reproducible benchmarks.
+Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the Python pipeline and `packages/graph`. The other packages and apps are stubs, so for them the architecture below is the intended design. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the Python pipeline and `packages/graph`. The other packages and apps are stubs, so for them the architecture below is the intended design.
+
+**In transition (stage 2a):** the main data unit changed from city to oblast. The specification already says so; the code (`build_city.py`, `cities.yaml`, `kind: city`) does not yet. Open decisions and measurements: [docs/measurements/regions.md](docs/measurements/regions.md). Do not continue implementation until the author has confirmed them. `spikes/region-sizing/` is throwaway measurement code. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
