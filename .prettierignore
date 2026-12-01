@@ -1,5 +1,7 @@
 pnpm-lock.yaml
 *.md
 data
+**/.next
+**/next-env.d.ts
 **/generated
 data-pipeline

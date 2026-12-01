@@ -7,8 +7,8 @@
     "node": ">=26 <27"
   },
   "scripts": {
-    "dev": "pnpm --filter @pathfinding/api dev",
-    "build": "node scripts/not-implemented.mjs build 5",
+    "dev": "pnpm --parallel --filter @pathfinding/api --filter @pathfinding/web dev",
+    "build": "pnpm --filter @pathfinding/web build",
     "test": "vitest run",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -26,6 +26,7 @@
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "fast-check": "^4.11.0",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",

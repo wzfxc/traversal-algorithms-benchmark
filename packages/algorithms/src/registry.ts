@@ -1,5 +1,5 @@
 import type { Graph } from '@pathfinding/graph';
-import type { AlgorithmId, SearchOptions } from '@pathfinding/shared';
+import { ALGORITHM_NAMES, type AlgorithmId, type SearchOptions } from '@pathfinding/shared';
 
 import { astar } from './astar';
 import { bfs } from './bfs';
@@ -28,13 +28,12 @@ const never = () => false;
 
 function describe(
   id: AlgorithmId,
-  name: string,
   search: PathfindingAlgorithm,
   properties: Partial<AlgorithmDescriptor> = {},
 ): AlgorithmDescriptor {
   return {
     id,
-    name,
+    name: ALGORITHM_NAMES[id],
     search,
     usesHeuristic: false,
     usesWeight: false,
@@ -45,12 +44,12 @@ function describe(
 
 export const ALGORITHMS: Readonly<Record<AlgorithmId, AlgorithmDescriptor>> = {
   // Optimal in the number of edges only.
-  bfs: describe('bfs', 'BFS', bfs),
-  dfs: describe('dfs', 'DFS', dfs),
-  dijkstra: describe('dijkstra', 'Dijkstra', dijkstra, { isOptimal: () => true }),
-  greedy: describe('greedy', 'Greedy Best-First', greedy, { usesHeuristic: true }),
-  astar: describe('astar', 'A*', astar, { usesHeuristic: true, isOptimal: admissible }),
-  wastar: describe('wastar', 'Weighted A*', wastar, {
+  bfs: describe('bfs', bfs),
+  dfs: describe('dfs', dfs),
+  dijkstra: describe('dijkstra', dijkstra, { isOptimal: () => true }),
+  greedy: describe('greedy', greedy, { usesHeuristic: true }),
+  astar: describe('astar', astar, { usesHeuristic: true, isOptimal: admissible }),
+  wastar: describe('wastar', wastar, {
     usesHeuristic: true,
     usesWeight: true,
     isOptimal: (graph, options) =>

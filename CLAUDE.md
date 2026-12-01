@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, the packages `shared`, `graph`, `algorithms`, `grid`, and `apps/api` without the experiment endpoints (stages 1–4). `packages/experiments`, `apps/web` and `apps/bench` are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, the packages `shared`, `graph`, `algorithms`, `grid`, `apps/api` without the experiment endpoints, and `apps/web` with the home and `/grid` pages (stages 1–5). `packages/experiments` and `apps/bench` are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -30,7 +30,8 @@ pnpm format              # Prettier write
 pnpm typecheck
 pnpm db:migrate          # apply migrations (after: cp .env.example .env)
 pnpm db:sync-graphs      # data/graphs/*.meta.json -> `graphs` table
-pnpm dev                 # API on :4000, Swagger at /api/docs
+pnpm dev                 # API on :4000 (Swagger at /api/docs) and web on :3000
+pnpm build               # production build of the web app
 pnpm --filter @pathfinding/api exec prisma migrate dev --name <change>   # after editing schema.prisma
 pnpm --filter @pathfinding/api db:generate                                # then regenerate the client
 pnpm data:build --graph chernivtsi  # also --kind oblast, --all, --force; first run reads the 886 MB extract
@@ -54,8 +55,6 @@ pnpm search:compare chernivtsi 100 length   # quick algorithm comparison, not th
 Planned, not implemented yet (the pnpm scripts below exit with a pointer to their stage in docs/PLAN.md):
 
 ```bash
-pnpm dev                 # will also start web (stage 5)
-pnpm build
 
 pnpm bench run --config experiments/main.yaml
 pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --repeats 5 --seed 42 --metric length
@@ -96,6 +95,14 @@ API (`apps/api`):
 - Workers get the graph as a `SharedArrayBuffer`, parse it per task and keep nothing, so `GraphCache` alone decides what is cached. An evicted graph is nevertheless retained until each worker that used it collects garbage (docs/measurements/memory.md). `RouteService` counts active searches itself: piscina's `maxQueue` does not apply to abortable tasks.
 - The Prisma client is generated into `src/generated/` (git-ignored) by the root `postinstall`.
 - On Windows, stopping `pnpm dev` can leave the server process holding port 4000.
+
+Web (`apps/web`, Next.js 16, Tailwind 4, shadcn/ui):
+
+- Logic lives in `lib/` as pure modules with tests (`playback`, `grid-model`, `url-state`, `store`); components stay thin.
+- Canvases subscribe to the zustand store and redraw in `requestAnimationFrame`; they do not re-render React per frame. A grid is drawn as one pixel per cell, then scaled.
+- Any change of the question bumps `revision`, clears results and drops late answers.
+- Add shadcn components with `pnpm dlx shadcn@latest add <name>` from `apps/web`, then check which dependencies it left out. Theme variables are in `app/globals.css`.
+- `agentRules: false` in `next.config.ts` stops `next dev` from writing AGENTS.md.
 
 ## Rules that affect measurement validity
 

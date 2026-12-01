@@ -2,6 +2,7 @@ node_modules/
 dist/
 apps/api/src/generated/
 .next/
+next-env.d.ts
 coverage/
 *.tsbuildinfo
 *.log

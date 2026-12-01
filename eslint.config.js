@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
+import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -10,6 +11,7 @@ export default tseslint.config(
       '**/dist/**',
       '**/.next/**',
       '**/generated/**',
+      '**/next-env.d.ts',
       'data/**',
       'data-pipeline/**',
     ],
@@ -34,6 +36,11 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  { files: ['apps/web/**/*.{ts,tsx}'], ...reactHooks.configs.flat.recommended },
+  {
+    files: ['apps/web/postcss.config.mjs'],
+    languageOptions: { globals: globals.node },
   },
   prettier,
 );
