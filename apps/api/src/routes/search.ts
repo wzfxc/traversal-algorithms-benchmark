@@ -86,13 +86,14 @@ export function searchRoutes(app: App, { cache, routes, config }: Services): voi
     target: number,
     requested: { algorithm: Run['algorithm']; options: SearchOptions }[],
   ) => {
-    const { graph, buffer } = await cache.get(graphId);
+    const { graph, key, buffer } = await cache.get(graphId);
     for (const vertex of [source, target]) {
       if (vertex >= graph.n) throw invalid(`Unknown vertex ${vertex}`);
     }
     const runs = prepare(graph, requested);
     const outputs = await routes.run({
       type: 'road',
+      graphKey: key,
       buffer,
       maxSpeed: graph.maxSpeed,
       source,

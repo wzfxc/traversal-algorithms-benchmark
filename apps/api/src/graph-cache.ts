@@ -7,8 +7,8 @@
  * graph that is larger than the limit by itself, and it is logged.
  *
  * The limit bounds the cache, not the process. A dropped graph stays in memory while a request
- * uses it, and while a search worker that served it has not collected its garbage
- * (docs/measurements/memory.md).
+ * uses it, and while it is the last graph a search worker served (see `worker.ts` and
+ * docs/measurements/memory.md).
  */
 import { NearestNodeIndex, type Graph } from '@pathfinding/graph';
 import { loadSharedGraph } from '@pathfinding/graph/node';
@@ -18,6 +18,8 @@ import type { Catalog, GraphMeta } from './catalog';
 export interface CachedGraph {
   meta: GraphMeta;
   graph: Graph;
+  /** Different for every load, also of the same graph after it was dropped. */
+  key: string;
   /** The memory behind `graph`, handed to worker threads without copying. */
   buffer: SharedArrayBuffer;
   /** Built on first use. */
@@ -38,6 +40,7 @@ export class GraphCache {
   private readonly entries = new Map<string, Entry>();
   /** Settles when the load before the next one has ended. */
   private turn: Promise<unknown> = Promise.resolve();
+  private loads = 0;
 
   constructor(
     private readonly catalog: Catalog,
@@ -93,7 +96,8 @@ export class GraphCache {
       throw new Error(`${meta.id}: the graph file does not match its metadata`);
     }
     let index: NearestNodeIndex | undefined;
-    return { meta, graph, buffer, nearest: () => (index ??= new NearestNodeIndex(graph)) };
+    const key = `${meta.id}:${++this.loads}`;
+    return { meta, graph, key, buffer, nearest: () => (index ??= new NearestNodeIndex(graph)) };
   }
 
   /**

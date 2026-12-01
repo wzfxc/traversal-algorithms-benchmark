@@ -92,7 +92,7 @@ API (`apps/api`):
 
 - Request and response schemas live in `packages/shared/src/api.ts`; the binary formats for traces (`PFE1`) and networks (`PFN1`) in `binary.ts`; every Ukrainian string in `uk.ts`.
 - `buildApp` (app.ts) is separate from `server.ts` for tests. Graph lists come from the `meta.json` files, not the database; only experiments need the database.
-- Workers get the graph as a `SharedArrayBuffer`, parse it per task and keep nothing, so `GraphCache` alone decides what is cached. An evicted graph is nevertheless retained until each worker that used it collects garbage (docs/measurements/memory.md). `RouteService` counts active searches itself: piscina's `maxQueue` does not apply to abortable tasks.
+- Workers get the graph as a `SharedArrayBuffer`, parse it per task and keep nothing, so `GraphCache` alone decides what is cached. A worker collects garbage before a task on a different graph than its previous one (otherwise it retains evicted graphs); an idle worker keeps its last graph (docs/measurements/memory.md). `RouteService` counts active searches itself: piscina's `maxQueue` does not apply to abortable tasks.
 - The Prisma client is generated into `src/generated/` (git-ignored) by the root `postinstall`.
 - On Windows, stopping `pnpm dev` can leave the server process holding port 4000.
 

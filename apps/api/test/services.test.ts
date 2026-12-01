@@ -11,6 +11,7 @@ import { networkOf, pathCoordinates } from '../src/geometry';
 import { GraphCache } from '../src/graph-cache';
 import { RouteService } from '../src/route-service';
 import type { SearchTask } from '../src/tasks';
+import { createSearch } from '../src/worker';
 import { testGraphsDirectory } from './helpers';
 
 let directory: string;
@@ -139,6 +140,43 @@ describe('RouteService', () => {
     expect(output!.result.found).toBe(true);
     await patient.close();
   }, 30_000);
+});
+
+describe('search worker', () => {
+  it('collects garbage when the road graph of its tasks changes', async () => {
+    const { graph, buffer } = await loadSharedGraph(`${directory}/kopychyntsi.bin`);
+    let collections = 0;
+    const search = createSearch(() => collections++);
+    const runs: SearchTask['runs'] = [{ algorithm: 'dijkstra', options: { metric: 'length' } }];
+    const road = (graphKey: string): SearchTask => ({
+      type: 'road',
+      graphKey,
+      buffer,
+      maxSpeed: graph.maxSpeed,
+      source: 0,
+      target: 1,
+      runs,
+    });
+    const grid: SearchTask = {
+      type: 'grid',
+      grid: { width: 2, height: 1 },
+      source: 0,
+      target: 1,
+      runs,
+    };
+    const after = (task: SearchTask) => {
+      expect(search(task)[0]!.result.found).toBe(true);
+      return collections;
+    };
+
+    expect(after(road('a:1'))).toBe(0); // nothing held yet
+    expect(after(road('a:1'))).toBe(0); // the same load
+    expect(after(road('a:2'))).toBe(1); // the same graph, loaded anew
+    expect(after(road('b:3'))).toBe(2);
+    expect(after(grid)).toBe(3); // a grid releases the road graph too
+    expect(after(grid)).toBe(3);
+    expect(after(road('b:3'))).toBe(3);
+  });
 });
 
 describe('geometry', () => {

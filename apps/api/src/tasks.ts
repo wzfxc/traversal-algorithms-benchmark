@@ -11,10 +11,12 @@ export type SearchTask = {
   source: number;
   target: number;
   runs: Run[];
-} & (
-  | { type: 'road'; buffer: SharedArrayBuffer; maxSpeed: number }
-  | { type: 'grid'; grid: GridDefinition }
-);
+} &
+  /** `graphKey` is different for every load of a graph into memory. */
+  (
+    | { type: 'road'; graphKey: string; buffer: SharedArrayBuffer; maxSpeed: number }
+    | { type: 'grid'; grid: GridDefinition }
+  );
 
 export interface RunOutput {
   result: SearchResult;
