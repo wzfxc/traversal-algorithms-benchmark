@@ -81,3 +81,8 @@
     cursor: pointer;
   }
 }
+
+/* MapLibre keeps its attribution light in both themes, so its text must not follow ours. */
+.maplibregl-ctrl-attrib {
+  color: #333;
+}
