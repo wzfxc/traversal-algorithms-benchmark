@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, all packages, `apps/api`, the `apps/bench` CLI, and `apps/web` with the home, `/grid`, `/region`, `/compare` and `/experiments` pages . All algorithms but the optional CH are in place (stages 1–8). Experiments run on road graph files only: grid experiments (E8) are not supported yet. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, all packages, `apps/api`, the `apps/bench` CLI, and `apps/web` with the home, `/grid`, `/region`, `/compare` and `/experiments` pages. All algorithms but the optional CH are in place (stages 1–8). Experiments run on road graph files only: grid experiments (E8) are not supported yet. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
