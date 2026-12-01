@@ -1,8 +1,10 @@
 /** What the dashboard of an experiment draws: pure functions from results to chart options. */
 import {
   ALGORITHM_COLORS,
+  parseGridId,
   uk,
   variantLabel,
+  type AlgorithmId,
   type Experiment,
   type ExperimentRun,
   type Metric,
@@ -33,7 +35,19 @@ type VariantFields = Pick<Variant, 'algorithm' | 'heuristic' | 'weight' | 'landm
 export const variantKey = (v: VariantFields): string =>
   [v.algorithm, v.heuristic ?? '', v.weight ?? '', v.landmarks ?? ''].join('|');
 
-const SYMBOLS = ['circle', 'triangle', 'rect', 'diamond'] as const;
+/** One marker per algorithm, different within a family (see ALGORITHM_COLORS). */
+const SYMBOLS: Readonly<Record<AlgorithmId, string>> = {
+  dijkstra: 'circle',
+  bidijkstra: 'diamond',
+  astar: 'circle',
+  wastar: 'triangle',
+  biastar: 'diamond',
+  greedy: 'rect',
+  jps: 'pin',
+  alt: 'rect',
+  bfs: 'circle',
+  dfs: 'triangle',
+};
 const DASHES = ['solid', 'dashed', 'dotted', 'dashed'] as const;
 
 export interface Series {
@@ -41,8 +55,8 @@ export interface Series {
   label: string;
   variant: VariantFields;
   color: string;
-  /** Variants of one algorithm share its color and differ in marker and line. */
-  symbol: (typeof SYMBOLS)[number];
+  /** Variants of one algorithm share its color and marker and differ in their line. */
+  symbol: string;
   dash: (typeof DASHES)[number];
 }
 
@@ -57,7 +71,7 @@ export function seriesOf(experiment: Experiment): Series[] {
       label: variantLabel(variant),
       variant,
       color: ALGORITHM_COLORS[variant.algorithm],
-      symbol: SYMBOLS[index % SYMBOLS.length]!,
+      symbol: SYMBOLS[variant.algorithm],
       dash: DASHES[index % DASHES.length]!,
     };
   });
@@ -185,6 +199,32 @@ export function scaleOption(
   };
 }
 
+/** Medians against the share of walls of random grids (E8). */
+export function densityOption(
+  series: Series[],
+  rows: SummaryRow[],
+  measure: Measure | 'scanned',
+  theme: ChartTheme,
+): EChartsOption {
+  const value = (r: SummaryRow) => (measure === 'scanned' ? r.scanned : r[measure].median);
+  const name = measure === 'scanned' ? uk.experiments.table.scanned : measureName(measure);
+  return {
+    ...base(theme),
+    xAxis: { type: 'value', scale: true, ...axis(theme, uk.experiments.density, false) },
+    yAxis: { type: 'log', ...axis(theme, name, true) },
+    series: lines(series, (s) =>
+      rows
+        .flatMap((r): [number, number][] => {
+          const grid = parseGridId(r.graphId);
+          return variantKey(r) === s.key && grid?.type === 'random'
+            ? [[grid.density, value(r)]]
+            : [];
+        })
+        .sort((a, b) => a[0] - b[0]),
+    ),
+  };
+}
+
 /** A median of fewer pairs than this says too little to be drawn. */
 export const MIN_RANK_PAIRS = 10;
 
@@ -257,12 +297,27 @@ export function scatterOption(
 
 /** `/compare` on the pair of a run: its algorithm next to an optimal one. */
 export function compareHref(run: ExperimentRun, metric: Metric): string {
+  const other = run.algorithm === 'dijkstra' ? 'astar' : 'dijkstra';
+  const grid = parseGridId(run.graphId);
+  if (grid) {
+    // The grid page generates the same field from the same generator and seed.
+    const params = new URLSearchParams({
+      w: String(grid.width),
+      h: String(grid.height),
+      gen: grid.type === 'maze' ? `maze:${grid.seed}` : `random:${grid.density / 100}:${grid.seed}`,
+      s: String(run.source),
+      g: String(run.target),
+      a: `${other}.${run.algorithm}`,
+      d: '1',
+    });
+    return `/grid?${params}`;
+  }
   const query = encodeQuery({
     ...defaultQuery('compare'),
     graphId: run.graphId,
     source: run.source,
     target: run.target,
-    algorithms: [run.algorithm === 'dijkstra' ? 'astar' : 'dijkstra', run.algorithm],
+    algorithms: [other, run.algorithm],
     metric,
     heuristic:
       run.heuristic === 'equirectangular' || run.heuristic === 'zero' ? run.heuristic : 'auto',

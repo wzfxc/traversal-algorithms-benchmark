@@ -14,6 +14,8 @@ const ROWS: Row[] = [
   { label: uk.metrics.cost, value: (r) => r.cost, digits: 2, compared: true },
   { label: uk.metrics.steps, value: (r) => (r.found ? r.path.length - 1 : null) },
   { label: uk.metrics.expanded, value: (r) => r.stats.expanded, compared: true },
+  // The measure that compares Jump Point Search with the others.
+  { label: uk.metrics.scanned, value: (r) => r.stats.scanned, compared: true },
   { label: uk.metrics.pushes, value: (r) => r.stats.pushes },
   { label: uk.metrics.time, value: (r) => r.stats.timeMs, digits: 2 },
 ];

@@ -49,6 +49,7 @@ export function startQuery(
     stats: {
       expanded: 0,
       relaxed: 0,
+      scanned: -1, // set by JPS; otherwise it equals `relaxed`
       pushes: 0,
       pops: 0,
       maxFrontier: 0,
@@ -162,6 +163,7 @@ export function assembleResult(
     pathTimeSeconds += graph.weights.time[e]!;
   }
 
+  if (query.stats.scanned < 0) query.stats.scanned = query.stats.relaxed;
   query.stats.pathNodes = path.length;
   query.stats.timeMs = performance.now() - query.started;
   return {

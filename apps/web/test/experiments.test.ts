@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   boxOption,
   compareHref,
+  densityOption,
   rankOption,
   scaleOption,
   scatterOption,
@@ -12,6 +13,8 @@ import {
   variantKey,
 } from '../lib/experiment-charts';
 import { decodeQuery } from '../lib/map-state';
+import { DEFAULT_PAGE } from '../lib/store';
+import { decodeState } from '../lib/url-state';
 
 const experiment = {
   config: {
@@ -50,6 +53,7 @@ const row = (graphId: string, median: number) => {
     optimalShare: 1,
     timeMs: d,
     expanded: d,
+    scanned: 5,
     suboptimality: null,
     nsPerExpanded: 100,
   };
@@ -66,7 +70,8 @@ describe('experiment charts', () => {
     ]);
     expect(series[1]!.label).toBe('A*');
     expect(series[2]!.label).toBe('A* (equirectangular)');
-    expect(series[1]!.symbol).not.toBe(series[2]!.symbol);
+    expect(series[1]!.symbol).toBe(series[2]!.symbol);
+    expect(series[1]!.dash).not.toBe(series[2]!.dash);
   });
 
   it('draw only the variants with results, in the order of the configuration', () => {
@@ -134,6 +139,38 @@ describe('experiment charts', () => {
     };
     expect(option.series.map((s) => s.data.length)).toEqual([0, 0, 1]);
     expect(variantKey(run)).toBe(series[2]!.key);
+  });
+
+  it('link a run on a grid to the grid page that generates the same field', () => {
+    const graphId = 'grid-random-64x48-d20-s7';
+    const [path, search] = compareHref({ ...run, graphId, algorithm: 'jps' }, 'length').split('?');
+    expect(path).toBe('/grid');
+    const page = decodeState(search!, DEFAULT_PAGE);
+    expect([page.grid.width, page.grid.height, page.grid.source]).toEqual([
+      64,
+      48,
+      { type: 'random', density: 0.2, seed: 7 },
+    ]);
+    expect([page.grid.start, page.grid.goal, page.algorithms]).toEqual([
+      11,
+      22,
+      ['dijkstra', 'jps'],
+    ]);
+  });
+
+  it('draw random grids against their density, leaving mazes out', () => {
+    const rows = [
+      row('grid-random-9x9-d30-s1', 3),
+      row('grid-maze-9x9-s1', 9),
+      row('grid-random-9x9-d10-s1', 1),
+    ];
+    const option = densityOption(series, rows, 'timeMs', THEMES.light) as {
+      series: { data: [number, number][] }[];
+    };
+    expect(option.series[0]!.data).toEqual([
+      [10, 1],
+      [30, 3],
+    ]);
   });
 
   it('link a run to the comparison page with the same pair and options', () => {

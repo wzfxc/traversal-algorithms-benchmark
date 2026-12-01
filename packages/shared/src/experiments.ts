@@ -25,8 +25,11 @@ export const ONLINE_LIMITS = {
 export const COST_TOLERANCE = 1e-9;
 
 /** Pairs per graph unless the configuration says otherwise (docs/SPEC.md, 11.2). */
-export const defaultPairs = (kind: GraphKind): number =>
+export const defaultPairs = (kind: GraphKind | 'grid'): number =>
   kind === 'union' || kind === 'full' ? 300 : 1000;
+
+export const ISOLATIONS = ['thread', 'process'] as const;
+export type Isolation = (typeof ISOLATIONS)[number];
 
 /** One measured configuration: an algorithm with the options that change its behaviour. */
 export const variantSchema = z.strictObject({
@@ -59,6 +62,8 @@ export const experimentConfigSchema = z.strictObject({
   warmup: z.int().nonnegative().max(500).default(30),
   /** Graphs that cover only a part of their area are skipped unless this is set. */
   includePartial: z.boolean().default(false),
+  /** Where each variant is measured, apart from the others (docs/SPEC.md, 11.2). */
+  isolation: z.enum(ISOLATIONS).default('thread'),
   /** Refuse to run on battery: for final timings. */
   requireAcPower: z.boolean().default(false),
   /**
@@ -75,6 +80,7 @@ export const onlineExperimentSchema = experimentConfigSchema
     warmup: true,
     pairsFrom: true,
     landmarkStrategy: true,
+    isolation: true,
   })
   .extend({
     graphs: z.array(graphIdSchema).min(1).max(ONLINE_LIMITS.graphs),
@@ -106,7 +112,7 @@ export function variantLabel(variant: {
 
 const plannedGraphSchema = z.object({
   id: z.string(),
-  kind: z.enum(GRAPH_KINDS),
+  kind: z.enum([...GRAPH_KINDS, 'grid']),
   nodes: z.int(),
   edges: z.int(),
   /** Pairs to measure. */
@@ -201,6 +207,8 @@ export const summaryRowSchema = z.object({
   optimalShare: z.number(),
   timeMs: distributionSchema,
   expanded: distributionSchema,
+  /** Median cells or edges looked at. */
+  scanned: z.number(),
   suboptimality: z.object({ mean: z.number(), median: z.number(), max: z.number() }).nullable(),
   /** Median over the runs of time / expanded vertices: the cost of one step of the search. */
   nsPerExpanded: z.number().nullable(),

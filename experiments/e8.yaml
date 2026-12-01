@@ -1,0 +1,20 @@
+# E8: Jump Point Search against A* on grids (docs/SPEC.md, 11.3).
+#
+# Random obstacles from 10% to 40% and a maze, 256 x 256 cells, diagonal steps. The pairs are
+# from the largest connected region of each grid. Compare JPS with A* by time and by scanned
+# cells: its "expanded" counts jump points only. Planned for stage 10.
+name: E8
+graphs:
+  - grid-random-256x256-d10-s1
+  - grid-random-256x256-d15-s1
+  - grid-random-256x256-d20-s1
+  - grid-random-256x256-d25-s1
+  - grid-random-256x256-d30-s1
+  - grid-random-256x256-d35-s1
+  - grid-random-256x256-d40-s1
+  - grid-maze-255x255-s1
+algorithms: [dijkstra, astar, jps]
+metric: length
+pairs: 1000
+seed: 42
+requireAcPower: true

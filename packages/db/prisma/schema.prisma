@@ -16,6 +16,8 @@ enum GraphKind {
   union
   national
   full
+  /// A generated grid of an experiment (E8); it has no file.
+  grid
 }
 
 enum ExperimentSource {
@@ -103,6 +105,8 @@ model Run {
   timeMsSamples Float[]  @map("time_ms_samples")
   expanded      Int
   relaxed       Int
+  /// Cells looked at; equals `relaxed` except for Jump Point Search.
+  scanned       Int
   maxFrontier   Int      @map("max_frontier")
   cost          Float?
   pathNodes     Int      @map("path_nodes")

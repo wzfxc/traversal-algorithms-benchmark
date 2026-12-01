@@ -19,6 +19,7 @@ export const CSV_COLUMNS = [
   'time_ms_samples',
   'expanded',
   'relaxed',
+  'scanned',
   'max_frontier',
   'cost',
   'path_nodes',

@@ -6,7 +6,16 @@ const percent = (share: number) =>
   share.toLocaleString('uk-UA', { style: 'percent', maximumFractionDigits: 1 });
 
 /** The numbers behind the charts, for the selected graph. */
-export function SummaryTable({ series, rows }: { series: Series[]; rows: SummaryRow[] }) {
+export function SummaryTable({
+  series,
+  rows,
+  scanned,
+}: {
+  series: Series[];
+  rows: SummaryRow[];
+  /** Show the cells looked at: for grids. */
+  scanned: boolean;
+}) {
   const t = uk.experiments.table;
   return (
     <div className="overflow-x-auto">
@@ -17,7 +26,7 @@ export function SummaryTable({ series, rows }: { series: Series[]; rows: Summary
             <th className="px-2 font-normal" colSpan={6}>
               {uk.experiments.measures.timeMs}
             </th>
-            <th className="border-l px-2 font-normal" colSpan={3}>
+            <th className="border-l px-2 font-normal" colSpan={scanned ? 4 : 3}>
               {uk.experiments.measures.expanded}
             </th>
             <th className="border-l px-2 font-normal" colSpan={2}>
@@ -36,6 +45,7 @@ export function SummaryTable({ series, rows }: { series: Series[]; rows: Summary
               [t.median, 'border-l'],
               [t.quartiles],
               [t.p95],
+              ...(scanned ? [[t.scanned]] : []),
               [t.optimalShare, 'border-l'],
               [t.maxRatio],
             ].map(([label, className], i) => (
@@ -61,6 +71,7 @@ export function SummaryTable({ series, rows }: { series: Series[]; rows: Summary
               [formatNumber(expanded.median), 'border-l'],
               [`${formatNumber(expanded.p25)} – ${formatNumber(expanded.p75)}`],
               [formatNumber(expanded.p95)],
+              ...(scanned ? ([[formatNumber(row.scanned)]] as [string][]) : []),
               [percent(row.optimalShare), 'border-l'],
               [suboptimality ? formatNumber(suboptimality.max, 5) : '—'],
             ];

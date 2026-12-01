@@ -1,22 +1,19 @@
 /** Run a stored experiment: used by the bench CLI and by the queue of the API. */
-import { join } from 'node:path';
-
 import {
   collectEnvironment,
   ConfigError,
-  garbageCollector,
   OptimalityError,
   powerState,
   runExperiment,
   type Progress,
 } from '@pathfinding/experiments';
-import { loadGraph, readGraphMetas } from '@pathfinding/graph/node';
+import { readGraphMetas } from '@pathfinding/graph/node';
 import { storedConfigSchema, type Environment, type StoredConfig } from '@pathfinding/shared';
 
-import { syncGraphs, type Database } from './client';
+import { syncGraphs, syncGrid, type Database } from './client';
 import { REPO_ROOT } from './env';
-import { pairStore, readPairs, sessionsOf } from './experiments';
-import { landmarksFor } from './landmarks';
+import { sessionsOf } from './experiments';
+import { measurementContext } from './measurement';
 import { powerDiffers } from './power';
 
 export interface ExecuteOptions {
@@ -48,7 +45,8 @@ export async function executeExperiment(
   const config = storedConfigSchema.parse(row.config);
 
   const { graphs } = await readGraphMetas(graphsDir);
-  const used = config.plan.graphs.map((planned) => {
+  const files = config.plan.graphs.filter((planned) => planned.kind !== 'grid');
+  const used = files.map((planned) => {
     const meta = graphs.find((g) => g.id === planned.id);
     if (!meta || meta.file_sha256 !== planned.fileSha256) {
       throw new ConfigError(
@@ -80,6 +78,9 @@ export async function executeExperiment(
   };
 
   await syncGraphs(db, used);
+  for (const planned of config.plan.graphs) {
+    if (planned.kind === 'grid') await syncGrid(db, planned);
+  }
   await db.experiment.update({
     where: { id },
     data: {
@@ -95,15 +96,7 @@ export async function executeExperiment(
       await measure(config);
     } else {
       await runExperiment(config, {
-        store: pairStore(db, id),
-        loadGraph: (graphId) => loadGraph(join(graphsDir, `${graphId}.bin`)),
-        sharedPairs: (graphId) => readPairs(db, config.plan.pairsExperimentId!, graphId),
-        loadLandmarks: async (graphId, graph, options) => {
-          const { fileSha256 } = config.plan.graphs.find((g) => g.id === graphId)!;
-          const request = { graphsDir, graphId, graphSha256: fileSha256, ...options };
-          return (await landmarksFor(db, graph, request)).landmarks;
-        },
-        collect: garbageCollector(),
+        ...measurementContext(db, id, config, graphsDir),
         onProgress,
       });
     }

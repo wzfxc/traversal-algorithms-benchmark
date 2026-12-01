@@ -77,6 +77,11 @@ export interface SearchStats {
   expanded: number;
   /** Edges examined. */
   relaxed: number;
+  /**
+   * Cells looked at, to compare Jump Point Search with the others: for JPS every cell its jumps
+   * step on, for all other algorithms the same as `relaxed`.
+   */
+  scanned: number;
   /** Insertions into the queue, stack or heap. */
   pushes: number;
   /** Removals from it, including outdated heap entries. */

@@ -63,6 +63,7 @@ export async function experimentSummary(db: Database, id: number): Promise<Exper
       expanded_q: number[];
       expanded_mean: number;
       expanded_sd: number | null;
+      scanned_median: number;
       sub_mean: number | null;
       sub_median: number | null;
       sub_max: number | null;
@@ -79,6 +80,7 @@ export async function experimentSummary(db: Database, id: number): Promise<Exper
       percentile_cont(${QUANTILES}) WITHIN GROUP (ORDER BY r.expanded) AS expanded_q,
       avg(r.expanded)::float8 AS expanded_mean,
       stddev_samp(r.expanded)::float8 AS expanded_sd,
+      percentile_cont(0.5) WITHIN GROUP (ORDER BY r.scanned) AS scanned_median,
       avg(r.suboptimality) AS sub_mean,
       percentile_cont(0.5) WITHIN GROUP (ORDER BY r.suboptimality) AS sub_median,
       max(r.suboptimality) AS sub_max,
@@ -110,6 +112,7 @@ export async function experimentSummary(db: Database, id: number): Promise<Exper
       optimalShare: r.found ? r.optimal / r.found : 0,
       timeMs: distribution(r.time_q, r.time_mean, r.time_sd, r.count),
       expanded: distribution(r.expanded_q, r.expanded_mean, r.expanded_sd, r.count),
+      scanned: r.scanned_median,
       suboptimality:
         r.sub_mean === null ? null : { mean: r.sub_mean, median: r.sub_median!, max: r.sub_max! },
       nsPerExpanded: r.ns_per_expanded,
@@ -207,6 +210,7 @@ export async function* experimentCsv(
             time_ms_samples: run.timeMsSamples,
             expanded: run.expanded,
             relaxed: run.relaxed,
+            scanned: run.scanned,
             max_frontier: run.maxFrontier,
             cost: run.cost,
             path_nodes: run.pathNodes,

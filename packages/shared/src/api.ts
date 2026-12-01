@@ -75,6 +75,7 @@ export const gridRouteRequestSchema = z.object({
 export const searchStatsSchema = z.object({
   expanded: z.int(),
   relaxed: z.int(),
+  scanned: z.int(),
   pushes: z.int(),
   pops: z.int(),
   maxFrontier: z.int(),

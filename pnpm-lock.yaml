@@ -402,6 +402,9 @@ importers:
       '@pathfinding/graph':
         specifier: workspace:*
         version: link:../graph
+      '@pathfinding/grid':
+        specifier: workspace:*
+        version: link:../grid
       '@pathfinding/shared':
         specifier: workspace:*
         version: link:../shared

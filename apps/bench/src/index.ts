@@ -38,6 +38,7 @@ const USAGE = `Usage:
   pnpm bench run --graphs a,b --algorithms dijkstra,astar [options]
       --pairs N --repeats N --seed N --warmup N --metric length|time --heuristic NAME
       --sampling random|rank --name TEXT --include-partial --require-ac
+      --isolation thread|process   where each algorithm is measured
       --pairs-from NAME   the pairs of the newest complete experiment of that name
       --workers N   graphs measured at the same time (1 for final timings)
       --fresh       start a new experiment instead of continuing an equal one

@@ -13,11 +13,12 @@ import {
   type LandmarkStrategy,
   type PlannedGraph,
   type SearchOptions,
-  type SearchResult,
   type StoredConfig,
   type Variant,
 } from '@pathfinding/shared';
 
+import { gridPairs } from './grids';
+import { localMeasurer, type Measurer } from './measure';
 import { rankPairs, randomPairs, type Pair } from './pairs';
 import { ConfigError } from './plan';
 import { randomFor, shuffled } from './random';
@@ -36,6 +37,7 @@ export interface PairRecord {
 }
 
 export interface RunRecord {
+  scanned: number;
   algorithm: AlgorithmId;
   options: {
     metric: SearchOptions['metric'];
@@ -85,6 +87,13 @@ export interface RunContext {
   /** Collect garbage; called between blocks of pairs, never inside a measurement. */
   collect(): void;
   onProgress?(progress: Progress): void;
+  /** A measurer apart from the others; without it every variant is measured in this thread. */
+  createMeasurer?(input: {
+    graphId: string;
+    graph: Graph;
+    variant: Variant;
+    options: SearchOptions;
+  }): Promise<Measurer>;
   /** Replaceable in tests. */
   algorithms?: Readonly<Record<AlgorithmId, AlgorithmDescriptor>>;
 }
@@ -115,6 +124,8 @@ export async function runGraph(
   }
 
   const graph = await context.loadGraph(planned.id);
+  const pairsOf = (random: () => number, count: number): Pair[] =>
+    graph.planar ? gridPairs(graph, count, random) : randomPairs(graph.n, count, random);
   const { metric, seed, repeats } = config;
   const random = randomFor(seed, planned.id, 'pairs');
   const count = config.pairs ?? planned.pairs;
@@ -132,9 +143,10 @@ export async function runGraph(
     pairs =
       config.sampling === 'rank'
         ? rankPairs(graph, count, metric, random)
-        : randomPairs(graph.n, planned.pairs, random);
+        : pairsOf(random, planned.pairs);
   }
   const pending = pairs.filter((pair) => !finished.has(pair.seq));
+  // For the reference searches; measurements have workspaces of their own.
   const workspace = new SearchWorkspace(graph.n);
 
   // Preprocessing happens before the queries and is measured on its own.
@@ -149,105 +161,108 @@ export async function runGraph(
     );
   }
 
-  const measured = config.algorithms.map((variant) => {
-    const options: SearchOptions = {
-      metric,
-      heuristic: variant.heuristic,
-      weight: variant.weight,
-      landmarks: variant.landmarks === undefined ? undefined : landmarks.get(variant.landmarks),
-      trace: 'none',
-    };
-    const algorithm = algorithms[variant.algorithm];
-    return { variant, algorithm, options, optimal: algorithm.isOptimal(graph, options) };
-  });
-
   // The reference of every pending pair: Dijkstra's cost and the number of vertices it expands.
   const references = pending.map(({ source, target }) => {
     const reference = algorithms.dijkstra.search(graph, source, target, { metric }, workspace);
     return { found: reference.found, cost: reference.cost, expanded: reference.stats.expanded };
   });
 
-  for (const { source, target } of randomPairs(
-    graph.n,
-    config.warmup,
-    randomFor(seed, planned.id, 'warmup'),
-  )) {
-    for (const { algorithm, options } of measured) {
-      algorithm.search(graph, source, target, options, workspace);
-    }
-  }
-
-  for (const [index, pair] of pending.entries()) {
-    if (index % BLOCK_PAIRS === 0) collect();
-    const { source, target } = pair;
-    const reference = references[index]!;
-    // Seeded by the pair, not by the position in the session: a continued run keeps the order.
-    const order = shuffled(measured, randomFor(seed, planned.id, 'order', pair.seq));
-
-    const runs = order.map(({ variant, algorithm, options, optimal }): RunRecord => {
-      const samples: number[] = [];
-      let result!: SearchResult;
-      for (let repeat = 0; repeat < repeats; repeat++) {
-        const started = process.hrtime.bigint();
-        result = algorithm.search(graph, source, target, options, workspace);
-        samples.push(Number(process.hrtime.bigint() - started) / 1e6);
-      }
-
-      const agrees =
-        result.found === reference.found &&
-        (!result.found ||
-          Math.abs(result.cost - reference.cost) <= COST_TOLERANCE * Math.max(1, reference.cost));
-      if (optimal && !agrees) {
-        throw new OptimalityError(
-          `${variantLabel(variant)} on ${planned.id}, ${source} -> ${target} (${metric}): ` +
-            `cost ${result.cost}, Dijkstra ${reference.cost}`,
-        );
-      }
-
-      return {
-        algorithm: variant.algorithm,
-        options: {
-          metric,
-          heuristic: variant.heuristic,
-          weight: variant.weight,
-          landmarks: variant.landmarks,
-        },
-        timeMsMedian: median([...samples].sort((a, b) => a - b)),
-        timeMsSamples: samples,
-        expanded: result.stats.expanded,
-        relaxed: result.stats.relaxed,
-        maxFrontier: result.stats.maxFrontier,
-        cost: result.found ? result.cost : null,
-        pathNodes: result.stats.pathNodes,
-        pathLengthM: result.pathLengthMeters,
-        pathTimeS: result.pathTimeSeconds,
-        suboptimality: !result.found ? null : reference.cost > 0 ? result.cost / reference.cost : 1,
-        found: result.found,
+  const measured: { variant: Variant; optimal: boolean; measurer: Measurer }[] = [];
+  try {
+    for (const variant of config.algorithms) {
+      const options: SearchOptions = {
+        metric,
+        heuristic: variant.heuristic,
+        weight: variant.weight,
+        landmarks: variant.landmarks === undefined ? undefined : landmarks.get(variant.landmarks),
+        trace: 'none',
       };
-    });
+      const algorithm = algorithms[variant.algorithm];
+      const measurer = context.createMeasurer
+        ? await context.createMeasurer({ graphId: planned.id, graph, variant, options })
+        : localMeasurer({
+            graph,
+            search: algorithm.search,
+            options,
+            repeats,
+            collect: () => {},
+            workspace,
+          });
+      measured.push({ variant, optimal: algorithm.isOptimal(graph, options), measurer });
+    }
 
-    await store.savePair(
-      planned.id,
-      {
-        seq: pair.seq,
-        source,
-        target,
-        crowDistanceM: haversine(
-          graph.lat[source]!,
-          graph.lon[source]!,
-          graph.lat[target]!,
-          graph.lon[target]!,
-        ),
-        dijkstraRank: pair.rank ?? reference.expanded,
-        optimalCost: reference.found ? reference.cost : null,
-      },
-      runs,
-    );
-    context.onProgress?.({
-      graphId: planned.id,
-      done: finished.size + index + 1,
-      total: planned.pairs,
-    });
+    const warmUp = pairsOf(randomFor(seed, planned.id, 'warmup'), config.warmup);
+    for (const { measurer } of measured) await measurer.warmUp(warmUp);
+
+    for (const [index, pair] of pending.entries()) {
+      if (index % BLOCK_PAIRS === 0) {
+        collect();
+        for (const { measurer } of measured) await measurer.collect();
+      }
+      const { source, target } = pair;
+      const reference = references[index]!;
+      // Seeded by the pair, not by the position in the session: a continued run keeps the order.
+      const order = shuffled(measured, randomFor(seed, planned.id, 'order', pair.seq));
+
+      const runs: RunRecord[] = [];
+      // One at a time: an isolate works only while the others wait.
+      for (const { variant, optimal, measurer } of order) {
+        const result = await measurer.measure({ source, target });
+        const agrees =
+          result.found === reference.found &&
+          (!result.found ||
+            Math.abs(result.cost - reference.cost) <= COST_TOLERANCE * Math.max(1, reference.cost));
+        if (optimal && !agrees) {
+          throw new OptimalityError(
+            `${variantLabel(variant)} on ${planned.id}, ${source} -> ${target} (${metric}): ` +
+              `cost ${result.cost}, Dijkstra ${reference.cost}`,
+          );
+        }
+        const { samples, found, cost, ...counters } = result;
+        runs.push({
+          ...counters,
+          algorithm: variant.algorithm,
+          options: {
+            metric,
+            heuristic: variant.heuristic,
+            weight: variant.weight,
+            landmarks: variant.landmarks,
+          },
+          timeMsMedian: median([...samples].sort((a, b) => a - b)),
+          timeMsSamples: samples,
+          cost: found ? cost : null,
+          suboptimality: !found ? null : reference.cost > 0 ? cost / reference.cost : 1,
+          found,
+        });
+      }
+
+      // Straight lines: metres on a map, cells on a grid.
+      const apart = graph.planar
+        ? Math.hypot(
+            graph.lat[source]! - graph.lat[target]!,
+            graph.lon[source]! - graph.lon[target]!,
+          )
+        : haversine(graph.lat[source]!, graph.lon[source]!, graph.lat[target]!, graph.lon[target]!);
+      await store.savePair(
+        planned.id,
+        {
+          seq: pair.seq,
+          source,
+          target,
+          crowDistanceM: apart,
+          dijkstraRank: pair.rank ?? reference.expanded,
+          optimalCost: reference.found ? reference.cost : null,
+        },
+        runs,
+      );
+      context.onProgress?.({
+        graphId: planned.id,
+        done: finished.size + index + 1,
+        total: planned.pairs,
+      });
+    }
+  } finally {
+    for (const { measurer } of measured) await measurer.close();
   }
 }
 

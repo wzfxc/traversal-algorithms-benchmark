@@ -28,7 +28,8 @@ export function fitsJps(graph: Pick<Graph, 'planar'>): boolean {
  * scanning of a jump is linear in its length.
  * Guarantees: optimal with a consistent heuristic on a uniform grid.
  * `expanded` counts jump points, so it is not comparable with the cells A* expands as a measure
- * of memory reads: compare times. `relaxed` counts the jumps attempted.
+ * of memory reads: compare times, or `scanned`, the cells the jumps stepped on (repeats
+ * included). `relaxed` counts the jumps attempted.
  * Source: D. Harabor, A. Grastien, "Online graph pruning for pathfinding on grid maps", AAAI,
  * 2011; this movement rule: D. Harabor, A. Grastien, "The JPS pathfinding system", SoCS, 2012.
  */
@@ -49,12 +50,15 @@ export const jps: PathfindingAlgorithm = (graph, source, target, options, worksp
   const free = (x: number, y: number) =>
     x >= 0 && x < width && y >= 0 && y < height && blocked[y * width + x] === 0;
 
+  let scanned = 0;
+
   /** Walk straight from (x, y); the first jump point or -1 at a wall. */
   const straight = (x: number, y: number, dx: number, dy: number): number => {
     for (;;) {
       x += dx;
       y += dy;
       if (!free(x, y)) return -1;
+      scanned++;
       const cell = y * width + x;
       if (cell === target) return cell;
       const forced = dx
@@ -70,6 +74,7 @@ export const jps: PathfindingAlgorithm = (graph, source, target, options, worksp
       if (!free(x + dx, y) || !free(x, y + dy) || !free(x + dx, y + dy)) return -1;
       x += dx;
       y += dy;
+      scanned++;
       const cell = y * width + x;
       if (cell === target || straight(x, y, dx, 0) >= 0 || straight(x, y, 0, dy) >= 0) {
         return cell;
@@ -170,6 +175,7 @@ export const jps: PathfindingAlgorithm = (graph, source, target, options, worksp
 
   stats.expanded = expanded;
   stats.relaxed = relaxed;
+  stats.scanned = scanned;
   stats.pushes = pushes;
   stats.pops = pops;
   stats.maxFrontier = maxFrontier;

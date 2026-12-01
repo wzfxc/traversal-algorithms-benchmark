@@ -26,6 +26,7 @@ import {
 import {
   boxOption,
   compareHref,
+  densityOption,
   rankOption,
   scaleOption,
   scatterOption,
@@ -124,6 +125,7 @@ export function ExperimentDashboard({ id }: { id: number }) {
   const graphRows = rows.filter((r) => r.graphId === graphId);
   const ranks = (summary.data?.ranks ?? []).filter((r) => r.graphId === graphId);
   const nodes = new Map(config.plan.graphs.map((g) => [g.id, g.nodes]));
+  const onGrids = config.plan.graphs.every((g) => g.kind === 'grid');
   const file = (chart: string) => `experiment-${id}-${chart}-${graphId}`;
 
   return (
@@ -216,7 +218,7 @@ export function ExperimentDashboard({ id }: { id: number }) {
         <p role="status">{t.loading}</p>
       ) : (
         <>
-          <SummaryTable series={series} rows={graphRows} />
+          <SummaryTable series={series} rows={graphRows} scanned={onGrids} />
           <div className="grid grid-cols-2 gap-3">
             {(['timeMs', 'expanded'] as const).map((value) => (
               <Chart
@@ -231,12 +233,24 @@ export function ExperimentDashboard({ id }: { id: number }) {
                 }
               />
             ))}
-            <Chart
-              title={`${t.scaleTitle}: ${t.measures[measure]}`}
-              name={`experiment-${id}-scale-${measure}`}
-              build={(theme) => scaleOption(series, rows, nodes, measure, theme)}
-              note={config.plan.graphs.length > 1 ? t.scaleNote : t.scaleOneGraph}
-            />
+            {onGrids ? (
+              (['timeMs', 'scanned'] as const).map((value) => (
+                <Chart
+                  key={value}
+                  title={`${t.densityTitle}: ${value === 'scanned' ? t.table.scanned : t.measures[value]}`}
+                  name={`experiment-${id}-density-${value}`}
+                  build={(theme) => densityOption(series, rows, value, theme)}
+                  note={t.densityNote}
+                />
+              ))
+            ) : (
+              <Chart
+                title={`${t.scaleTitle}: ${t.measures[measure]}`}
+                name={`experiment-${id}-scale-${measure}`}
+                build={(theme) => scaleOption(series, rows, nodes, measure, theme)}
+                note={config.plan.graphs.length > 1 ? t.scaleNote : t.scaleOneGraph}
+              />
+            )}
             <Chart
               title={`${t.rankTitle}: ${t.measures[measure]}`}
               name={file(`rank-${measure}`)}

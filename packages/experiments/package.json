@@ -12,6 +12,7 @@
   "dependencies": {
     "@pathfinding/algorithms": "workspace:*",
     "@pathfinding/graph": "workspace:*",
+    "@pathfinding/grid": "workspace:*",
     "@pathfinding/shared": "workspace:*"
   }
 }
