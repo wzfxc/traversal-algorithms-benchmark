@@ -24,21 +24,21 @@ pnpm test
 
 ## Збирання графів
 
-Список міст — `data-pipeline/cities.yaml`. Результат з’являється в `data/graphs/`; Копичинці вже є в репозиторії.
+Усі графи перелічені в `data-pipeline/regions.yaml` і будуються з одного зафіксованого витягу Geofabrik (886 МБ, завантажується під час першої збірки в `data/raw/geofabrik/`). Geofabrik зберігає датовані файли обмежений час, тому бережіть свою копію. Результат — у `data/graphs/`; Копичинці вже є в репозиторії.
 
-Через Docker (Python не потрібен):
-
-```bash
-docker compose run --rm pipeline build_city.py --city kyiv
-```
-
-Або локально (Windows; на Linux і macOS замість `Scripts` — `bin`):
+Локально (Windows; на Linux і macOS замість `Scripts` — `bin`):
 
 ```bash
 python -m venv data-pipeline/.venv
 data-pipeline/.venv/Scripts/python -m pip install -e "data-pipeline[dev]"
-pnpm data:build --city kyiv   # або --all; --force перезбирає
-pnpm graph:info kyiv
+pnpm data:build --graph chernivtsi   # або --kind oblast, --all; --force перезбирає
+pnpm graph:info chernivtsi
+```
+
+Або через Docker:
+
+```bash
+docker compose run --rm pipeline build_graphs.py --graph chernivtsi
 ```
 
 ## Структура

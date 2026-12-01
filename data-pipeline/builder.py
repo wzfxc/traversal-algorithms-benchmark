@@ -51,11 +51,17 @@ def spatial_order(lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
     return np.argsort(hilbert_index(scale(lon), scale(lat)), kind="stable")
 
 
-def build_graph(roads: Roads, inside=None, highways: frozenset[str] | None = None) -> GraphData:
+def build_graph(
+    roads: Roads,
+    inside=None,
+    highways: frozenset[str] | None = None,
+    stats: dict | None = None,
+) -> GraphData:
     """Build the largest strongly connected graph of the selected roads.
 
     `inside(lon, lat)` returns a mask of the points that belong to the region; a road segment
     is used only if both of its ends do. `highways` restricts the road classes.
+    `stats`, if given, receives how much of the network the largest component keeps.
     """
     way_count = np.diff(roads.offsets)
     selected = np.ones(len(way_count), bool)
@@ -106,7 +112,7 @@ def build_graph(roads: Roads, inside=None, highways: frozenset[str] | None = Non
     edges = _merge_chains(src, dst, arc_m, arc_s, endpoint, k)
     if len(edges["src"]) == 0:
         raise ValueError("the roads form no edge between junctions or road ends")
-    return _finish(edges, node_lat, node_lon)
+    return _finish(edges, node_lat, node_lon, stats)
 
 
 def _endpoints(src: np.ndarray, dst: np.ndarray, k: int) -> np.ndarray:
@@ -202,7 +208,7 @@ def _useful_edges(src, dst, length, time) -> np.ndarray:
     return order[keep]
 
 
-def _finish(edges: dict, node_lat: np.ndarray, node_lon: np.ndarray) -> GraphData:
+def _finish(edges: dict, node_lat, node_lon, stats: dict | None) -> GraphData:
     keep = _useful_edges(edges["src"], edges["dst"], edges["length"], edges["time"])
     src, dst = edges["src"][keep], edges["dst"][keep]
 
@@ -215,6 +221,12 @@ def _finish(edges: dict, node_lat: np.ndarray, node_lon: np.ndarray) -> GraphDat
     largest = np.bincount(labels).argmax()
     member = labels == largest
     inside = member[u] & member[v]
+    if stats is not None:
+        metres = edges["length"][keep]
+        sizes = np.sort(np.bincount(labels))[::-1]
+        stats["kept_vertex_share"] = round(float(sizes[0] / n), 4)
+        stats["kept_length_share"] = round(float(metres[inside].sum() / metres.sum()), 4)
+        stats["second_component_vertices"] = int(sizes[1]) if len(sizes) > 1 else 0
     keep, u, v = keep[inside], u[inside], v[inside]
     vertices = vertices[member]
     compact = np.cumsum(member) - 1

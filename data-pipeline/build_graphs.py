@@ -98,10 +98,12 @@ def anchors_of(graph: GraphData, kind: str, outline, places: list[dict]) -> list
 def build(entry: dict, extract: Extract, source: dict, graphs_dir: Path) -> dict:
     started = time.perf_counter()
     outline = unary_union([extract.boundaries[r] for r in entry["relations"]])
+    connectivity: dict = {}
     graph = build_graph(
         extract.roads,
         inside=mask_of(outline),
         highways=config.NATIONAL_HIGHWAYS if entry["kind"] == "national" else None,
+        stats=connectivity,
     )
     anchors = anchors_of(graph, entry["kind"], outline, extract.places)
     seconds = time.perf_counter() - started
@@ -114,6 +116,7 @@ def build(entry: dict, extract: Extract, source: dict, graphs_dir: Path) -> dict
             "name_uk": entry["name_uk"],
             "relations": entry["relations"],
             "area_km2": round(area_km2(outline)),
+            "connectivity": connectivity,
             "source": {"file": source["file"], "md5": source["md5"]},
             "builder_version": config.BUILDER_VERSION,
             "built_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
@@ -122,13 +125,14 @@ def build(entry: dict, extract: Extract, source: dict, graphs_dir: Path) -> dict
         },
     )
     log.info(
-        "%s: %d vertices, %d edges, %.2f MB, %d km2, %d towns, %.1f s",
+        "%s: %d vertices, %d edges, %.2f MB, %d km2, %d towns, %.1f%% of road km kept, %.1f s",
         entry["id"],
         meta["nodes"],
         meta["edges"],
         meta["file_size"] / 1e6,
         meta["area_km2"],
         len(anchors),
+        100 * connectivity["kept_length_share"],
         seconds,
     )
     return meta

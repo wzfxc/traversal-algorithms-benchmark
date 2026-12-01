@@ -1,26 +1,46 @@
 {
   "id": "kopychyntsi",
-  "kind": "city",
+  "kind": "test",
   "name_uk": "Копичинці",
-  "oblast": "Тернопільська",
-  "population": 6867,
-  "osm_relation_id": 3167073,
-  "built_at": "2026-11-30T21:23:01+00:00",
-  "osmnx_version": "2.2.0",
+  "relations": [
+    3167073
+  ],
+  "area_km2": 10,
+  "connectivity": {
+    "kept_vertex_share": 1.0,
+    "kept_length_share": 1.0,
+    "second_component_vertices": 0
+  },
+  "source": {
+    "file": "ukraine-261129.osm.pbf",
+    "md5": "7bfbd0e479b48e28809769ed7fea9226"
+  },
+  "builder_version": 1,
+  "built_at": "2026-12-01T10:45:12+00:00",
+  "build_seconds": 1.9,
+  "anchors": [
+    {
+      "name_uk": "Копичинці",
+      "place": "town",
+      "population": 6869,
+      "vertex": 23,
+      "distance_m": 83
+    }
+  ],
   "format_version": 1,
-  "nodes": 162,
-  "edges": 432,
+  "nodes": 168,
+  "edges": 444,
   "bbox": [
-    25.8892075,
-    49.0942455,
+    25.8885353,
+    49.0914029,
     25.9328206,
     49.1245739
   ],
   "center": {
-    "lat": 49.1094097,
-    "lon": 25.911014
+    "lat": 49.1079884,
+    "lon": 25.910678
   },
-  "max_speed_mps": 24.999998879036795,
-  "file_size": 35848,
-  "file_sha256": "5e1ff93e9ac85de409f16291b95ff36c6323c16f153969d15627b3e02600e2b0"
+  "max_speed_mps": 25.00000147202779,
+  "file_size": 36808,
+  "file_sha256": "1458b908bcb5744fb7a9ce05bf4710114469b05999d1c620017473b8e1d1a562"
 }

@@ -86,6 +86,15 @@ def test_ring_without_a_junction_is_not_a_graph():
         build_graph(roads(([1, 2, 3, 5, 6, 1], {})))
 
 
+def test_reports_how_much_the_largest_component_keeps():
+    stats = {}
+    build_graph(roads(([1, 2, 3], {}), ([3, 4], {"oneway": "yes"})), stats=stats)
+    # Node 4 can be reached but not left: two thirds of the length remain.
+    assert stats["kept_vertex_share"] == pytest.approx(2 / 3, abs=1e-4)
+    assert stats["second_component_vertices"] == 1
+    assert 0.7 < stats["kept_length_share"] < 0.85
+
+
 def test_segments_leaving_the_area_are_cut():
     area = box(29.99, 49.99, 30.025, 50.02)
     graph = build_graph(
