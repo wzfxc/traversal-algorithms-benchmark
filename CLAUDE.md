@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs (stages 1, 2, 2а) and `packages/graph`. The other packages and apps are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, and the packages `shared`, `graph`, `algorithms` and `grid` (stages 1–3). `packages/experiments` and the apps are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -32,6 +32,7 @@ pnpm data:build --graph chernivtsi  # also --kind oblast, --all, --force; first 
 pnpm graph:info chernivtsi          # N, M, load time
 docker compose run --rm pipeline build_graphs.py --graph chernivtsi
 pnpm graph:info --all               # TypeScript reads every built graph
+pnpm search:compare chernivtsi 100 length   # quick algorithm comparison, not the benchmark
 
 # from data-pipeline/
 .venv/Scripts/python validate_builder.py --graph chernivtsi   # builder vs OSMnx
@@ -87,6 +88,9 @@ Invariants that span several packages:
 
 ## Rules that affect measurement validity
 
+- A* and weighted A* never reopen an expanded vertex, so their guarantees need a consistent heuristic. `equirectangular` is not even admissible; compare costs with Dijkstra only where `ALGORITHMS[id].isOptimal(graph, options)` is true.
+- All algorithms test for the target when expanding it, so that `expanded` is comparable. Each is a separate file with its own loop on purpose: do not merge them behind per-vertex callbacks.
+- Algorithm tests import the grid by relative path (`../../grid/src`): a package dependency would be a cycle, since `grid` depends on `algorithms`.
 - Hot loops allocate no per-node objects: typed arrays, a typed-array binary heap with lazy deletion, and a `SearchWorkspace` reused through a generation counter, used identically by every algorithm.
 - `trace: 'none'` (what benchmarks measure) must add no tracing overhead; stats counters are always collected.
 - With `metric: 'time'` the heuristic is distance divided by the graph's maximum speed (from `meta.json`), otherwise it is inadmissible.

@@ -17,13 +17,15 @@
     "db:sync-graphs": "node scripts/not-implemented.mjs db:sync-graphs 4",
     "bench": "node scripts/not-implemented.mjs bench 7",
     "data:build": "node scripts/data-build.mjs",
-    "graph:info": "tsx packages/graph/scripts/info.ts"
+    "graph:info": "tsx packages/graph/scripts/info.ts",
+    "search:compare": "tsx packages/algorithms/scripts/compare.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
+    "fast-check": "^4.11.0",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",

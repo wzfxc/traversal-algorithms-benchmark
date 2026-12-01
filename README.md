@@ -2,7 +2,7 @@
 
 Вебдодаток дипломного проєкту: BFS, DFS, Dijkstra, A* та інші алгоритми на сітці й на дорожніх графах міст України.
 
-> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи та їх читання. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
+> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи, базові алгоритми (BFS, DFS, Dijkstra, Greedy, A*, Weighted A*) та сітка. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
 
 ## Вимоги
 
@@ -42,6 +42,14 @@ docker compose run --rm pipeline build_graphs.py --graph chernivtsi
 ```
 
 Херсонська та Запорізька області — часткові графи: у даних OSM їхні частини не з'єднані дорогами, тому граф охоплює лише частину з обласним центром.
+
+## Порівняння алгоритмів
+
+```bash
+pnpm search:compare chernivtsi 100 length   # граф, кількість пар, метрика
+```
+
+Це швидка перевірка, а не бенчмарк. Результати — [docs/measurements/algorithms.md](docs/measurements/algorithms.md).
 
 ## Структура
 

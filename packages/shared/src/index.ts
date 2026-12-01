@@ -1,2 +1,2 @@
-/** Which edge weight a search minimizes. */
-export type Metric = 'length' | 'time';
+export * from './random';
+export * from './search';
