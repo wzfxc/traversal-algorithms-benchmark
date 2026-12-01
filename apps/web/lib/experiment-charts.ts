@@ -177,6 +177,9 @@ export function scaleOption(
   };
 }
 
+/** A median of fewer pairs than this says too little to be drawn. */
+export const MIN_RANK_PAIRS = 10;
+
 /** Medians against the Dijkstra rank of the target. */
 export function rankOption(
   series: Series[],
@@ -186,11 +189,17 @@ export function rankOption(
 ): EChartsOption {
   return {
     ...base(theme),
-    xAxis: { type: 'log', logBase: 2, ...axis(theme, uk.experiments.dijkstraRank, false) },
+    xAxis: {
+      type: 'log',
+      logBase: 2,
+      min: 'dataMin',
+      max: 'dataMax',
+      ...axis(theme, uk.experiments.dijkstraRank, false),
+    },
     yAxis: { type: 'log', ...axis(theme, measureName(measure), true) },
     series: lines(series, (s) =>
       ranks
-        .filter((r) => variantKey(r) === s.key)
+        .filter((r) => variantKey(r) === s.key && r.count >= MIN_RANK_PAIRS)
         .map((r): [number, number] => [r.rank, r[measure]])
         .sort((a, b) => a[0] - b[0]),
     ),

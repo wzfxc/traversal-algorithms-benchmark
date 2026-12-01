@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   boxOption,
   compareHref,
+  rankOption,
   scaleOption,
   scatterOption,
   seriesOf,
@@ -92,6 +93,23 @@ describe('experiment charts', () => {
       [100, 1],
       [900, 9],
     ]);
+  });
+
+  it('leave out the rank groups with too few pairs', () => {
+    const group = (rank: number, count: number) => {
+      return {
+        graphId: 'lviv',
+        algorithm: 'dijkstra' as const,
+        rank,
+        count,
+        timeMs: 1,
+        expanded: 2,
+      };
+    };
+    const option = rankOption(series, [group(64, 3), group(128, 40)], 'expanded', THEMES.light) as {
+      series: { data: [number, number][] }[];
+    };
+    expect(option.series[0]!.data).toEqual([[128, 2]]);
   });
 
   it('put each run into the series of its variant', () => {
