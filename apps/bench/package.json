@@ -12,6 +12,8 @@
     "@pathfinding/experiments": "workspace:*",
     "@pathfinding/graph": "workspace:*",
     "@pathfinding/shared": "workspace:*",
+    "@resvg/resvg-js": "^2.6.2",
+    "echarts": "^6.1.0",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   }

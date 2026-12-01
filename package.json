@@ -16,6 +16,7 @@
     "db:migrate": "pnpm --filter @pathfinding/db db:migrate",
     "db:sync-graphs": "pnpm --filter @pathfinding/db db:sync-graphs",
     "bench": "node --expose-gc --import tsx apps/bench/src/index.ts",
+    "figures": "tsx apps/bench/src/figures.ts",
     "data:build": "node scripts/data-build.mjs",
     "graph:info": "tsx packages/graph/scripts/info.ts",
     "search:compare": "tsx packages/algorithms/scripts/compare.ts",
