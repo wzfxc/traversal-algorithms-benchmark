@@ -13,7 +13,7 @@ from export_format import GraphData, build_csr, write_graph  # noqa: E402
 
 FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures"
 FIXTURE_ID = "small"
-META = {"kind": "city", "name_uk": "Тестовий граф"}
+META = {"kind": "test", "name_uk": "Тестовий граф"}
 
 
 def small_graph() -> GraphData:
@@ -28,7 +28,9 @@ def small_graph() -> GraphData:
         (1, 2, 1200.0, 60.0, []),
     ]
     sources, targets, length, time, geometry = zip(*edges, strict=True)
-    return build_csr(lat, lon, sources, targets, length, time, list(geometry))
+    counts = [len(points) for points in geometry]
+    points = [point for edge in geometry for point in edge]
+    return build_csr(lat, lon, sources, targets, length, time, (counts, points))
 
 
 if __name__ == "__main__":

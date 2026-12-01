@@ -1,0 +1,44 @@
+# Every graph of the project. See docs/SPEC.md, sections 1 and 5.
+#
+# `relations` are OSM boundary relations, pinned by id so that a name can never resolve to
+# something else. `members` are ids of other entries; `oblasts` stands for all of kind `oblast`.
+
+source:
+  file: ukraine-261129.osm.pbf
+  md5: 7bfbd0e479b48e28809769ed7fea9226
+  # Geofabrik keeps dated files only for a while: keep a local copy of the pinned one.
+  url: https://download.geofabrik.de/europe/ukraine/ukraine-261129.osm.pbf
+
+graphs:
+  - { id: kopychyntsi, kind: test, name_uk: Копичинці, relations: [3167073] }
+  - { id: kyiv, kind: city, name_uk: Київ, relations: [421866] }
+
+  - { id: cherkasy, kind: oblast, name_uk: Черкаська область, relations: [91278] }
+  - { id: chernihiv, kind: oblast, name_uk: Чернігівська область, relations: [71249] }
+  - { id: chernivtsi, kind: oblast, name_uk: Чернівецька область, relations: [72526] }
+  - { id: crimea, kind: oblast, name_uk: АР Крим і Севастополь, relations: [72639, 1574364] }
+  - { id: dnipropetrovsk, kind: oblast, name_uk: Дніпропетровська область, relations: [101746] }
+  - { id: donetsk, kind: oblast, name_uk: Донецька область, relations: [71973] }
+  - { id: ivano-frankivsk, kind: oblast, name_uk: Івано-Франківська область, relations: [72488] }
+  - { id: kharkiv, kind: oblast, name_uk: Харківська область, relations: [71254] }
+  - { id: kherson, kind: oblast, name_uk: Херсонська область, relations: [71022] }
+  - { id: khmelnytskyi, kind: oblast, name_uk: Хмельницька область, relations: [90742] }
+  - { id: kirovohrad, kind: oblast, name_uk: Кіровоградська область, relations: [101859] }
+  # Together with the city: without it the oblast falls apart.
+  - { id: kyiv-oblast, kind: oblast, name_uk: Київська область і Київ, relations: [71248, 421866] }
+  - { id: luhansk, kind: oblast, name_uk: Луганська область, relations: [71971] }
+  - { id: lviv, kind: oblast, name_uk: Львівська область, relations: [72380] }
+  - { id: mykolaiv, kind: oblast, name_uk: Миколаївська область, relations: [72635] }
+  - { id: odesa, kind: oblast, name_uk: Одеська область, relations: [72634] }
+  - { id: poltava, kind: oblast, name_uk: Полтавська область, relations: [91294] }
+  - { id: rivne, kind: oblast, name_uk: Рівненська область, relations: [71236] }
+  - { id: sumy, kind: oblast, name_uk: Сумська область, relations: [71250] }
+  - { id: ternopil, kind: oblast, name_uk: Тернопільська область, relations: [72525] }
+  - { id: vinnytsia, kind: oblast, name_uk: Вінницька область, relations: [90726] }
+  - { id: volyn, kind: oblast, name_uk: Волинська область, relations: [71064] }
+  - { id: zakarpattia, kind: oblast, name_uk: Закарпатська область, relations: [72489] }
+  - { id: zaporizhzhia, kind: oblast, name_uk: Запорізька область, relations: [71980] }
+  - { id: zhytomyr, kind: oblast, name_uk: Житомирська область, relations: [71245] }
+
+  - { id: ukraine-major, kind: national, name_uk: Магістралі України, members: oblasts }
+  - { id: ukraine, kind: full, name_uk: Уся Україна, members: oblasts }

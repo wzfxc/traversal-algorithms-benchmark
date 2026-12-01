@@ -1,6 +1,6 @@
 {
   "id": "small",
-  "kind": "city",
+  "kind": "test",
   "name_uk": "Тестовий граф",
   "format_version": 1,
   "nodes": 4,

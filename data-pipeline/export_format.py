@@ -98,11 +98,12 @@ def build_csr(
     targets: np.ndarray,
     length: np.ndarray,
     time: np.ndarray,
-    geometry: list[np.ndarray] | None = None,
+    geometry: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> GraphData:
     """Build forward and transposed CSR arrays from an edge list.
 
-    `geometry[e]` holds the intermediate (lon, lat) points of edge e, shape (k, 2).
+    `geometry` is `(counts, points)`: the number of intermediate points of every edge and all
+    of them as one (K, 2) array of (lon, lat), in the order of the edges.
     Lengths are raised to at least the straight-line distance between the end points,
     which keeps distance heuristics admissible despite rounding.
     """
@@ -134,10 +135,14 @@ def build_csr(
         rev_edge=reverse_order.astype(np.int32),
     )
     if geometry is not None:
-        parts = [np.asarray(geometry[e], dtype=np.float32).reshape(-1, 2) for e in order]
-        counts = [len(p) for p in parts]
-        graph.geom_offsets = np.concatenate(([0], np.cumsum(counts))).astype(np.int32)
-        graph.geom_coords = np.concatenate(parts or [np.empty((0, 2), np.float32)]).ravel()
+        counts = np.asarray(geometry[0], dtype=np.int64)
+        points = np.asarray(geometry[1], dtype=np.float32).reshape(-1, 2)
+        starts = np.concatenate(([0], np.cumsum(counts)[:-1]))
+        moved = counts[order]
+        offsets = np.concatenate(([0], np.cumsum(moved)))
+        take = np.arange(offsets[-1]) + np.repeat(starts[order] - offsets[:-1], moved)
+        graph.geom_offsets = offsets.astype(np.int32)
+        graph.geom_coords = points[take].ravel()
     return graph
 
 

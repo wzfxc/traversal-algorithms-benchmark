@@ -1,4 +1,4 @@
-// Run the Python pipeline from its virtual environment: `pnpm data:build --city kyiv`.
+// Run the Python pipeline from its virtual environment: `pnpm data:build --graph chernivtsi`.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ if (!existsSync(python)) {
   process.exit(1);
 }
 
-const script = fileURLToPath(new URL('build_city.py', pipeline));
+const script = fileURLToPath(new URL('build_graphs.py', pipeline));
 const { status } = spawnSync(python, [script, ...process.argv.slice(2)], {
   stdio: 'inherit',
   env: { ...process.env, PYTHONUTF8: '1' },
