@@ -4,13 +4,33 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:sync-graphs": "tsx scripts/sync-graphs.ts"
   },
   "dependencies": {
+    "@fastify/compress": "^9.3.1",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^6.1.5",
     "@pathfinding/algorithms": "workspace:*",
     "@pathfinding/experiments": "workspace:*",
     "@pathfinding/graph": "workspace:*",
     "@pathfinding/grid": "workspace:*",
-    "@pathfinding/shared": "workspace:*"
+    "@pathfinding/shared": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "fastify": "^5.12.8",
+    "fastify-type-provider-zod": "^7.0.0",
+    "openapi-types": "^12.1.3",
+    "piscina": "^5.3.2",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1"
   }
 }

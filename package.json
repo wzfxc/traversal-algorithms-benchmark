@@ -7,18 +7,19 @@
     "node": ">=26 <27"
   },
   "scripts": {
-    "dev": "node scripts/not-implemented.mjs dev 4",
-    "build": "node scripts/not-implemented.mjs build 4",
+    "dev": "pnpm --filter @pathfinding/api dev",
+    "build": "node scripts/not-implemented.mjs build 5",
     "test": "vitest run",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "pnpm -r typecheck",
-    "db:migrate": "node scripts/not-implemented.mjs db:migrate 4",
-    "db:sync-graphs": "node scripts/not-implemented.mjs db:sync-graphs 4",
+    "db:migrate": "pnpm --filter @pathfinding/api db:migrate",
+    "db:sync-graphs": "pnpm --filter @pathfinding/api db:sync-graphs",
     "bench": "node scripts/not-implemented.mjs bench 7",
     "data:build": "node scripts/data-build.mjs",
     "graph:info": "tsx packages/graph/scripts/info.ts",
-    "search:compare": "tsx packages/algorithms/scripts/compare.ts"
+    "search:compare": "tsx packages/algorithms/scripts/compare.ts",
+    "postinstall": "pnpm --filter @pathfinding/api db:generate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

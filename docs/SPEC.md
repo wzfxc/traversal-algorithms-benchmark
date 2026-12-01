@@ -344,6 +344,8 @@ Fastify-сервер на порту `API_PORT` (за замовчуванням
 | `GET /api/experiments/:id/export.csv` | Експорт для аналізу в Python/Excel |
 | `POST /api/experiments/import` | Імпорт результатів, згенерованих CLI (або CLI пише в БД напряму через Prisma) |
 
+Відповідь пошуку з трасою — бінарна (`PFE1`: JSON і трійки трас), без траси — JSON; мережа графа — `PFN1`. Обидва формати описані в `packages/shared/src/binary.ts`. `POST /api/route/compare` приймає `runs: [{ algorithm, options }]`.
+
 ### 9.2. Сервіси
 
 - **GraphCache** — завантажує графи з `GRAPHS_DIR` на вимогу, тримає LRU з лімітом за пам\'яттю (`GRAPH_CACHE_MB`, за замовчуванням 1024). Також кешує `NearestNodeIndex` і дані передобчислення ALT/CH. Одночасні запити на той самий граф чекають одного завантаження.
@@ -510,11 +512,13 @@ pnpm bench preprocess --graph dnipropetrovsk --algorithm alt --landmarks 16
 
 ```env
 DATABASE_URL=postgresql://pathfinding:pathfinding@db:5432/pathfinding
+API_HOST=127.0.0.1
 API_PORT=4000
 WEB_ORIGIN=http://localhost:3000
 GRAPHS_DIR=/data/graphs
 GRAPH_CACHE_MB=1024
 ROUTE_WORKERS=2
+ROUTE_TIMEOUT_MS=30000
 MAX_TRACE_EVENTS=200000
 NEXT_PUBLIC_API_URL=http://localhost:4000/api
 NEXT_PUBLIC_MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty

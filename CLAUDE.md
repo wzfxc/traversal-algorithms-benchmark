@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, and the packages `shared`, `graph`, `algorithms` and `grid` (stages 1–3). `packages/experiments` and the apps are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, the packages `shared`, `graph`, `algorithms`, `grid`, and `apps/api` without the experiment endpoints (stages 1–4). `packages/experiments`, `apps/web` and `apps/bench` are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -23,11 +23,16 @@ Node 26, pnpm 12.
 ```bash
 pnpm install
 docker compose up -d db  # PostgreSQL on localhost:5433 (5432 is taken by a local install)
-pnpm test                # Vitest, all workspaces
+pnpm test                # Vitest, all workspaces; API tests need the database running
 pnpm test packages/graph/src/foo.test.ts -t "name"   # one file / one test
 pnpm lint                # ESLint + Prettier check
 pnpm format              # Prettier write
 pnpm typecheck
+pnpm db:migrate          # apply migrations (after: cp .env.example .env)
+pnpm db:sync-graphs      # data/graphs/*.meta.json -> `graphs` table
+pnpm dev                 # API on :4000, Swagger at /api/docs
+pnpm --filter @pathfinding/api exec prisma migrate dev --name <change>   # after editing schema.prisma
+pnpm --filter @pathfinding/api db:generate                                # then regenerate the client
 pnpm data:build --graph chernivtsi  # also --kind oblast, --all, --force; first run reads the 886 MB extract
 pnpm graph:info chernivtsi          # N, M, load time
 docker compose run --rm pipeline build_graphs.py --graph chernivtsi
@@ -49,10 +54,8 @@ pnpm search:compare chernivtsi 100 length   # quick algorithm comparison, not th
 Planned, not implemented yet (the pnpm scripts below exit with a pointer to their stage in docs/PLAN.md):
 
 ```bash
-pnpm dev                 # api + web with hot reload
+pnpm dev                 # will also start web (stage 5)
 pnpm build
-pnpm db:migrate
-pnpm db:sync-graphs      # *.meta.json -> `graphs` table
 
 pnpm bench run --config experiments/main.yaml
 pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --repeats 5 --seed 42 --metric length
@@ -85,6 +88,14 @@ Invariants that span several packages:
 - API request/response schemas are Zod, in `packages/shared`, shared with the frontend. Errors are `{ error: { code, message } }`.
 - Searches in the API run in a `worker_threads` pool; graphs are shared with workers through `SharedArrayBuffer` (`GRAPH_CACHE_MB` defaults to 1024).
 - A trace is an `Int32Array` of `[type, node, prev]` triples, at most 200 000 events, sampled above that.
+
+API (`apps/api`):
+
+- Request and response schemas live in `packages/shared/src/api.ts`; the binary formats for traces (`PFE1`) and networks (`PFN1`) in `binary.ts`; every Ukrainian string in `uk.ts`.
+- `buildApp` (app.ts) is separate from `server.ts` for tests. Graph lists come from the `meta.json` files, not the database; only experiments need the database.
+- Workers get the graph as a `SharedArrayBuffer`, parse it per task and keep nothing, so `GraphCache` alone controls memory. `RouteService` counts active searches itself: piscina's `maxQueue` does not apply to abortable tasks.
+- The Prisma client is generated into `src/generated/` (git-ignored) by the root `postinstall`.
+- On Windows, stopping `pnpm dev` can leave the server process holding port 4000.
 
 ## Rules that affect measurement validity
 

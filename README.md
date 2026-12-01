@@ -2,7 +2,7 @@
 
 Вебдодаток дипломного проєкту: BFS, DFS, Dijkstra, A* та інші алгоритми на сітці й на дорожніх графах міст України.
 
-> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи, базові алгоритми (BFS, DFS, Dijkstra, Greedy, A*, Weighted A*) та сітка. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
+> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи, базові алгоритми (BFS, DFS, Dijkstra, Greedy, A*, Weighted A*), сітка та бекенд API. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
 
 ## Вимоги
 
@@ -21,6 +21,18 @@ pnpm lint
 pnpm typecheck
 pnpm test
 ```
+
+## Бекенд
+
+```bash
+cp .env.example .env
+docker compose up -d db
+pnpm db:migrate
+pnpm db:sync-graphs
+pnpm dev                  # http://localhost:4000/api, документація — /api/docs
+```
+
+Тести API потребують запущеної БД і самі створюють базу `pathfinding_test`.
 
 ## Збирання графів
 

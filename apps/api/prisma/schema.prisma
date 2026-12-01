@@ -1,0 +1,127 @@
+// Metadata and experiment results only; the graphs themselves stay in files (docs/SPEC.md, 10).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum GraphKind {
+  test
+  city
+  oblast
+  union
+  national
+  full
+}
+
+enum ExperimentSource {
+  cli
+  web
+}
+
+enum ExperimentStatus {
+  queued
+  running
+  done
+  failed
+}
+
+enum PreprocessingAlgorithm {
+  alt
+  ch
+}
+
+model Graph {
+  id            String    @id
+  kind          GraphKind
+  nameUk        String    @map("name_uk")
+  nodes         Int
+  edges         Int
+  bbox          Json
+  centerLat     Float     @map("center_lat")
+  centerLon     Float     @map("center_lon")
+  fileSha256    String    @map("file_sha256")
+  builtAt       DateTime  @map("built_at")
+  partial       Boolean   @default(false)
+  partialReason String?   @map("partial_reason")
+
+  queryPairs    QueryPair[]
+  preprocessing Preprocessing[]
+
+  @@map("graphs")
+}
+
+model Experiment {
+  id          Int              @id @default(autoincrement())
+  name        String
+  source      ExperimentSource
+  status      ExperimentStatus @default(queued)
+  config      Json
+  environment Json?
+  createdAt   DateTime         @default(now()) @map("created_at")
+  finishedAt  DateTime?        @map("finished_at")
+
+  queryPairs QueryPair[]
+
+  @@map("experiments")
+}
+
+model QueryPair {
+  id             Int     @id @default(autoincrement())
+  experimentId   Int     @map("experiment_id")
+  graphId        String  @map("graph_id")
+  source         Int
+  target         Int
+  crowDistanceM  Float   @map("crow_distance_m")
+  dijkstraRank   Int?    @map("dijkstra_rank")
+  optimalCost    Float?  @map("optimal_cost")
+
+  experiment Experiment @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+  graph      Graph      @relation(fields: [graphId], references: [id])
+  runs       Run[]
+
+  @@index([experimentId, graphId])
+  @@map("query_pairs")
+}
+
+model Run {
+  id            Int      @id @default(autoincrement())
+  pairId        Int      @map("pair_id")
+  algorithm     String
+  options       Json
+  timeMsMedian  Float    @map("time_ms_median")
+  timeMsSamples Float[]  @map("time_ms_samples")
+  expanded      Int
+  relaxed       Int
+  maxFrontier   Int      @map("max_frontier")
+  cost          Float?
+  pathNodes     Int      @map("path_nodes")
+  pathLengthM   Float    @map("path_length_m")
+  pathTimeS     Float    @map("path_time_s")
+  suboptimality Float?
+  found         Boolean
+
+  pair QueryPair @relation(fields: [pairId], references: [id], onDelete: Cascade)
+
+  @@index([pairId])
+  @@index([algorithm])
+  @@map("runs")
+}
+
+model Preprocessing {
+  id        Int                    @id @default(autoincrement())
+  graphId   String                 @map("graph_id")
+  algorithm PreprocessingAlgorithm
+  params    Json
+  timeMs    Float                  @map("time_ms")
+  bytes     BigInt
+  createdAt DateTime               @default(now()) @map("created_at")
+
+  graph Graph @relation(fields: [graphId], references: [id])
+
+  @@map("preprocessing")
+}
