@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, all packages, `apps/api`, the `apps/bench` CLI, and `apps/web` with the home, `/grid`, `/region`, `/compare` and `/experiments` pages (stages 1–7). The algorithms are the basic six; bidirectional searches, ALT and JPS are stage 8. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, all packages, `apps/api`, the `apps/bench` CLI, and `apps/web` with the home, `/grid`, `/region`, `/compare` and `/experiments` pages . All algorithms but the optional CH are in place (stages 1–8). Experiments run on road graph files only: grid experiments (E8) are not supported yet. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -34,6 +34,7 @@ pnpm bench run --config experiments/e1.yaml   # continues an equal unfinished ex
 pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --repeats 5 --seed 42 --metric length
 pnpm bench list
 pnpm bench export <experimentId> --out results.csv
+pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16   # recompute and time landmarks
 pnpm dev                 # API on :4000 (Swagger at /api/docs) and web on :3000
 pnpm build               # production build of the web app
 pnpm --filter @pathfinding/db exec prisma migrate dev --name <change>    # after editing schema.prisma
@@ -59,7 +60,6 @@ pnpm search:compare chernivtsi 100 length   # quick algorithm comparison, not th
 Planned, not implemented yet:
 
 ```bash
-pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16   # stage 8
 docker compose up        # web :3000, api :4000 (Swagger at /api/docs), db :5432 (stage 10)
 ```
 
@@ -114,6 +114,9 @@ Web (`apps/web`, Next.js 16, Tailwind 4, shadcn/ui):
 
 ## Rules that affect measurement validity
 
+- Bidirectional searches stop at topF + topB >= best and count `expanded` on both sides. JPS `expanded` counts jump points: compare it with A* by time, not by expansions.
+- ALT gets its data in `options.landmarks`; it is built by `preprocessLandmarks` and cached through `@pathfinding/algorithms/node`. Distances stay Float64: rounding would break consistency.
+- `ALGORITHM_GRAPHS` (shared) says where an algorithm is offered, `ALGORITHMS[id].supports(graph)` whether it can run.
 - A* and weighted A* never reopen an expanded vertex, so their guarantees need a consistent heuristic. `equirectangular` is not even admissible; compare costs with Dijkstra only where `ALGORITHMS[id].isOptimal(graph, options)` is true.
 - All algorithms test for the target when expanding it, so that `expanded` is comparable. Each is a separate file with its own loop on purpose: do not merge them behind per-vertex callbacks.
 - Algorithm tests import the grid by relative path (`../../grid/src`): a package dependency would be a cycle, since `grid` depends on `algorithms`.

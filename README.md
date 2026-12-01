@@ -2,7 +2,7 @@
 
 Вебдодаток дипломного проєкту: BFS, DFS, Dijkstra, A* та інші алгоритми на сітці й на дорожніх графах міст України.
 
-> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи, базові алгоритми (BFS, DFS, Dijkstra, Greedy, A*, Weighted A*), сітка, бекенд API, бенчмарк-CLI та сторінки сітки, регіону, порівняння й досліджень. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
+> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи, алгоритми BFS, DFS, Dijkstra, Greedy, A*, Weighted A*, двонаправлені Dijkstra і A*, ALT та Jump Point Search, сітка, бекенд API, бенчмарк-CLI та сторінки сітки, регіону, порівняння й досліджень. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
 
 ## Вимоги
 
@@ -76,7 +76,10 @@ pnpm bench run --config experiments/e1.yaml     # E1: п'ять областей
 pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 100 --name test
 pnpm bench list
 pnpm bench export 1 --out results.csv
+pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16   # орієнтири ALT і ціна передобчислення
 ```
+
+Орієнтири ALT кешуються в `data/graphs/landmarks/`; якщо їх немає, їх обчислює перший запит чи експеримент (на повному графі це десятки секунд).
 
 Результати пишуться в БД попарно: після переривання та сама команда продовжує з місця зупинки (`--fresh` починає заново). Час міряється навколо кожного виклику (`process.hrtime`), зберігається медіана і всі семпли. Cost алгоритмів, що гарантують оптимум, звіряється з Dijkstra; розбіжність зупиняє прогін. Часткові графи пропускаються, якщо не задано `includePartial: true`.
 
