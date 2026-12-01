@@ -9,6 +9,7 @@ import {
   metricSchema,
   type GraphKind,
 } from './api';
+import { isGridId } from './grids';
 import { ALGORITHM_NAMES } from './palette';
 import { LANDMARK_STRATEGIES, type AlgorithmId, type HeuristicKind } from './search';
 
@@ -83,7 +84,12 @@ export const onlineExperimentSchema = experimentConfigSchema
     isolation: true,
   })
   .extend({
-    graphs: z.array(graphIdSchema).min(1).max(ONLINE_LIMITS.graphs),
+    // Road graphs only: a grid is generated while the request is being planned, which a large
+    // one would turn into seconds of a blocked server.
+    graphs: z
+      .array(graphIdSchema.refine((id) => !isGridId(id), 'Grid experiments run through the CLI'))
+      .min(1)
+      .max(ONLINE_LIMITS.graphs),
     algorithms: z.array(variantSchema).min(1).max(ONLINE_LIMITS.algorithms),
     pairs: count.max(ONLINE_LIMITS.pairs),
     repeats: count.max(ONLINE_LIMITS.repeats).default(3),

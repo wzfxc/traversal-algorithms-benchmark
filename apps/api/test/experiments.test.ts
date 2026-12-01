@@ -120,6 +120,7 @@ describe('online experiments', () => {
       { graphs: ['nowhere'] },
       { algorithms: [{ algorithm: 'astar', heuristic: 'manhattan' }] },
       { sampling: 'rank' },
+      { graphs: ['grid-random-1024x1024-d20-s1'] },
     ]) {
       expect((await post({ ...request, ...bad })).statusCode).toBe(400);
     }
