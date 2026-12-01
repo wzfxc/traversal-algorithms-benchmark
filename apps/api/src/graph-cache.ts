@@ -4,8 +4,11 @@
  *
  * Room is made and reserved before a graph is read, and graphs are read one at a time, so that
  * simultaneous requests cannot allocate past the limit. The only excess allowed is a single
- * graph that is larger than the limit by itself. A dropped graph is freed once the requests
- * still using it have finished.
+ * graph that is larger than the limit by itself, and it is logged.
+ *
+ * The limit bounds the cache, not the process. A dropped graph stays in memory while a request
+ * uses it, and while a search worker that served it has not collected its garbage
+ * (docs/measurements/memory.md).
  */
 import { NearestNodeIndex, type Graph } from '@pathfinding/graph';
 import { loadSharedGraph } from '@pathfinding/graph/node';
@@ -40,6 +43,7 @@ export class GraphCache {
     private readonly catalog: Catalog,
     private readonly limitBytes: number,
     private readonly load = loadSharedGraph,
+    private readonly warn: (details: object, message: string) => void = () => {},
   ) {}
 
   /** Concurrent requests for one graph share a single load. */
@@ -55,6 +59,12 @@ export class GraphCache {
     entry.loading = this.turn
       .then(() => {
         const bytes = meta.file_size + INDEX_BYTES_PER_VERTEX * meta.nodes;
+        if (bytes > this.limitBytes) {
+          this.warn(
+            { graph: id, graphBytes: bytes, limitBytes: this.limitBytes },
+            'graph is larger than the whole cache limit (GRAPH_CACHE_MB)',
+          );
+        }
         this.makeRoom(bytes);
         entry.bytes = bytes;
         return this.read(meta);

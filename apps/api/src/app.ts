@@ -86,7 +86,9 @@ export async function buildApp(
   const services: Services = {
     config,
     catalog,
-    cache: new GraphCache(catalog, config.graphCacheBytes),
+    cache: new GraphCache(catalog, config.graphCacheBytes, undefined, (details, message) =>
+      app.log.warn(details, message),
+    ),
     routes: new RouteService(config.routeWorkers, config.routeTimeoutMs),
     database: createDatabase(config.databaseUrl),
   };

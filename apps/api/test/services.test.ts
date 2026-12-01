@@ -78,6 +78,20 @@ describe('GraphCache', () => {
     expect(cache.status().graphs.map((g) => g.id)).toEqual(['whole']);
   });
 
+  it('warns about a graph larger than the whole limit, with both sizes', async () => {
+    const meta = catalog.get('kopychyntsi');
+    const size = meta.file_size + 12 * meta.nodes;
+    const warnings: object[] = [];
+    const collect = (details: object) => void warnings.push(details);
+
+    await new GraphCache(catalog, size, loadSharedGraph, collect).get('kopychyntsi');
+    expect(warnings).toEqual([]);
+    const small = new GraphCache(catalog, size - 1, loadSharedGraph, collect);
+    await small.get('kopychyntsi');
+    await small.get('kopychyntsi'); // cached: no second warning
+    expect(warnings).toEqual([{ graph: 'kopychyntsi', graphBytes: size, limitBytes: size - 1 }]);
+  });
+
   it('forgets a failed load, so that it can be retried', async () => {
     let fail = true;
     const cache = new GraphCache(catalog, 1e9, (path) =>
