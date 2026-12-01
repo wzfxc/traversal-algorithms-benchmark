@@ -71,7 +71,11 @@ export default function Chart({ title, name, build, height = 360, note, onClick 
   });
   const roomForTitle = (option: echarts.EChartsOption) => ({
     ...option,
-    grid: { ...(option.grid as object), bottom: 76 },
+    // Below whatever the axis labels need.
+    grid: {
+      ...(option.grid as object),
+      bottom: ((option.grid as { bottom?: number })?.bottom ?? 48) + 28,
+    },
   });
 
   return (

@@ -40,6 +40,9 @@ import { SummaryTable } from './summary-table';
 
 const Chart = dynamic(() => import('./chart'), { ssr: false });
 
+const modeName = (mode: string): string =>
+  (uk.experiments.powerModes as Record<string, string>)[mode] ?? mode;
+
 function Conditions({ experiment }: { experiment: Experiment }) {
   const { config, sessions } = experiment;
   const t = uk.experiments;
@@ -70,7 +73,9 @@ function Conditions({ experiment }: { experiment: Experiment }) {
             {Math.round(s.ramBytes / 2 ** 30)} ГБ, {s.os}, Node {s.node}, commit{' '}
             {s.gitCommit?.slice(0, 7) ?? '—'}
             {s.gitDirty ? '+' : ''}, {t.power[s.power.source]}
-            {s.power.plan ? ` (${s.power.plan})` : ''}, {t.workers}: {s.workers}
+            {s.power.plan ? ` (${s.power.plan})` : ''}
+            {s.power.mode ? `, ${modeName(s.power.mode)}` : ''}
+            {s.affinity ? `, ${t.affinity} ${s.affinity}` : ''}, {t.workers}: {s.workers}
             {'; '}
             {s.powerAtEnd ? `${t.powerAtEnd} ${t.power[s.powerAtEnd.source]}` : t.powerNotRecorded}
           </li>
@@ -147,6 +152,13 @@ export function ExperimentDashboard({ id }: { id: number }) {
       {experiment.data.powerChanged && (
         <p role="alert" className="rounded-md border border-amber-500 p-3 text-sm">
           {t.powerChanged}
+        </p>
+      )}
+      {experiment.data.sessions.some(
+        (s) => s.power.mode && s.power.mode !== 'best-performance',
+      ) && (
+        <p role="alert" className="rounded-md border border-amber-500 p-3 text-sm">
+          {t.slowMode}
         </p>
       )}
       <Conditions experiment={experiment.data} />

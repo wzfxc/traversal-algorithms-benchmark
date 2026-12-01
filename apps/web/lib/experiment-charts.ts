@@ -43,7 +43,7 @@ const SYMBOLS: Readonly<Record<AlgorithmId, string>> = {
   wastar: 'triangle',
   biastar: 'diamond',
   greedy: 'rect',
-  jps: 'pin',
+  jps: 'roundRect',
   alt: 'rect',
   bfs: 'circle',
   dfs: 'triangle',
@@ -131,14 +131,18 @@ export function boxOption(
         : `${s.label}\n${uk.experiments.pathRatio}${formatNumber(ratio)}`;
     return [{ ...s, name, d: row[measure] }];
   });
+  // Many names do not fit side by side: they are slanted then.
+  const slanted = shown.length > 5;
   return {
     ...base(theme),
     legend: undefined,
-    grid: { left: 70, right: 16, top: 16, bottom: 56 },
+    grid: { left: 70, right: 16, top: 16, bottom: slanted ? 104 : 56 },
     xAxis: {
       type: 'category',
       data: shown.map((s) => s.name),
-      axisLabel: { color: theme.text, interval: 0, width: 90, overflow: 'break' },
+      axisLabel: slanted
+        ? { color: theme.text, interval: 0, rotate: 40 }
+        : { color: theme.text, interval: 0, width: 90, overflow: 'break' },
       axisLine: { lineStyle: { color: theme.grid } },
     },
     yAxis: { type: 'log', ...axis(theme, measureName(measure), true) },
