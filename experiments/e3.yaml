@@ -1,0 +1,18 @@
+# E3: how does the distance of a query change the gain of the heuristics? (docs/SPEC.md, 11.3)
+#
+# On the largest oblast, for each of 100 random sources one target for each Dijkstra rank
+# 2^6 ... 2^16, so that queries are grouped by their difficulty and not by the distance as the
+# crow flies. `pairs` counts sources. Planned for stage 10.
+name: E3
+graphs: [kyiv-oblast]
+algorithms:
+  - dijkstra
+  - astar
+  - bidijkstra
+  - biastar
+  - { algorithm: alt, landmarks: 16 }
+metric: length
+sampling: rank
+pairs: 100
+seed: 42
+requireAcPower: true

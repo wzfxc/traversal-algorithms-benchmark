@@ -14,7 +14,7 @@ import {
 } from '@pathfinding/shared';
 
 import { buildGridGraph } from './grids';
-import { ranksOf } from './pairs';
+import { anchorPairs, ranksOf } from './pairs';
 
 /** Change it if the generators come to produce other grids from the same names. */
 const GRID_VERSION = 'grid-v1';
@@ -85,6 +85,21 @@ export function planExperiment(
     if (!meta) throw new ConfigError(`Unknown graph "${id}"`);
     if (meta.partial && !config.includePartial) {
       skippedPartial.push(id);
+      continue;
+    }
+    if (config.sampling === 'anchors') {
+      const anchors = [...new Set(meta.anchors.map((a) => a.vertex))];
+      const count = anchorPairs(anchors).length;
+      if (count === 0) throw new ConfigError(`"${id}" has no pair of towns`);
+      graphs.push({
+        id,
+        kind: meta.kind,
+        nodes: meta.nodes,
+        edges: meta.edges,
+        pairs: count,
+        fileSha256: meta.file_sha256,
+        anchors,
+      });
       continue;
     }
     const count = config.pairs ?? defaultPairs(meta.kind);

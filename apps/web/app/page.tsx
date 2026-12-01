@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 const CARDS = [
   { href: '/grid', title: uk.nav.grid, text: uk.home.gridCard },
   { href: '/region', title: uk.nav.region, text: uk.home.regionCard },
+  { href: '/national', title: uk.nav.national, text: uk.home.nationalCard },
   { href: '/compare', title: uk.nav.compare, text: uk.home.compareCard },
   { href: '/experiments', title: uk.nav.experiments, text: uk.home.experimentsCard },
 ];

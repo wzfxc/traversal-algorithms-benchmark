@@ -3,6 +3,7 @@
 import { uk, variantLabel } from '@pathfinding/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useState } from 'react';
 
 import { errorText, fetchExperiments } from '@/lib/api';
 
@@ -16,6 +17,10 @@ export function ExperimentList() {
     refetchInterval: (query) => pollWhileActive(query.state.data),
   });
 
+  const [showArchived, setShowArchived] = useState(false);
+  const visible = experiments.data?.filter((e) => showArchived || !e.archived);
+  const archivedCount = experiments.data?.filter((e) => e.archived).length ?? 0;
+
   return (
     <div className="flex gap-6">
       <ExperimentForm />
@@ -27,10 +32,23 @@ export function ExperimentList() {
           </p>
         )}
         {experiments.isLoading && <p role="status">{uk.experiments.loading}</p>}
+        {archivedCount > 0 && (
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={showArchived}
+              onChange={(event) => setShowArchived(event.target.checked)}
+            />
+            {uk.experiments.showArchived} ({archivedCount})
+          </label>
+        )}
         {experiments.data?.length === 0 && (
           <p className="text-sm text-muted-foreground">{uk.experiments.empty}</p>
         )}
-        {!!experiments.data?.length && (
+        {experiments.data && experiments.data.length > 0 && visible?.length === 0 && (
+          <p className="text-sm text-muted-foreground">{uk.experiments.onlyArchived}</p>
+        )}
+        {!!visible?.length && (
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground">
@@ -42,12 +60,17 @@ export function ExperimentList() {
               </tr>
             </thead>
             <tbody>
-              {experiments.data.map((experiment) => (
+              {visible.map((experiment) => (
                 <tr key={experiment.id} className="border-b align-top last:border-0">
                   <td className="py-2 pr-3">
                     <Link className="font-medium underline" href={`/experiments/${experiment.id}`}>
                       #{experiment.id} {experiment.name}
                     </Link>
+                    {experiment.archived && (
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        ({uk.experiments.archived})
+                      </span>
+                    )}
                     <div className="text-xs text-muted-foreground">
                       {experiment.source === 'cli' ? 'CLI' : uk.experiments.web},{' '}
                       {new Date(experiment.createdAt).toLocaleString('uk-UA')}

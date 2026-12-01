@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, all packages, `apps/api`, the `apps/bench` CLI, and `apps/web` with the home, `/grid`, `/region`, `/compare` and `/experiments` pages. All algorithms but the optional CH are in place (stages 1–8). Experiments run on road graph files or on generated grids (E8). `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, all packages, `apps/api`, the `apps/bench` CLI, and `apps/web` with the home, `/grid`, `/region`, `/national`, `/compare` and `/experiments` pages. All algorithms but the optional CH are in place (stages 1–9). Experiments run on road graph files or on generated grids (E8). `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -33,6 +33,9 @@ pnpm db:sync-graphs      # data/graphs/*.meta.json -> `graphs` table
 pnpm bench run --config experiments/e1.yaml   # continues an equal unfinished experiment
 pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --repeats 5 --seed 42 --metric length
 pnpm bench list
+pnpm bench archive 21-65 67             # service series: hidden in /experiments (unarchive brings them back)
+pnpm bench final --list                 # every final run of the thesis with a time estimate (experiments/final.yaml)
+pnpm bench final                        # warm-up run, then E1-E8 in order; the same command continues after an interruption
 pnpm bench export <experimentId> --out results.csv
 pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16   # recompute and time landmarks
 pnpm dev                 # API on :4000 (Swagger at /api/docs) and web on :3000
@@ -95,6 +98,7 @@ Experiments (`packages/experiments`, `packages/db`, `apps/bench`):
 - `planExperiment` resolves a configuration into the stored one (graphs, pair counts, file hashes, explicit options). The CLI continues an experiment only if that is identical; a rebuilt graph stops it.
 - `executeExperiment` (db) is the one way to run a stored experiment: environment per session, `requireAcPower`, status. Only `ConfigError` and `OptimalityError` messages are stored and shown (`publicError`).
 - Changing the order or content of the random draws changes the pairs of future experiments: do not do it casually.
+- `sampling: anchors` (E7) takes every pair of the towns of a graph: `PlannedGraph.anchors` holds their vertices, `pairs` does not apply. `bench preprocess` times landmarks only on mains power in the best-performance mode (`--allow-slow` overrides), records the power in `preprocessing.params`, and discards its first build.
 - Dashboard logic is pure, in `apps/web/lib/experiment-charts.ts`; chart exports are redrawn in the light theme.
 
 API (`apps/api`):
@@ -133,7 +137,7 @@ Web (`apps/web`, Next.js 16, Tailwind 4, shadcn/ui):
 
 - MapLibre and deck.gl only in client components, loaded via `next/dynamic` with `ssr: false`.
 - Replaying a trace only moves a `DataFilterExtension` range in `requestAnimationFrame`: the GPU buffers are built once per result (`lib/map-trace.ts`). No React state per event or per frame.
-- Map pages share `lib/map-store.ts`; `enter(mode, query)` takes the state from the link. Bumping `revision` clears results and drops late answers.
+- Map pages (`/region`, `/national`, `/compare`) are `MapPage` with a `mode`; `/national` offers only the `ukraine-major` graph. Map pages share `lib/map-store.ts`; `enter(mode, query)` takes the state from the link. Bumping `revision` clears results and drops late answers.
 - Page state (graph, points, algorithms) lives in URL query parameters.
 - Algorithm colors come from one colorblind-safe palette in `shared`.
 - The road network is not drawn by default (only trace and path); the "show network" toggle exists for `city`, `oblast` and `national` graphs only.

@@ -70,6 +70,8 @@ model Experiment {
   error       String?
   /// The power source or plan changed during the measurement.
   powerChanged Boolean         @default(false) @map("power_changed")
+  /// A service series (isolation checks and the like): hidden from the list by default.
+  archived     Boolean         @default(false)
 
   queryPairs QueryPair[]
 

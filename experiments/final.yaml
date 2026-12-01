@@ -1,0 +1,19 @@
+# The final runs for the thesis, in order (stage 10): `pnpm bench final`.
+#
+# Run it on mains power in the "best performance" mode of Windows, outside Docker, with one worker,
+# and touch nothing else on the machine. An interrupted run is continued by the same command:
+# finished experiments are skipped and an unfinished one goes on from its last pair.
+warmup: experiments/warmup.yaml
+steps:
+  - run: experiments/e1.yaml
+  - run: experiments/e2.yaml
+  - run: experiments/e3.yaml
+  - run: experiments/e4-length.yaml
+  - run: experiments/e4-time.yaml # takes the pairs of E4-length
+  - run: experiments/e5.yaml
+  - preprocess: # the cost of the landmarks for E6
+      graphs: [kyiv, kyiv-oblast, ukraine]
+      landmarks: [4, 8, 16, 32]
+  - run: experiments/e6.yaml
+  - run: experiments/e7.yaml
+  - run: experiments/e8.yaml

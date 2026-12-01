@@ -6,6 +6,7 @@ import {
   type StoredLandmarks,
 } from '@pathfinding/algorithms/node';
 import type { Graph } from '@pathfinding/graph';
+import type { Environment } from '@pathfinding/shared';
 
 import type { Database } from './client';
 
@@ -17,7 +18,11 @@ export async function landmarksFor(
   db: Database,
   graph: Graph,
   request: LandmarkRequest,
-  { rebuild = false } = {},
+  {
+    rebuild = false,
+    power,
+    warmup = false,
+  }: { rebuild?: boolean; power?: Environment['power']; warmup?: boolean } = {},
 ): Promise<StoredLandmarks> {
   const cached = rebuild ? undefined : await readLandmarks(request);
   if (cached) return cached;
@@ -31,6 +36,9 @@ export async function landmarksFor(
         landmarks: built.landmarks.ids.length,
         strategy: built.strategy,
         seed: built.seed,
+        // Rows without `power` were measured before it was recorded, in the efficiency mode.
+        ...(power && { power: { ...power } }),
+        ...(warmup && { warmup: true }),
       },
       timeMs: built.preprocessingMs,
       bytes: BigInt(built.bytes),

@@ -19,7 +19,7 @@ import {
 
 import { gridPairs } from './grids';
 import { localMeasurer, type Measurer } from './measure';
-import { rankPairs, randomPairs, type Pair } from './pairs';
+import { anchorPairs, rankPairs, randomPairs, type Pair } from './pairs';
 import { ConfigError } from './plan';
 import { randomFor, shuffled } from './random';
 
@@ -140,10 +140,15 @@ export async function runGraph(
       );
     }
   } else {
+    if (config.sampling === 'anchors' && !planned.anchors) {
+      throw new ConfigError(`"${planned.id}" was planned without towns`);
+    }
     pairs =
-      config.sampling === 'rank'
-        ? rankPairs(graph, count, metric, random)
-        : pairsOf(random, planned.pairs);
+      config.sampling === 'anchors'
+        ? anchorPairs(planned.anchors ?? [])
+        : config.sampling === 'rank'
+          ? rankPairs(graph, count, metric, random)
+          : pairsOf(random, planned.pairs);
   }
   const pending = pairs.filter((pair) => !finished.has(pair.seq));
   // For the reference searches; measurements have workspaces of their own.

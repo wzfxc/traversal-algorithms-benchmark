@@ -1,0 +1,18 @@
+# The warm-up run of a series (docs/measurements/isolation.md): the first run after a pause is
+# slower in every algorithm, so `pnpm bench final` measures this one first and discards it.
+name: warm-up
+graphs: [kyiv-oblast]
+algorithms:
+  - bfs
+  - dfs
+  - dijkstra
+  - greedy
+  - astar
+  - { algorithm: wastar, weight: 1.5 }
+  - bidijkstra
+  - biastar
+  - { algorithm: alt, landmarks: 16 }
+metric: length
+pairs: 300
+seed: 7
+requireAcPower: true

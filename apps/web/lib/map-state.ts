@@ -1,17 +1,18 @@
-/** State of the map pages (/region and /compare) and its form in the query string. */
+/** State of the map pages (/region, /national and /compare) and its form in the query string. */
 import {
   ALGORITHM_GRAPHS,
   algorithmIdSchema,
   MAX_COMPARED,
   metricSchema,
   NETWORK_LINE_KINDS,
+  type Anchor,
   type AlgorithmId,
   type CompareRequest,
   type GraphKind,
   type Metric,
 } from '@pathfinding/shared';
 
-export type MapMode = 'region' | 'compare';
+export type MapMode = 'region' | 'national' | 'compare';
 export type MapHeuristic = 'auto' | 'equirectangular' | 'zero';
 
 export interface MapQuery {
@@ -30,21 +31,50 @@ const HEURISTICS: readonly MapHeuristic[] = ['auto', 'equirectangular', 'zero'];
 
 export const LIMITS: Readonly<Record<MapMode, { min: number; max: number }>> = {
   region: { min: 1, max: 1 },
+  national: { min: 1, max: 1 },
   compare: { min: 2, max: MAX_COMPARED },
 };
 
-/** Graphs a page offers: /region the city and the oblasts, /compare every graph. */
+/**
+ * Graphs a page offers: /region the city and the oblasts, /national the trunk roads of the
+ * country, /compare every graph.
+ */
 export const offeredOn = (mode: MapMode, kind: GraphKind): boolean =>
-  mode === 'compare' ? kind !== 'test' : kind === 'city' || kind === 'oblast';
+  mode === 'compare'
+    ? kind !== 'test'
+    : mode === 'national'
+      ? kind === 'national'
+      : kind === 'city' || kind === 'oblast';
+
+/** The graph of /national: the trunk roads, where long routes between cities are searched. */
+export const NATIONAL_GRAPH = 'ukraine-major';
+
+/** Graphs big enough for the first search to wait for the file to be read. */
+export const isHeavy = (kind: GraphKind): boolean => kind === 'full' || kind === 'union';
+
+/** The ready-made route of /national. */
+export const SHOWCASE_ROUTE = { from: 'Київ', to: 'Львів' } as const;
+
+/** The vertices of two towns by name; `undefined` if the graph has no such anchors. */
+export function routeBetween(
+  anchors: Anchor[],
+  from: string,
+  to: string,
+): { source: number; target: number } | undefined {
+  const source = anchors.find((a) => a.name === from)?.vertex;
+  const target = anchors.find((a) => a.name === to)?.vertex;
+  return source === undefined || target === undefined ? undefined : { source, target };
+}
 
 export const canShowNetwork = (kind: GraphKind): boolean => NETWORK_LINE_KINDS.includes(kind);
 
 export function defaultQuery(mode: MapMode): MapQuery {
   return {
-    graphId: mode === 'region' ? 'kyiv-oblast' : 'kyiv',
+    graphId: mode === 'region' ? 'kyiv-oblast' : mode === 'national' ? NATIONAL_GRAPH : 'kyiv',
     source: null,
     target: null,
-    algorithms: mode === 'region' ? ['dijkstra'] : ['dijkstra', 'astar'],
+    algorithms:
+      mode === 'region' ? ['dijkstra'] : mode === 'national' ? ['astar'] : ['dijkstra', 'astar'],
     metric: 'length',
     heuristic: 'auto',
     weight: 1.5,

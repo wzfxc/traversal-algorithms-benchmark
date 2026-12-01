@@ -25,6 +25,21 @@ export function randomPairs(n: number, count: number, random: () => number): Pai
   });
 }
 
+/**
+ * Every pair of distinct vertices of a list, in the order of the list: for far routes between
+ * the towns of a graph. Towns that share a vertex give no pair.
+ */
+export function anchorPairs(vertices: readonly number[]): Pair[] {
+  const pairs: Pair[] = [];
+  for (let i = 0; i < vertices.length; i++) {
+    for (let j = i + 1; j < vertices.length; j++) {
+      const [source, target] = [vertices[i]!, vertices[j]!];
+      if (source !== target) pairs.push({ seq: pairs.length, source, target });
+    }
+  }
+  return pairs;
+}
+
 /** The ranks 2^k that exist in a graph of `n` vertices. */
 export function ranksOf(n: number): number[] {
   const ranks = [];

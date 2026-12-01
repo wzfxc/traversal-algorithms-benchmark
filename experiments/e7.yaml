@@ -1,0 +1,17 @@
+# E7: far routes between the towns of the country (docs/SPEC.md, 11.3)
+#
+# Every pair of the towns of the trunk-road graph (its anchors): a fixed set of routes, so
+# `pairs` does not apply. Planned for stage 10.
+name: E7
+graphs: [ukraine-major]
+algorithms:
+  - dijkstra
+  - astar
+  - bidijkstra
+  - biastar
+  - { algorithm: alt, landmarks: 16 }
+  - { algorithm: wastar, weight: 1.5 }
+metric: length
+sampling: anchors
+seed: 42
+requireAcPower: true

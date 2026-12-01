@@ -12,6 +12,7 @@ import {
   planExperiment,
   randomFor,
   randomPairs,
+  anchorPairs,
   rankPairs,
   ranksOf,
   runExperiment,
@@ -204,6 +205,29 @@ describe('runExperiment', () => {
     const algorithms = [{ algorithm: 'astar' as const, heuristic: 'equirectangular' as const }];
     await runExperiment(plan({ algorithms }), context(store));
     expect(saved.size).toBe(7);
+  });
+
+  it('takes every pair of towns with anchors sampling', async () => {
+    expect(anchorPairs([5, 9, 5, 2]).map((p) => [p.source, p.target])).toEqual([
+      [5, 9],
+      [5, 2],
+      [9, 5],
+      [9, 2],
+      [5, 2],
+    ]);
+    const { store, saved } = memoryStore();
+    const towns = [3, 40, 90, 120].map((vertex) => ({
+      name_uk: 'town',
+      place: 'town',
+      population: null,
+      vertex,
+      distance_m: 0,
+    }));
+    expect(() => plan({ sampling: 'anchors' })).toThrow(/no pair of towns/);
+    const config = plan({ sampling: 'anchors' }, [{ ...meta, anchors: towns } as GraphMeta]);
+    expect(config.plan.graphs[0]!.pairs).toBe(6);
+    await runExperiment(config, context(store));
+    expect(saved.size).toBe(config.plan.graphs[0]!.pairs);
   });
 
   it('samples by Dijkstra rank', async () => {

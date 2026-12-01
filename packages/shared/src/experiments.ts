@@ -50,9 +50,10 @@ export const experimentConfigSchema = z.strictObject({
   metric: metricSchema.default('length'),
   /**
    * `random`: independent random pairs. `rank`: from random sources, the targets that Dijkstra
-   * expands as number 2^k.
+   * expands as number 2^k. `anchors`: every pair of the towns of the graph (E7), a fixed set, so
+   * that `pairs` has no meaning.
    */
-  sampling: z.enum(['random', 'rank']).default('random'),
+  sampling: z.enum(['random', 'rank', 'anchors']).default('random'),
   /** Per graph; the number of sources with `rank`. Default: by the kind of the graph. */
   pairs: count.max(100_000).optional(),
   repeats: count.max(50).default(5),
@@ -131,6 +132,8 @@ const plannedGraphSchema = z.object({
   pairs: z.int(),
   /** A rebuilt graph has other vertices: its stored pairs could not be continued. */
   fileSha256: z.string(),
+  /** The vertices of the towns, with `sampling: anchors`. */
+  anchors: z.array(z.int()).optional(),
 });
 
 /** The configuration as stored: with the graphs it resolved to. */
@@ -176,6 +179,12 @@ export const environmentSchema = z.object({
 
 export type Environment = z.infer<typeof environmentSchema>;
 
+/**
+ * Differences of timings below this share are not significant: it is the spread between equal
+ * runs on the measuring machine (docs/measurements/isolation.md).
+ */
+export const SIGNIFICANCE_PERCENT = 7;
+
 export const experimentSchema = z.object({
   id: z.int(),
   name: z.string(),
@@ -186,6 +195,8 @@ export const experimentSchema = z.object({
   sessions: z.array(environmentSchema),
   /** The power source or plan was not the same all the time: timings are suspect. */
   powerChanged: z.boolean(),
+  /** A service series, hidden from the list unless asked for. */
+  archived: z.boolean(),
   createdAt: z.string(),
   finishedAt: z.string().nullable(),
   error: z.string().nullable(),

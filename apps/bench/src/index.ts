@@ -3,8 +3,12 @@
  *
  *     pnpm bench run --config experiments/e1.yaml
  *     pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --seed 42
- *     pnpm bench list
+ *     pnpm bench final [--list] [--only e1,e2,preprocess] [--skip-warmup] [--file <final.yaml>]
+      every final run of the thesis in order, continuing after an interruption
+  pnpm bench list
  *     pnpm bench export <experimentId> --out results.csv
+ *     pnpm bench archive 21-65 67   (or: unarchive)
+ *     pnpm bench final --list   (every final run of the thesis, with the time it needs)
  *     pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16
  */
 import { createWriteStream } from 'node:fs';
@@ -23,6 +27,7 @@ import {
   readExperiment,
   REPO_ROOT,
   resolvePairsFrom,
+  setArchived,
   type Database,
 } from '@pathfinding/db';
 import { ConfigError, planExperiment, type Progress } from '@pathfinding/experiments';
@@ -30,6 +35,7 @@ import { readGraphMetas } from '@pathfinding/graph/node';
 import { resolve } from 'node:path';
 
 import { readConfigFile, readOptions, OPTIONS } from './config';
+import { final } from './final';
 import { measureInWorkers } from './parallel';
 import { preprocess } from './preprocess';
 
@@ -37,7 +43,7 @@ const USAGE = `Usage:
   pnpm bench run --config <file.yaml> [options]
   pnpm bench run --graphs a,b --algorithms dijkstra,astar [options]
       --pairs N --repeats N --seed N --warmup N --metric length|time --heuristic NAME
-      --sampling random|rank --name TEXT --include-partial --require-ac
+      --sampling random|rank|anchors --name TEXT --include-partial --require-ac
       --isolation process|thread   where each algorithm is measured
       --no-pin      do not restrict measuring processes to the performance cores
       --pairs-from NAME   the pairs of the newest complete experiment of that name
@@ -45,8 +51,10 @@ const USAGE = `Usage:
       --fresh       start a new experiment instead of continuing an equal one
   pnpm bench list
   pnpm bench export <experimentId> [--out results.csv]
+  pnpm bench archive <id|from-to>...   mark service series: hidden from the list in the web app
+  pnpm bench unarchive <id|from-to>...
   pnpm bench preprocess --graph <id> [--algorithm alt] [--landmarks 16]
-      [--metric length|time] [--strategy farthest|avoid] [--seed N]`;
+      [--metric length|time] [--strategy farthest|avoid] [--seed N] [--repeats 5] [--allow-slow]`;
 
 /** At most one line a second, and the last pair of every graph. */
 function progressPrinter(): (progress: Progress) => void {
@@ -58,7 +66,8 @@ function progressPrinter(): (progress: Progress) => void {
   };
 }
 
-async function run(db: Database, graphsDir: string, args: string[]): Promise<void> {
+/** Returns the experiment that was run, or the complete one that was found. */
+async function run(db: Database, graphsDir: string, args: string[]): Promise<number> {
   const { values } = parseArgs({ args, options: OPTIONS, strict: true });
   const workers = Number(values.workers ?? 1);
   if (!(Number.isInteger(workers) && workers >= 1)) throw new ConfigError('--workers: a number');
@@ -74,7 +83,7 @@ async function run(db: Database, graphsDir: string, args: string[]): Promise<voi
   const existing = values.fresh ? undefined : await findExperiment(db, 'cli', planned);
   if (existing?.status === 'done') {
     console.log(`Experiment ${existing.id} is already complete (--fresh measures it again).`);
-    return;
+    return existing.id;
   }
   const id = existing?.id ?? (await createExperiment(db, 'cli', planned));
   console.log(`${existing ? 'Continuing' : 'Starting'} experiment ${id} "${planned.name}"`);
@@ -92,6 +101,7 @@ async function run(db: Database, graphsDir: string, args: string[]): Promise<voi
         : undefined,
   });
   console.log(`Experiment ${id} done in ${((Date.now() - started) / 60_000).toFixed(1)} min.`);
+  return id;
 }
 
 async function list(db: Database): Promise<void> {
@@ -102,12 +112,32 @@ async function list(db: Database): Promise<void> {
       id: e.id,
       name: e.name,
       source: e.source,
-      status: e.status,
+      status: e.archived ? `${e.status} (archived)` : e.status,
       pairs: `${e.progress.done}/${e.progress.total}`,
       graphs: e.config.plan.graphs.map((g) => g.id).join(', '),
       created: e.createdAt.slice(0, 16).replace('T', ' '),
     })),
   );
+}
+
+/** Ids and ranges such as `21-65`. */
+function parseIds(words: string[]): number[] {
+  const ids = words.flatMap((word) => {
+    const match = /^(\d+)(?:-(\d+))?$/.exec(word);
+    if (!match) throw new ConfigError(`"${word}" is not an experiment id or a range such as 21-65`);
+    const from = Number(match[1]);
+    const to = Number(match[2] ?? match[1]);
+    if (to < from || to - from > 10_000) throw new ConfigError(`Bad range "${word}"`);
+    return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  });
+  if (ids.length === 0) throw new ConfigError('Give experiment ids');
+  return ids;
+}
+
+async function archive(db: Database, args: string[], archived: boolean): Promise<void> {
+  const ids = parseIds(args);
+  const count = await setArchived(db, ids, archived);
+  console.log(`${archived ? 'Archived' : 'Restored'} ${count} experiments.`);
 }
 
 async function exportCsv(db: Database, args: string[]): Promise<void> {
@@ -135,7 +165,10 @@ const db = createDatabase(url);
 try {
   if (command === 'run') await run(db, graphsDir, args);
   else if (command === 'list') await list(db);
+  else if (command === 'archive') await archive(db, args, true);
+  else if (command === 'unarchive') await archive(db, args, false);
   else if (command === 'export') await exportCsv(db, args);
+  else if (command === 'final') await final(db, graphsDir, args, (a) => run(db, graphsDir, a));
   else if (command === 'preprocess') await preprocess(db, graphsDir, args);
   else {
     console.log(USAGE);

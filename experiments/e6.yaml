@@ -1,0 +1,16 @@
+# E6, queries: the effect of the number of landmarks on ALT (docs/SPEC.md, 11.3)
+#
+# The cost of the preprocessing is measured by the `preprocess` step of `final.yaml`
+# (`pnpm bench preprocess`); together they give the break-even point: the number of queries after
+# which ALT pays for its landmarks. A small graph, a large one and the whole country.
+name: E6
+graphs: [kyiv, kyiv-oblast, ukraine]
+algorithms:
+  - astar
+  - { algorithm: alt, landmarks: 4 }
+  - { algorithm: alt, landmarks: 8 }
+  - { algorithm: alt, landmarks: 16 }
+  - { algorithm: alt, landmarks: 32 }
+metric: length
+seed: 42
+requireAcPower: true

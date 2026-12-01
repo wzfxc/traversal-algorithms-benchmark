@@ -26,9 +26,12 @@ import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   canShowNetwork,
+  isHeavy,
   LIMITS,
   offeredOn,
   randomPair,
+  routeBetween,
+  SHOWCASE_ROUTE,
   toggleAlgorithm,
   type MapHeuristic,
   type MapMode,
@@ -89,6 +92,8 @@ export function MapSettings({
   const offered = graphs.filter((g) => offeredOn(mode, g.kind));
   const graph = graphs.find((g) => g.id === query.graphId);
   const networkAllowed = graph !== undefined && canShowNetwork(graph.kind);
+  const showcase =
+    mode === 'national' ? routeBetween(anchors, SHOWCASE_ROUTE.from, SHOWCASE_ROUTE.to) : undefined;
 
   return (
     <aside className="w-72 shrink-0 space-y-5">
@@ -120,6 +125,11 @@ export function MapSettings({
         {graph && (
           <p className="text-xs text-muted-foreground">
             {graph.nodes.toLocaleString('uk-UA')} {uk.map.vertices}
+          </p>
+        )}
+        {graph && isHeavy(graph.kind) && (
+          <p className="text-xs text-muted-foreground" data-testid="heavy-note">
+            {uk.map.heavyGraph}
           </p>
         )}
         {graph?.partial && (
@@ -157,19 +167,28 @@ export function MapSettings({
             />
           </>
         )}
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={!graph}
-          onClick={() => graph && change(randomPair(graph.nodes))}
-        >
-          {uk.map.randomPair}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {showcase && (
+            <Button variant="outline" size="sm" onClick={() => change(showcase)}>
+              {uk.map.showcaseRoute
+                .replace('{from}', SHOWCASE_ROUTE.from)
+                .replace('{to}', SHOWCASE_ROUTE.to)}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!graph}
+            onClick={() => graph && change(randomPair(graph.nodes))}
+          >
+            {uk.map.randomPair}
+          </Button>
+        </div>
       </Section>
 
       <Section
         title={
-          mode === 'region'
+          mode !== 'compare'
             ? uk.map.algorithm
             : `${uk.grid.algorithms} (${LIMITS.compare.min}–${LIMITS.compare.max})`
         }

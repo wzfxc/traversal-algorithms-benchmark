@@ -8,7 +8,7 @@ const PAGES = [
   { href: '/', label: uk.nav.home, ready: true },
   { href: '/grid', label: uk.nav.grid, ready: true },
   { href: '/region', label: uk.nav.region, ready: true },
-  { href: '/national', label: uk.nav.national, ready: false },
+  { href: '/national', label: uk.nav.national, ready: true },
   { href: '/compare', label: uk.nav.compare, ready: true },
   { href: '/experiments', label: uk.nav.experiments, ready: true },
 ];

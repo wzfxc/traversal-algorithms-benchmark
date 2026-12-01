@@ -14,8 +14,11 @@ import {
   defaultQuery,
   encodeQuery,
   offeredOn,
+  isHeavy,
+  NATIONAL_GRAPH,
   pickPoint,
   randomPair,
+  routeBetween,
   toggleAlgorithm,
   toRequest,
 } from '../lib/map-state';
@@ -117,12 +120,28 @@ describe('page state', () => {
   it('offers the right graphs and network switch', () => {
     const kinds = ['test', 'city', 'oblast', 'union', 'national', 'full'] as const;
     expect(kinds.filter((k) => offeredOn('region', k))).toEqual(['city', 'oblast']);
+    expect(kinds.filter((k) => offeredOn('national', k))).toEqual(['national']);
     expect(kinds.filter((k) => offeredOn('compare', k))).toEqual(kinds.slice(1));
+    // The long routes and the whole country are available to compare, with a warning.
+    expect(kinds.filter(isHeavy)).toEqual(['union', 'full']);
     expect([canShowNetwork('oblast'), canShowNetwork('union'), canShowNetwork('full')]).toEqual([
       true,
       false,
       false,
     ]);
+  });
+
+  it('keeps /national on the trunk roads with one algorithm and a ready route', () => {
+    const query = defaultQuery('national');
+    expect([query.graphId, query.algorithms]).toEqual([NATIONAL_GRAPH, ['astar']]);
+    expect(decodeQuery('a=dijkstra.astar', 'national').algorithms).toEqual(['dijkstra']);
+    expect(toggleAlgorithm('national', ['astar'], 'alt')).toEqual(['alt']);
+    const anchors = [
+      { name: 'Київ', vertex: 7 },
+      { name: 'Львів', vertex: 42 },
+    ];
+    expect(routeBetween(anchors as never, 'Київ', 'Львів')).toEqual({ source: 7, target: 42 });
+    expect(routeBetween(anchors as never, 'Київ', 'Лондон')).toBeUndefined();
   });
 
   it('takes points by clicks', () => {

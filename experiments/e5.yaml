@@ -1,0 +1,16 @@
+# E5: speed against quality of Weighted A* (docs/SPEC.md, 11.3)
+#
+# w = 1 is A*; Dijkstra is the reference of the cost. Planned for stage 10.
+name: E5
+graphs: [kyiv-oblast, cherkasy]
+algorithms:
+  - dijkstra
+  - { algorithm: wastar, weight: 1.0 }
+  - { algorithm: wastar, weight: 1.2 }
+  - { algorithm: wastar, weight: 1.5 }
+  - { algorithm: wastar, weight: 2 }
+  - { algorithm: wastar, weight: 3 }
+metric: length
+pairs: 1000
+seed: 42
+requireAcPower: true

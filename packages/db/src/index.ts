@@ -10,6 +10,7 @@ export {
   readExperiment,
   readPairs,
   resolvePairsFrom,
+  setArchived,
 } from './experiments';
 export { landmarksFor } from './landmarks';
 export { measurementContext } from './measurement';

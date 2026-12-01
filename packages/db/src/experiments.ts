@@ -93,6 +93,7 @@ async function present(db: Database, rows: Row[]): Promise<Experiment[]> {
       config,
       sessions: sessionsOf(row),
       powerChanged: row.powerChanged,
+      archived: row.archived,
       createdAt: row.createdAt.toISOString(),
       finishedAt: row.finishedAt?.toISOString() ?? null,
       error: row.error,
@@ -107,6 +108,15 @@ async function present(db: Database, rows: Row[]): Promise<Experiment[]> {
 /** Newest first. */
 export async function listExperiments(db: Database): Promise<Experiment[]> {
   return present(db, await db.experiment.findMany({ orderBy: { id: 'desc' } }));
+}
+
+/** Mark experiments as service series (or bring them back); returns how many exist. */
+export async function setArchived(db: Database, ids: number[], archived: boolean): Promise<number> {
+  const { count } = await db.experiment.updateMany({
+    where: { id: { in: ids } },
+    data: { archived },
+  });
+  return count;
 }
 
 export async function readExperiment(db: Database, id: number): Promise<Experiment | undefined> {

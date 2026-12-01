@@ -1,6 +1,6 @@
 'use client';
 
-import { uk, type Experiment } from '@pathfinding/shared';
+import { SIGNIFICANCE_PERCENT, uk, type Experiment } from '@pathfinding/shared';
 import { useQuery } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -142,6 +142,11 @@ export function ExperimentDashboard({ id }: { id: number }) {
           </Link>
           <h1 className="text-lg font-semibold">
             #{id} {experiment.data.name}
+            {experiment.data.archived && (
+              <span className="ml-2 rounded border px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
+                {t.archived}
+              </span>
+            )}
           </h1>
         </div>
         <Status experiment={experiment.data} />
@@ -162,6 +167,9 @@ export function ExperimentDashboard({ id }: { id: number }) {
         </p>
       )}
       <Conditions experiment={experiment.data} />
+      <p className="text-xs text-muted-foreground" data-testid="significance">
+        {t.significance.replace('{percent}', String(SIGNIFICANCE_PERCENT))}
+      </p>
 
       {/* One row of filters that scope everything below. */}
       <div className="flex flex-wrap items-center gap-4">

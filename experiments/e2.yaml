@@ -1,0 +1,44 @@
+# E2: how do the algorithms scale with the size of the graph? (docs/SPEC.md, 11.3)
+#
+# The city, every oblast that is not partial, the unions of 3, 6 and 12 oblasts and the whole
+# country: from about 10 thousand to 1.1 million vertices. 1000 pairs per graph up to an oblast,
+# 300 beyond (the default of the kind). Planned for stage 10.
+name: E2
+graphs:
+  - kyiv
+  - zakarpattia
+  - volyn
+  - rivne
+  - mykolaiv
+  - ternopil
+  - chernivtsi
+  - sumy
+  - kirovohrad
+  - ivano-frankivsk
+  - zhytomyr
+  - chernihiv
+  - luhansk
+  - khmelnytskyi
+  - cherkasy
+  - crimea
+  - poltava
+  - lviv
+  - kharkiv
+  - odesa
+  - dnipropetrovsk
+  - vinnytsia
+  - donetsk
+  - kyiv-oblast
+  - union-3
+  - union-6
+  - union-12
+  - ukraine
+algorithms:
+  - dijkstra
+  - astar
+  - bidijkstra
+  - biastar
+  - { algorithm: alt, landmarks: 16 }
+metric: length
+seed: 42
+requireAcPower: true
