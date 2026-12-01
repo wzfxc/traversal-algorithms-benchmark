@@ -2,7 +2,7 @@
 
 Вебдодаток дипломного проєкту: BFS, DFS, Dijkstra, A* та інші алгоритми на сітці й на дорожніх графах міст України.
 
-> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи, базові алгоритми (BFS, DFS, Dijkstra, Greedy, A*, Weighted A*), сітка, бекенд API та вебсторінка сітки. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
+> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи, базові алгоритми (BFS, DFS, Dijkstra, Greedy, A*, Weighted A*), сітка, бекенд API та сторінки сітки, регіону й порівняння. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
 
 ## Вимоги
 
@@ -33,6 +33,8 @@ pnpm dev                  # застосунок: http://localhost:3000, API: ht
 ```
 
 Тести API потребують запущеної БД і самі створюють базу `pathfinding_test`.
+
+Карти використовують підкладку OpenFreeMap, тому потрібен інтернет (адреса стилю — `NEXT_PUBLIC_MAP_STYLE_URL`). Мережа доріг © OpenStreetMap contributors (ODbL).
 
 **Пам'ять.** `GRAPH_CACHE_MB` обмежує кеш графів, а не всю пам'ять процесу: поза лімітом лишаються воркери з робочими масивами та витіснені графи, які ще тримає запит або для яких це останній граф простоюючого воркера. З повним графом і двома воркерами процес займає близько 0,5 ГБ. Деталі — [docs/measurements/memory.md](docs/measurements/memory.md).
 

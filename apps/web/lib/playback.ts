@@ -59,6 +59,14 @@ export type PlayerAction =
   | { type: 'finish' }
   | { type: 'speed'; speed: number };
 
+/** Speeds offered by the player, events per animation frame. */
+export const SPEEDS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+
+/** A speed at which a trace of this length plays for about eight seconds at 60 frames. */
+export function speedFor(total: number): number {
+  return SPEEDS.find((speed) => speed * 480 >= total) ?? SPEEDS.at(-1)!;
+}
+
 export const initialPlayer: PlayerState = { position: 0, total: 0, playing: false, speed: 5 };
 
 export function playerReducer(state: PlayerState, action: PlayerAction): PlayerState {

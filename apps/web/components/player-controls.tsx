@@ -6,14 +6,21 @@ import { useEffect, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { useGridStore } from '@/lib/store';
+import { SPEEDS, type PlayerAction, type PlayerState } from '@/lib/playback';
 
-/** Speeds offered by the slider, events per frame. */
-const SPEEDS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+interface PlayerSlice {
+  player: PlayerState;
+  dispatch(action: PlayerAction): void;
+}
 
-export function PlayerControls() {
-  const { position, total, playing, speed } = useGridStore((state) => state.player);
-  const dispatch = useGridStore((state) => state.dispatch);
+/** The controls of one player; `useStore` is the hook of the store that owns it. */
+export function PlayerControls({
+  useStore,
+}: {
+  useStore: <T>(selector: (state: PlayerSlice) => T) => T;
+}) {
+  const { position, total, playing, speed } = useStore((state) => state.player);
+  const dispatch = useStore((state) => state.dispatch);
   const disabled = total === 0;
 
   useEffect(() => {
@@ -59,7 +66,7 @@ export function PlayerControls() {
           onValueChange={([value]) => dispatch({ type: 'seek', position: value! })}
         />
         <span
-          className="w-28 text-right text-xs tabular-nums text-muted-foreground"
+          className="min-w-28 whitespace-nowrap text-right text-xs tabular-nums text-muted-foreground"
           data-testid="progress"
         >
           {position} / {total}

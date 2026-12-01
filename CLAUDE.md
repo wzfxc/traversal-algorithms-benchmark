@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, the packages `shared`, `graph`, `algorithms`, `grid`, `apps/api` without the experiment endpoints, and `apps/web` with the home and `/grid` pages (stages 1–5). `packages/experiments` and `apps/bench` are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, the packages `shared`, `graph`, `algorithms`, `grid`, `apps/api` without the experiment endpoints, and `apps/web` with the home, `/grid`, `/region` and `/compare` pages (stages 1–6). `packages/experiments` and `apps/bench` are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -119,7 +119,8 @@ Web (`apps/web`, Next.js 16, Tailwind 4, shadcn/ui):
 ## Frontend constraints
 
 - MapLibre and deck.gl only in client components, loaded via `next/dynamic` with `ssr: false`.
-- Trace animation updates deck.gl attributes through `requestAnimationFrame`, not React state per event.
+- Replaying a trace only moves a `DataFilterExtension` range in `requestAnimationFrame`: the GPU buffers are built once per result (`lib/map-trace.ts`). No React state per event or per frame.
+- Map pages share `lib/map-store.ts`; `enter(mode, query)` takes the state from the link. Bumping `revision` clears results and drops late answers.
 - Page state (graph, points, algorithms) lives in URL query parameters.
 - Algorithm colors come from one colorblind-safe palette in `shared`.
 - The road network is not drawn by default (only trace and path); the "show network" toggle exists for `city`, `oblast` and `national` graphs only.

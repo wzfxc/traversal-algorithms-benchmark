@@ -1,8 +1,13 @@
 /** Client of the HTTP API. */
 import {
   decodeEnvelope,
+  decodeNetwork,
+  type Anchor,
   type ApiError,
+  type CompareRequest,
+  type GraphSummary,
   type GridRouteRequest,
+  type Network,
   type RouteResult,
 } from '@pathfinding/shared';
 
@@ -24,38 +29,82 @@ export interface SearchResponse {
   events: Int32Array;
 }
 
-/** Read a search response: plain JSON, or the binary envelope when it carries a trace. */
-export async function readSearchResponse(response: Response): Promise<SearchResponse> {
-  if (!response.ok) {
-    const body = (await response.json().catch(() => undefined)) as ApiError | undefined;
-    throw new RequestError(
-      body?.error.code ?? 'http_error',
-      body?.error.message ?? `HTTP ${response.status}`,
-    );
-  }
-  if (response.headers.get('content-type')?.startsWith('application/octet-stream')) {
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    const { body, data } = decodeEnvelope<RouteResult>(bytes);
-    const { offset = 0, length = 0 } = body.trace ?? {};
-    return { result: body, events: data.slice(offset, offset + length) };
-  }
-  return { result: (await response.json()) as RouteResult, events: new Int32Array(0) };
+async function failure(response: Response): Promise<RequestError> {
+  const body = (await response.json().catch(() => undefined)) as ApiError | undefined;
+  return new RequestError(
+    body?.error.code ?? 'http_error',
+    body?.error.message ?? `HTTP ${response.status}`,
+  );
 }
 
-export async function searchGrid(
-  request: GridRouteRequest,
-  signal?: AbortSignal,
-): Promise<SearchResponse> {
+async function request(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/grid/route`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(request),
-      signal,
-    });
+    response = await fetch(`${API_URL}${path}`, init);
   } catch (cause) {
     throw new RequestError('unreachable', String(cause));
   }
-  return readSearchResponse(response);
+  if (!response.ok) throw await failure(response);
+  return response;
+}
+
+/** The JSON of a response and the binary data of its traces, if it carries any. */
+async function readBody<T>(response: Response): Promise<{ body: T; data: Int32Array }> {
+  if (response.headers.get('content-type')?.startsWith('application/octet-stream')) {
+    return decodeEnvelope<T>(new Uint8Array(await response.arrayBuffer()));
+  }
+  return { body: (await response.json()) as T, data: new Int32Array(0) };
+}
+
+const withTrace = (result: RouteResult, data: Int32Array): SearchResponse => {
+  const { offset = 0, length = 0 } = result.trace ?? {};
+  return { result, events: data.slice(offset, offset + length) };
+};
+
+export async function readSearchResponse(response: Response): Promise<SearchResponse> {
+  if (!response.ok) throw await failure(response);
+  const { body, data } = await readBody<RouteResult>(response);
+  return withTrace(body, data);
+}
+
+const post = (path: string, body: object, signal?: AbortSignal) =>
+  request(path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+
+export async function searchGrid(
+  body: GridRouteRequest,
+  signal?: AbortSignal,
+): Promise<SearchResponse> {
+  return readSearchResponse(await post('/grid/route', body, signal));
+}
+
+/** Several algorithms on one pair of points; the results keep the order of the runs. */
+export async function compareRoutes(body: CompareRequest): Promise<SearchResponse[]> {
+  const response = await post('/route/compare', body);
+  const { body: answer, data } = await readBody<{ results: RouteResult[] }>(response);
+  return answer.results.map((result) => withTrace(result, data));
+}
+
+export async function fetchGraphs(): Promise<GraphSummary[]> {
+  const response = await request('/graphs');
+  return ((await response.json()) as { graphs: GraphSummary[] }).graphs;
+}
+
+export async function fetchAnchors(graphId: string): Promise<Anchor[]> {
+  const response = await request(`/graphs/${graphId}/anchors`);
+  return ((await response.json()) as { anchors: Anchor[] }).anchors;
+}
+
+export async function fetchNearest(graphId: string, lat: number, lon: number): Promise<number> {
+  const response = await request(`/graphs/${graphId}/nearest?lat=${lat}&lon=${lon}`);
+  return ((await response.json()) as { vertex: number }).vertex;
+}
+
+export async function fetchNetwork(graphId: string, lines: boolean): Promise<Network> {
+  const response = await request(`/graphs/${graphId}/network${lines ? '?lines=true' : ''}`);
+  return decodeNetwork(new Uint8Array(await response.arrayBuffer()));
 }

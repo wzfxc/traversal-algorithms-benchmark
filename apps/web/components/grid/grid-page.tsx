@@ -4,6 +4,7 @@ import { ALGORITHM_COLORS, ALGORITHM_NAMES, uk } from '@pathfinding/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
+import { PlayerControls } from '@/components/player-controls';
 import { Button } from '@/components/ui/button';
 import { RequestError, searchGrid } from '@/lib/api';
 import { toRequest } from '@/lib/grid-model';
@@ -12,7 +13,6 @@ import { decodeState, encodeState } from '@/lib/url-state';
 
 import { GridCanvas } from './grid-canvas';
 import { MetricsPanel } from './metrics-panel';
-import { PlayerControls } from './player-controls';
 import { SettingsPanel } from './settings-panel';
 
 function errorText(error: Error): string {
@@ -82,7 +82,7 @@ export function GridPage() {
             {search.isPending ? uk.grid.running : uk.grid.run}
           </Button>
           <div className="min-w-0 flex-1">
-            <PlayerControls />
+            <PlayerControls useStore={useGridStore} />
           </div>
         </div>
 

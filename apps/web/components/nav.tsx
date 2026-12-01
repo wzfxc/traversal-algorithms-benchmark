@@ -7,9 +7,9 @@ import { usePathname } from 'next/navigation';
 const PAGES = [
   { href: '/', label: uk.nav.home, ready: true },
   { href: '/grid', label: uk.nav.grid, ready: true },
-  { href: '/region', label: uk.nav.region, ready: false },
+  { href: '/region', label: uk.nav.region, ready: true },
   { href: '/national', label: uk.nav.national, ready: false },
-  { href: '/compare', label: uk.nav.compare, ready: false },
+  { href: '/compare', label: uk.nav.compare, ready: true },
   { href: '/experiments', label: uk.nav.experiments, ready: false },
 ];
 
