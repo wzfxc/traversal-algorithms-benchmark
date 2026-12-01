@@ -101,7 +101,7 @@ Web (`apps/web`, Next.js 16, Tailwind 4, shadcn/ui):
 - Logic lives in `lib/` as pure modules with tests (`playback`, `grid-model`, `url-state`, `store`); components stay thin.
 - Canvases subscribe to the zustand store and redraw in `requestAnimationFrame`; they do not re-render React per frame. A grid is drawn as one pixel per cell, then scaled.
 - Any change of the question bumps `revision`, clears results and drops late answers.
-- Add shadcn components with `pnpm dlx shadcn@latest add <name>` from `apps/web`, then check which dependencies it left out. Theme variables are in `app/globals.css`.
+- Add shadcn components with `pnpm dlx shadcn@latest add <name>` from `apps/web`, then replace its `import { cn } from 'cn'` with `@/lib/utils` (clsx + tailwind-merge; the author prefers mature dependencies over the `cn` package), remove `cn` and check which dependencies it left out. Theme variables are in `app/globals.css`.
 - `agentRules: false` in `next.config.ts` stops `next dev` from writing AGENTS.md.
 
 ## Rules that affect measurement validity
