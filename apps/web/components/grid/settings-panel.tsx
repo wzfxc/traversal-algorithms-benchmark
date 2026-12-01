@@ -3,7 +3,7 @@
 import {
   ALGORITHM_COLORS,
   ALGORITHM_NAMES,
-  algorithmIdSchema,
+  algorithmsFor,
   MAX_GRID_SIDE,
   uk,
 } from '@pathfinding/shared';
@@ -24,6 +24,7 @@ import {
   clampSide,
   emptyGrid,
   generate,
+  isSupported,
   MIN_SIDE,
   type HeuristicChoice,
   type Tool,
@@ -85,15 +86,16 @@ export function SettingsPanel() {
     <aside className="w-72 shrink-0 space-y-5">
       <Section title={`${uk.grid.algorithms} (${uk.grid.algorithmsHint})`}>
         <div className="grid grid-cols-2 gap-1">
-          {algorithmIdSchema.options.map((id) => (
+          {algorithmsFor('grid').map((id) => (
             <Button
               key={id}
+              disabled={!isSupported(id, grid, settings.diagonal)}
               variant={algorithms.includes(id) ? 'secondary' : 'outline'}
               size="sm"
               aria-pressed={algorithms.includes(id)}
               title={uk.algorithms[id].description}
               onClick={() => toggleAlgorithm(id)}
-              className="justify-start"
+              className="h-auto min-h-8 justify-start whitespace-normal text-left"
             >
               <span
                 className="size-3 shrink-0 rounded-full"
@@ -107,6 +109,10 @@ export function SettingsPanel() {
           ))}
         </div>
       </Section>
+
+      {!isSupported('jps', grid, settings.diagonal) && (
+        <p className="text-xs text-muted-foreground">{uk.grid.jpsUnavailable}</p>
+      )}
 
       <Section title={uk.grid.heuristic}>
         <Select

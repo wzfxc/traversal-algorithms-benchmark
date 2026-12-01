@@ -70,7 +70,12 @@ describe('information', () => {
       'greedy',
       'astar',
       'wastar',
+      'bidijkstra',
+      'biastar',
+      'alt',
+      'jps',
     ]);
+    expect(body.algorithms.at(-1)!.availableOn).toEqual(['grid']);
     expect(body.algorithms[2]!.description).toContain('Дейкстри');
     const admissible = Object.fromEntries(body.heuristics.map((h) => [h.id, h.admissible]));
     expect(admissible).toMatchObject({ haversine: true, equirectangular: false });

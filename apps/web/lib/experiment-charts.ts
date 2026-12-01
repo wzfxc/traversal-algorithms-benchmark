@@ -28,10 +28,10 @@ export const THEMES: Readonly<Record<'light' | 'dark', ChartTheme>> = {
   dark: { text: '#f4f4f5', muted: '#a1a1aa', grid: '#3f3f46', surface: '#18181b' },
 };
 
-type VariantFields = Pick<Variant, 'algorithm' | 'heuristic' | 'weight'>;
+type VariantFields = Pick<Variant, 'algorithm' | 'heuristic' | 'weight' | 'landmarks'>;
 
 export const variantKey = (v: VariantFields): string =>
-  [v.algorithm, v.heuristic ?? '', v.weight ?? ''].join('|');
+  [v.algorithm, v.heuristic ?? '', v.weight ?? '', v.landmarks ?? ''].join('|');
 
 const SYMBOLS = ['circle', 'triangle', 'rect', 'diamond'] as const;
 const DASHES = ['solid', 'dashed', 'dotted', 'dashed'] as const;

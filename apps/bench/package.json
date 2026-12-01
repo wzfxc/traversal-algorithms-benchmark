@@ -12,6 +12,7 @@
     "@pathfinding/experiments": "workspace:*",
     "@pathfinding/graph": "workspace:*",
     "@pathfinding/shared": "workspace:*",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }

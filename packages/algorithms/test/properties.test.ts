@@ -3,7 +3,7 @@ import type { AlgorithmId, HeuristicKind, SearchOptions } from '@pathfinding/sha
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { ALGORITHMS, SearchWorkspace } from '../src';
+import { ALGORITHMS, preprocessLandmarks, SearchWorkspace } from '../src';
 import type { Graph } from '@pathfinding/graph';
 import { distances, expectValidPath, roadGraph } from './helpers';
 
@@ -23,11 +23,19 @@ function check(
   const hops = distances(g, source, options.metric, { unit: true })[target]!;
   const reachable = Number.isFinite(reference);
 
+  const landmarks = preprocessLandmarks(g, {
+    metric: options.metric,
+    count: 1 + (source % 4),
+    strategy: target % 2 ? 'avoid' : 'farthest',
+    seed: source + target,
+  });
+
   for (const id of ids) {
-    const { search, usesHeuristic, usesWeight, isOptimal } = ALGORITHMS[id];
+    const { search, usesHeuristic, usesWeight, isOptimal, supports } = ALGORITHMS[id];
+    if (!supports(g)) continue;
     for (const heuristic of usesHeuristic ? heuristics : [undefined]) {
       for (const weight of usesWeight ? [1, 1.5, 3] : [undefined]) {
-        const full = { ...options, heuristic, weight };
+        const full = { ...options, heuristic, weight, landmarks };
         const result = search(g, source, target, full, workspace);
         const label = `${id} ${heuristic} ${weight}`;
 

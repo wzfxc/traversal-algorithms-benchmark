@@ -11,5 +11,6 @@ export {
   readPairs,
   resolvePairsFrom,
 } from './experiments';
+export { landmarksFor } from './landmarks';
 export { powerDiffers } from './power';
 export { experimentCsv, experimentRuns, experimentSummary } from './results';

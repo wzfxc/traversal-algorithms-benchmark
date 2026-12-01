@@ -1,6 +1,11 @@
 /** Server state and the algorithm registry. */
 import { ALGORITHMS, HEURISTICS } from '@pathfinding/algorithms';
-import { algorithmsResponseSchema, uk, type HeuristicKind } from '@pathfinding/shared';
+import {
+  ALGORITHM_GRAPHS,
+  algorithmsResponseSchema,
+  uk,
+  type HeuristicKind,
+} from '@pathfinding/shared';
 import { z } from 'zod';
 
 import type { App, Services } from '../app';
@@ -45,7 +50,7 @@ export function infoRoutes(app: App, { catalog, cache, routes, database }: Servi
       ...uk.algorithms[id],
       usesHeuristic,
       usesWeight,
-      availableOn: ['grid' as const, 'road' as const],
+      availableOn: [...ALGORITHM_GRAPHS[id]],
     })),
     heuristics: (Object.keys(HEURISTICS) as HeuristicKind[]).map((id) => ({
       id,

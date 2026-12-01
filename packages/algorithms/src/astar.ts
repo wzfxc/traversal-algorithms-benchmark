@@ -1,7 +1,7 @@
 import { getWeights, type Graph } from '@pathfinding/graph';
 import { TRACE_EVENT, type SearchOptions, type SearchResult } from '@pathfinding/shared';
 
-import { createHeuristic } from './heuristics';
+import { createHeuristic, type Heuristic } from './heuristics';
 import { finishQuery, startQuery, type PathfindingAlgorithm } from './query';
 import type { SearchWorkspace } from './workspace';
 
@@ -17,17 +17,21 @@ import type { SearchWorkspace } from './workspace';
  * Source: Hart, Nilsson, Raphael, "A formal basis for the heuristic determination of minimum
  * cost paths", 1968.
  */
-export const astar: PathfindingAlgorithm = (graph, source, target, options, workspace) =>
-  bestFirst(graph, source, target, options, 1, workspace);
+export const astar: PathfindingAlgorithm = (graph, source, target, options, workspace) => {
+  const h = createHeuristic(graph, target, options.metric, options.heuristic);
+  return bestFirst(graph, source, target, options, h, 1, workspace);
+};
 
 /**
- * The loop shared by A* and weighted A*, which orders vertices by g(v) + weight * h(v).
+ * The loop shared by A*, weighted A* and ALT, which orders vertices by g(v) + weight * h(v).
+ * They differ only in h and the weight.
  */
 export function bestFirst(
   graph: Graph,
   source: number,
   target: number,
   options: SearchOptions,
+  h: Heuristic,
   weight: number,
   workspace?: SearchWorkspace,
 ): SearchResult {
@@ -36,7 +40,6 @@ export function bestFirst(
   const { dist, prev, prevEdge, seen, closed, heap, generation } = query.workspace;
   const { offsets, targets } = graph;
   const weights = getWeights(graph, options.metric);
-  const h = createHeuristic(graph, target, options.metric, options.heuristic);
 
   let expanded = 0;
   let relaxed = 0;

@@ -61,6 +61,20 @@ export function startQuery(
   };
 }
 
+/** A bidirectional search starts a second set of arrays too. */
+export function startBidirectionalQuery(
+  graph: Graph,
+  source: number,
+  target: number,
+  options: SearchOptions,
+  workspace?: SearchWorkspace,
+): Query {
+  if (!graph.reverse) throw new RangeError('A bidirectional search needs the transposed graph');
+  const query = startQuery(graph, source, target, options, workspace);
+  query.workspace.backward.begin();
+  return query;
+}
+
 /** Rebuild the path from the `prev` links and assemble the result. */
 export function finishQuery(
   graph: Graph,
@@ -73,9 +87,6 @@ export function finishQuery(
   const { prev, prevEdge } = query.workspace;
   let path = new Int32Array(0);
   let pathEdges = new Int32Array(0);
-  let cost = Infinity;
-  let pathLengthMeters = 0;
-  let pathTimeSeconds = 0;
 
   if (found) {
     let count = 1;
@@ -87,14 +98,68 @@ export function finishQuery(
       pathEdges[i - 1] = prevEdge[v]!;
     }
     path[0] = source;
-    // Summed from the source, in the order in which a search accumulates its distances.
-    const weights = graph.weights[options.metric];
-    cost = 0;
-    for (const e of pathEdges) {
-      cost += weights[e]!;
-      pathLengthMeters += graph.weights.length[e]!;
-      pathTimeSeconds += graph.weights.time[e]!;
+  }
+  return assembleResult(graph, options, query, found, path, pathEdges);
+}
+
+/**
+ * The path of a bidirectional search through `meet`: the forward links lead from it back to the
+ * source, the backward links (`prev` is there the next vertex) on to the target.
+ */
+export function finishBidirectional(
+  graph: Graph,
+  source: number,
+  target: number,
+  options: SearchOptions,
+  query: Query,
+  meet: number,
+): SearchResult {
+  const vertices: number[] = [];
+  const edges: number[] = [];
+  const found = meet >= 0;
+  if (found) {
+    const forward = query.workspace;
+    for (let v = meet; v !== source; v = forward.prev[v]!) {
+      vertices.push(v);
+      edges.push(forward.prevEdge[v]!);
     }
+    vertices.push(source);
+    vertices.reverse();
+    edges.reverse();
+    const backward = query.workspace.backward;
+    for (let v = meet; v !== target; v = backward.prev[v]!) {
+      edges.push(backward.prevEdge[v]!);
+      vertices.push(backward.prev[v]!);
+    }
+  }
+  return assembleResult(
+    graph,
+    options,
+    query,
+    found,
+    Int32Array.from(vertices),
+    Int32Array.from(edges),
+  );
+}
+
+/** Sum the weights along a path and close the statistics. */
+export function assembleResult(
+  graph: Graph,
+  options: SearchOptions,
+  query: Query,
+  found: boolean,
+  path: Int32Array,
+  pathEdges: Int32Array,
+): SearchResult {
+  let cost = found ? 0 : Infinity;
+  let pathLengthMeters = 0;
+  let pathTimeSeconds = 0;
+  // Summed from the source, in the order in which a search accumulates its distances.
+  const weights = graph.weights[options.metric];
+  for (const e of pathEdges) {
+    cost += weights[e]!;
+    pathLengthMeters += graph.weights.length[e]!;
+    pathTimeSeconds += graph.weights.time[e]!;
   }
 
   query.stats.pathNodes = path.length;

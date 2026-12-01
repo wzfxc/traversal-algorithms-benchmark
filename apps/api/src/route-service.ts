@@ -2,7 +2,7 @@
 import { Piscina } from 'piscina';
 
 import { HttpError } from './errors';
-import type { RunOutput, SearchTask } from './tasks';
+import type { PreprocessTask, RunOutput, SearchTask } from './tasks';
 
 export class RouteService {
   private readonly pool: Piscina<SearchTask, RunOutput[]>;
@@ -47,6 +47,11 @@ export class RouteService {
     } finally {
       this.active--;
     }
+  }
+
+  /** No time limit: on the whole country this takes far longer than a search. */
+  async preprocess(task: PreprocessTask): Promise<void> {
+    await (this.pool as unknown as Piscina<PreprocessTask, void>).run(task);
   }
 
   get workers(): number {

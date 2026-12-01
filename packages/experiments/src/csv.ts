@@ -14,6 +14,7 @@ export const CSV_COLUMNS = [
   'metric',
   'heuristic',
   'weight',
+  'landmarks',
   'time_ms_median',
   'time_ms_samples',
   'expanded',

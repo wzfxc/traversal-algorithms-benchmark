@@ -18,6 +18,16 @@ export class BinaryHeap {
     this.items = new Int32Array(Math.max(capacity, 1));
   }
 
+  /** Key of the entry that `pop` would return; the heap must not be empty. */
+  get minKey(): number {
+    return this.keys[0]!;
+  }
+
+  /** Item of that entry. */
+  get minItem(): number {
+    return this.items[0]!;
+  }
+
   clear(): void {
     this.size = 0;
   }

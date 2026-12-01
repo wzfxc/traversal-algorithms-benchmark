@@ -1,7 +1,8 @@
 /** Searches: one route, a comparison on one pair of points, and a grid. */
-import { fitsGraph } from '@pathfinding/algorithms';
+import { fitsGraph, fitsJps } from '@pathfinding/algorithms';
 import type { Graph } from '@pathfinding/graph';
 import {
+  ALGORITHM_GRAPHS,
   compareRequestSchema,
   compareResponseSchema,
   encodeEnvelope,
@@ -9,6 +10,7 @@ import {
   routeRequestSchema,
   routeResultSchema,
   unpackBits,
+  type Metric,
   type RouteResult,
   type SearchOptions,
 } from '@pathfinding/shared';
@@ -16,6 +18,7 @@ import type { FastifyReply } from 'fastify';
 
 import type { App, Services } from '../app';
 import { HttpError } from '../errors';
+import type { CachedLandmarks } from '../graph-cache';
 import type { Run, RunOutput } from '../tasks';
 
 const invalid = (message: string) => new HttpError(400, 'invalid_request', message);
@@ -28,10 +31,17 @@ const DESCRIPTION =
 export function searchRoutes(app: App, { cache, routes, config }: Services): void {
   /** Apply the server limits and reject what no worker could run. */
   const prepare = (
+    kind: 'grid' | 'road',
     graph: Pick<Graph, 'planar'>,
     runs: { algorithm: Run['algorithm']; options: SearchOptions }[],
   ): Run[] =>
     runs.map(({ algorithm, options }) => {
+      if (!ALGORITHM_GRAPHS[algorithm].includes(kind)) {
+        throw invalid(`Algorithm "${algorithm}" does not run on a ${kind} graph`);
+      }
+      if (algorithm === 'jps' && !fitsJps(graph)) {
+        throw invalid('JPS needs diagonal steps and cells of equal cost');
+      }
       if (options.heuristic && !fitsGraph(graph, options.heuristic)) {
         throw invalid(`Heuristic "${options.heuristic}" does not fit this graph`);
       }
@@ -90,12 +100,20 @@ export function searchRoutes(app: App, { cache, routes, config }: Services): voi
     for (const vertex of [source, target]) {
       if (vertex >= graph.n) throw invalid(`Unknown vertex ${vertex}`);
     }
-    const runs = prepare(graph, requested);
+    const runs = prepare('road', graph, requested);
+    // Computed on first use and cached, which may take a while on a large graph.
+    const landmarks: Partial<Record<Metric, CachedLandmarks>> = {};
+    for (const { algorithm, options } of runs) {
+      if (algorithm === 'alt') {
+        landmarks[options.metric] ??= await cache.landmarks(graphId, options.metric);
+      }
+    }
     const outputs = await routes.run({
       type: 'road',
       graphKey: key,
       buffer,
       maxSpeed: graph.maxSpeed,
+      landmarks,
       source,
       target,
       runs,
@@ -162,7 +180,10 @@ export function searchRoutes(app: App, { cache, routes, config }: Services): voi
       const cells = unpackBits(wallBytes, size);
       if (cells[start] || cells[goal]) throw invalid('Start and goal must not be walls');
 
-      const runs = prepare({ planar: { diagonal } }, [{ algorithm, options }]);
+      // Whether all free cells cost the same, which JPS requires.
+      const uniform = !weightBytes?.some((weight, cell) => weight !== 1 && !cells[cell]);
+      const planar = { diagonal, cells: { width, blocked: cells, uniform } };
+      const runs = prepare('grid', { planar }, [{ algorithm, options }]);
       const outputs = await routes.run({
         type: 'grid',
         grid: {

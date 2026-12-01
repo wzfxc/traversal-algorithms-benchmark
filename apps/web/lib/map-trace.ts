@@ -7,15 +7,19 @@ import { TRACE_EVENT } from '@pathfinding/shared';
 /** "Never expanded": larger than any event number. */
 const NEVER = 2e9;
 
+export interface Tree {
+  length: number;
+  source: Float32Array;
+  target: Float32Array;
+  /** Event that expanded the vertex. */
+  shownAt: Float32Array;
+}
+
 export interface TraceGeometry {
   /** Search tree: one line from the previous vertex to every expanded one. */
-  tree: {
-    length: number;
-    source: Float32Array;
-    target: Float32Array;
-    /** Event that expanded the vertex. */
-    shownAt: Float32Array;
-  };
+  tree: Tree;
+  /** The tree of the search from the goal, of a bidirectional algorithm. */
+  backwardTree: Tree;
   /** Dots of the frontier. */
   frontier: {
     length: number;
@@ -28,19 +32,25 @@ export interface TraceGeometry {
 /** `vertices` are `[lon, lat]` pairs of the graph, `events` `[type, node, prev]` triples. */
 export function buildTraceGeometry(events: Int32Array, vertices: Float32Array): TraceGeometry {
   const count = events.length / 3;
-  let expandedCount = 0;
+  let forwardCount = 0;
+  let backwardCount = 0;
   let frontierCount = 0;
   for (let i = 0; i < count; i++) {
-    if (events[3 * i] === TRACE_EVENT.frontier) frontierCount++;
-    else if (events[3 * i + 2]! >= 0) expandedCount++;
+    const type = events[3 * i];
+    if (type === TRACE_EVENT.frontier) frontierCount++;
+    else if (events[3 * i + 2]! < 0) continue;
+    else if (type === TRACE_EVENT.expanded) forwardCount++;
+    else if (type === TRACE_EVENT.expandedBackward) backwardCount++;
   }
 
-  const tree = {
-    length: expandedCount,
-    source: new Float32Array(2 * expandedCount),
-    target: new Float32Array(2 * expandedCount),
-    shownAt: new Float32Array(expandedCount),
-  };
+  const emptyTree = (length: number): Tree => ({
+    length,
+    source: new Float32Array(2 * length),
+    target: new Float32Array(2 * length),
+    shownAt: new Float32Array(length),
+  });
+  const tree = emptyTree(forwardCount);
+  const backwardTree = emptyTree(backwardCount);
   const frontier = {
     length: frontierCount,
     positions: new Float32Array(2 * frontierCount),
@@ -53,7 +63,8 @@ export function buildTraceGeometry(events: Int32Array, vertices: Float32Array): 
 
   // Backwards, so that the expansion following every frontier event is already known.
   const expandedAt = new Map<number, number>();
-  let line = expandedCount;
+  let line = forwardCount;
+  let backwardLine = backwardCount;
   let dot = frontierCount;
   for (let i = count - 1; i >= 0; i--) {
     const type = events[3 * i]!;
@@ -64,16 +75,18 @@ export function buildTraceGeometry(events: Int32Array, vertices: Float32Array): 
       place(frontier.positions, dot, node);
       frontier.times[2 * dot] = i;
       frontier.times[2 * dot + 1] = expandedAt.get(node) ?? NEVER;
-    } else {
+    } else if (type !== TRACE_EVENT.meeting) {
       expandedAt.set(node, i);
-      if (prev < 0) continue; // the source has no line leading to it
-      line--;
-      place(tree.source, line, prev);
-      place(tree.target, line, node);
-      tree.shownAt[line] = i;
+      if (prev < 0) continue; // an end of the search has no line leading to it
+      const forward = type === TRACE_EVENT.expanded;
+      const into = forward ? tree : backwardTree;
+      const at = forward ? --line : --backwardLine;
+      place(into.source, at, prev);
+      place(into.target, at, node);
+      into.shownAt[at] = i;
     }
   }
-  return { tree, frontier };
+  return { tree, backwardTree, frontier };
 }
 
 /**

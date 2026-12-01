@@ -129,6 +129,10 @@ export interface SearchSettings {
   weight: number;
 }
 
+/** JPS needs diagonal steps and equal costs; the others run on any grid. */
+export const isSupported = (id: AlgorithmId, grid: Grid, diagonal: boolean): boolean =>
+  id !== 'jps' || (diagonal && !grid.swamps.some(Boolean));
+
 function base64(bytes: Uint8Array): string {
   let text = '';
   for (let i = 0; i < bytes.length; i += 0x8000) {

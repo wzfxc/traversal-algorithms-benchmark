@@ -13,7 +13,8 @@ const lengths = (g: Graph, v: number) => [
 describe('createGrid', () => {
   it('maps cells to vertices and coordinates', () => {
     const g = createGrid({ width: 4, height: 3 });
-    expect([g.n, g.planar, vertexOfCell(4, 2, 1)]).toEqual([12, { diagonal: false }, 9]);
+    expect([g.n, vertexOfCell(4, 2, 1)]).toEqual([12, 9]);
+    expect(g.planar).toMatchObject({ diagonal: false, cells: { width: 4, uniform: true } });
     expect(cellOfVertex(4, 9)).toEqual({ row: 2, col: 1 });
     expect([g.lat[9], g.lon[9]]).toEqual([2, 1]);
   });

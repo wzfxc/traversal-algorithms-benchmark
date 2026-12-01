@@ -39,7 +39,7 @@ describe('GraphCache', () => {
 
   it('loads a graph once for concurrent and later requests', async () => {
     const { loads, load } = counting();
-    const cache = new GraphCache(catalog, 1e9, load);
+    const cache = new GraphCache(catalog, 1e9, { load });
     const [a, b] = await Promise.all([cache.get('kopychyntsi'), cache.get('kopychyntsi')]);
     expect(a).toBe(b);
     expect(await cache.get('kopychyntsi')).toBe(a);
@@ -52,7 +52,7 @@ describe('GraphCache', () => {
 
   it('evicts the least recently used graph when over the limit', async () => {
     const { loads, load } = counting();
-    const cache = new GraphCache(catalog, 1, load);
+    const cache = new GraphCache(catalog, 1, { load });
     await cache.get('kopychyntsi');
     await cache.get('whole'); // does not fit next to the first one
     expect(cache.status().graphs.map((g) => g.id)).toEqual(['whole']);
@@ -66,11 +66,13 @@ describe('GraphCache', () => {
     let running = 0;
     const seen: { running: number; usedBytes: number }[] = [];
     // Room for one of the two graphs, not for both.
-    const cache: GraphCache = new GraphCache(catalog, size * 1.5, async (path) => {
-      seen.push({ running: ++running, usedBytes: cache.status().usedBytes });
-      const loaded = await loadSharedGraph(path);
-      running--;
-      return loaded;
+    const cache: GraphCache = new GraphCache(catalog, size * 1.5, {
+      load: async (path) => {
+        seen.push({ running: ++running, usedBytes: cache.status().usedBytes });
+        const loaded = await loadSharedGraph(path);
+        running--;
+        return loaded;
+      },
     });
     const [a, b] = await Promise.all([cache.get('kopychyntsi'), cache.get('whole')]);
     expect([a.meta.id, b.meta.id]).toEqual(['kopychyntsi', 'whole']);
@@ -86,9 +88,9 @@ describe('GraphCache', () => {
     const warnings: object[] = [];
     const collect = (details: object) => void warnings.push(details);
 
-    await new GraphCache(catalog, size, loadSharedGraph, collect).get('kopychyntsi');
+    await new GraphCache(catalog, size, { warn: collect }).get('kopychyntsi');
     expect(warnings).toEqual([]);
-    const small = new GraphCache(catalog, size - 1, loadSharedGraph, collect);
+    const small = new GraphCache(catalog, size - 1, { warn: collect });
     await small.get('kopychyntsi');
     await small.get('kopychyntsi'); // cached: no second warning
     expect(warnings).toEqual([{ graph: 'kopychyntsi', graphBytes: size, limitBytes: size - 1 }]);
@@ -96,9 +98,9 @@ describe('GraphCache', () => {
 
   it('forgets a failed load, so that it can be retried', async () => {
     let fail = true;
-    const cache = new GraphCache(catalog, 1e9, (path) =>
-      fail ? Promise.reject(new Error('disk error')) : loadSharedGraph(path),
-    );
+    const cache = new GraphCache(catalog, 1e9, {
+      load: (path) => (fail ? Promise.reject(new Error('disk error')) : loadSharedGraph(path)),
+    });
     await expect(cache.get('kopychyntsi')).rejects.toThrow('disk error');
     fail = false;
     await expect(cache.get('kopychyntsi')).resolves.toBeDefined();

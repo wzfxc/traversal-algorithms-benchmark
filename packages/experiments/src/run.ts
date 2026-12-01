@@ -9,6 +9,8 @@ import {
   COST_TOLERANCE,
   variantLabel,
   type AlgorithmId,
+  type Landmarks,
+  type LandmarkStrategy,
   type PlannedGraph,
   type SearchOptions,
   type SearchResult,
@@ -35,7 +37,12 @@ export interface PairRecord {
 
 export interface RunRecord {
   algorithm: AlgorithmId;
-  options: { metric: SearchOptions['metric']; heuristic?: Variant['heuristic']; weight?: number };
+  options: {
+    metric: SearchOptions['metric'];
+    heuristic?: Variant['heuristic'];
+    weight?: number;
+    landmarks?: number;
+  };
   timeMsMedian: number;
   timeMsSamples: number[];
   expanded: number;
@@ -67,6 +74,12 @@ export interface Progress {
 export interface RunContext {
   store: ExperimentStore;
   loadGraph(graphId: string): Promise<Graph>;
+  /** The preprocessed data of ALT; required if it is measured. */
+  loadLandmarks?(
+    graphId: string,
+    graph: Graph,
+    options: { metric: SearchOptions['metric']; count: number; strategy: LandmarkStrategy },
+  ): Promise<Landmarks>;
   /** The pairs of the experiment named by `pairsFrom`, in the order of their `seq`. */
   sharedPairs?(graphId: string): Promise<Pair[]>;
   /** Collect garbage; called between blocks of pairs, never inside a measurement. */
@@ -124,11 +137,24 @@ export async function runGraph(
   const pending = pairs.filter((pair) => !finished.has(pair.seq));
   const workspace = new SearchWorkspace(graph.n);
 
+  // Preprocessing happens before the queries and is measured on its own.
+  const landmarks = new Map<number, Landmarks>();
+  for (const { landmarks: count } of config.algorithms) {
+    if (count === undefined || landmarks.has(count)) continue;
+    if (!context.loadLandmarks) throw new ConfigError('ALT needs landmarks');
+    const strategy = config.landmarkStrategy;
+    landmarks.set(
+      count,
+      await context.loadLandmarks(planned.id, graph, { metric, count, strategy }),
+    );
+  }
+
   const measured = config.algorithms.map((variant) => {
     const options: SearchOptions = {
       metric,
       heuristic: variant.heuristic,
       weight: variant.weight,
+      landmarks: variant.landmarks === undefined ? undefined : landmarks.get(variant.landmarks),
       trace: 'none',
     };
     const algorithm = algorithms[variant.algorithm];
@@ -180,7 +206,12 @@ export async function runGraph(
 
       return {
         algorithm: variant.algorithm,
-        options: { metric, heuristic: variant.heuristic, weight: variant.weight },
+        options: {
+          metric,
+          heuristic: variant.heuristic,
+          weight: variant.weight,
+          landmarks: variant.landmarks,
+        },
         timeMsMedian: median([...samples].sort((a, b) => a - b)),
         timeMsSamples: samples,
         expanded: result.stats.expanded,

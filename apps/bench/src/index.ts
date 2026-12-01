@@ -5,6 +5,7 @@
  *     pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --seed 42
  *     pnpm bench list
  *     pnpm bench export <experimentId> --out results.csv
+ *     pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16
  */
 import { createWriteStream } from 'node:fs';
 import { Readable } from 'node:stream';
@@ -30,6 +31,7 @@ import { resolve } from 'node:path';
 
 import { readConfigFile, readOptions, OPTIONS } from './config';
 import { measureInWorkers } from './parallel';
+import { preprocess } from './preprocess';
 
 const USAGE = `Usage:
   pnpm bench run --config <file.yaml> [options]
@@ -40,7 +42,9 @@ const USAGE = `Usage:
       --workers N   graphs measured at the same time (1 for final timings)
       --fresh       start a new experiment instead of continuing an equal one
   pnpm bench list
-  pnpm bench export <experimentId> [--out results.csv]`;
+  pnpm bench export <experimentId> [--out results.csv]
+  pnpm bench preprocess --graph <id> [--algorithm alt] [--landmarks 16]
+      [--metric length|time] [--strategy farthest|avoid] [--seed N]`;
 
 /** At most one line a second, and the last pair of every graph. */
 function progressPrinter(): (progress: Progress) => void {
@@ -130,6 +134,7 @@ try {
   if (command === 'run') await run(db, graphsDir, args);
   else if (command === 'list') await list(db);
   else if (command === 'export') await exportCsv(db, args);
+  else if (command === 'preprocess') await preprocess(db, graphsDir, args);
   else {
     console.log(USAGE);
     process.exitCode = command === undefined || command === 'help' ? 0 : 1;

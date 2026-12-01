@@ -16,6 +16,7 @@ import { storedConfigSchema, type Environment, type StoredConfig } from '@pathfi
 import { syncGraphs, type Database } from './client';
 import { REPO_ROOT } from './env';
 import { pairStore, readPairs, sessionsOf } from './experiments';
+import { landmarksFor } from './landmarks';
 import { powerDiffers } from './power';
 
 export interface ExecuteOptions {
@@ -97,6 +98,11 @@ export async function executeExperiment(
         store: pairStore(db, id),
         loadGraph: (graphId) => loadGraph(join(graphsDir, `${graphId}.bin`)),
         sharedPairs: (graphId) => readPairs(db, config.plan.pairsExperimentId!, graphId),
+        loadLandmarks: async (graphId, graph, options) => {
+          const { fileSha256 } = config.plan.graphs.find((g) => g.id === graphId)!;
+          const request = { graphsDir, graphId, graphSha256: fileSha256, ...options };
+          return (await landmarksFor(db, graph, request)).landmarks;
+        },
         collect: garbageCollector(),
         onProgress,
       });

@@ -182,6 +182,9 @@ export function MapPage({ mode }: { mode: MapMode }) {
             ))}
           </div>
         )}
+        {query.algorithms.some((id) => id.startsWith('bi')) && (
+          <p className="text-xs text-muted-foreground">{uk.map.backward}</p>
+        )}
         {outcomes.length > 0 && <MetricsTable outcomes={outcomes} />}
       </div>
     </div>

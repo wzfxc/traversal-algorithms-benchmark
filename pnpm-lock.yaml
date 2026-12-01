@@ -283,6 +283,9 @@ importers:
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   apps/web:
     dependencies:
@@ -368,6 +371,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@pathfinding/algorithms':
+        specifier: workspace:*
+        version: link:../algorithms
       '@pathfinding/experiments':
         specifier: workspace:*
         version: link:../experiments

@@ -4,6 +4,7 @@
  * it is too large for a link.
  */
 import {
+  ALGORITHM_GRAPHS,
   algorithmIdSchema,
   MAX_COMPARED,
   packBits,
@@ -134,7 +135,11 @@ export function decodeState(query: string, fallback: PageState): PageState {
 
   const algorithms = (params.get('a') ?? '')
     .split('.')
-    .filter((id): id is AlgorithmId => algorithmIdSchema.safeParse(id).success);
+    .filter(
+      (id): id is AlgorithmId =>
+        algorithmIdSchema.safeParse(id).success &&
+        ALGORITHM_GRAPHS[id as AlgorithmId].includes('grid'),
+    );
   const heuristic = params.get('he') as HeuristicChoice;
   const diagonal = params.get('d');
   return {

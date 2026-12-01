@@ -1,4 +1,5 @@
 import { bestFirst } from './astar';
+import { createHeuristic } from './heuristics';
 import type { PathfindingAlgorithm } from './query';
 
 export const DEFAULT_WEIGHT = 1.5;
@@ -22,5 +23,6 @@ export const wastar: PathfindingAlgorithm = (graph, source, target, options, wor
   if (!(weight >= 1 && Number.isFinite(weight))) {
     throw new RangeError('The weight of weighted A* must be at least 1');
   }
-  return bestFirst(graph, source, target, options, weight, workspace);
+  const h = createHeuristic(graph, target, options.metric, options.heuristic);
+  return bestFirst(graph, source, target, options, h, weight, workspace);
 };

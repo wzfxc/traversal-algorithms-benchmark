@@ -3,7 +3,7 @@
 import {
   ALGORITHM_COLORS,
   ALGORITHM_NAMES,
-  algorithmIdSchema,
+  algorithmsFor,
   GRAPH_KINDS,
   ONLINE_LIMITS,
   onlineExperimentSchema,
@@ -94,7 +94,7 @@ export function ExperimentForm() {
       <fieldset className="space-y-1">
         <legend className="text-sm">{uk.grid.algorithms}</legend>
         <div className="grid grid-cols-2 gap-1">
-          {algorithmIdSchema.options.map((id) => {
+          {algorithmsFor('road').map((id) => {
             const selected = algorithms.includes(id);
             return (
               <Button
@@ -103,7 +103,7 @@ export function ExperimentForm() {
                 variant={selected ? 'secondary' : 'outline'}
                 size="sm"
                 aria-pressed={selected}
-                className="justify-start"
+                className="h-auto min-h-8 justify-start whitespace-normal text-left"
                 onClick={() => setAlgorithms(toggle(algorithms, id))}
               >
                 <span

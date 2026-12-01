@@ -1,20 +1,29 @@
 import type { AlgorithmId, SearchOptions } from '@pathfinding/shared';
 import { describe, expect, it } from 'vitest';
 
-import { ALGORITHMS, SearchWorkspace } from '../src';
+import { ALGORITHMS, preprocessLandmarks, SearchWorkspace } from '../src';
 import { graph } from './helpers';
 
-const ids = Object.keys(ALGORITHMS) as AlgorithmId[];
+/** JPS works on grids only; it has tests of its own. */
+const ids = (Object.keys(ALGORITHMS) as AlgorithmId[]).filter((id) => id !== 'jps');
 /** The hand-made graphs have no meaningful coordinates, so the heuristic is zero. */
 const options: SearchOptions = { metric: 'length', heuristic: 'zero' };
-const run = (id: AlgorithmId, ...args: Parameters<(typeof ALGORITHMS)['bfs']['search']>) =>
-  ALGORITHMS[id].search(...args);
+const run = (
+  id: AlgorithmId,
+  ...[g, source, target, given, workspace]: Parameters<(typeof ALGORITHMS)['bfs']['search']>
+) => {
+  const landmarks =
+    id === 'alt' ? preprocessLandmarks(g, { metric: given.metric, count: 2 }) : undefined;
+  return ALGORITHMS[id].search(g, source, target, { ...given, landmarks }, workspace);
+};
+const bidirectional = (id: AlgorithmId) => id === 'bidijkstra' || id === 'biastar';
 
 describe.each(ids)('%s on small graphs', (id) => {
   it('handles source = target', () => {
     const result = run(id, graph(2, [[0, 1, 5]]), 0, 0, options);
     expect([result.found, [...result.path], result.cost]).toEqual([true, [0], 0]);
-    expect(result.stats.expanded).toBe(1);
+    // A bidirectional search sees at once that the two ends meet.
+    expect(result.stats.expanded).toBe(bidirectional(id) ? 0 : 1);
   });
 
   it('follows a single edge', () => {
@@ -35,7 +44,8 @@ describe.each(ids)('%s on small graphs', (id) => {
       expect(result.path.length).toBe(0);
       expect(result.cost).toBe(Infinity);
       expect(result.stats.limitReached).toBe(false);
-      expect(result.stats.expanded).toBe(2);
+      // Both searches of a pair stop at what their own end cannot pass.
+      if (!bidirectional(id) && id !== 'alt') expect(result.stats.expanded).toBe(2);
     }
   });
 
@@ -55,11 +65,12 @@ describe.each(ids)('%s on small graphs', (id) => {
       [2, 3, 1],
       [3, 4, 1],
     ]);
-    const result = run(id, chain, 0, 4, { ...options, maxExpanded: 3 });
+    const limit = bidirectional(id) ? 2 : 3;
+    const result = run(id, chain, 0, 4, { ...options, maxExpanded: limit });
     expect([result.found, result.stats.limitReached, result.stats.expanded]).toEqual([
       false,
       true,
-      3,
+      limit,
     ]);
     expect(run(id, chain, 0, 4, { ...options, maxExpanded: 5 }).found).toBe(true);
   });

@@ -2,6 +2,8 @@
 import { ALGORITHMS, DEFAULT_WEIGHT, HEURISTICS } from '@pathfinding/algorithms';
 import type { GraphMeta } from '@pathfinding/graph/node';
 import {
+  ALGORITHM_GRAPHS,
+  DEFAULT_LANDMARKS,
   defaultPairs,
   variantLabel,
   type ExperimentConfig,
@@ -22,6 +24,9 @@ export class ConfigError extends Error {
 /** Make the options explicit, so that stored results say how they were obtained. */
 function normalize(variant: Variant): Variant {
   const { usesHeuristic, usesWeight } = ALGORITHMS[variant.algorithm];
+  if (!ALGORITHM_GRAPHS[variant.algorithm].includes('road')) {
+    throw new ConfigError(`"${variant.algorithm}" runs on grids only`);
+  }
   const heuristic = usesHeuristic ? (variant.heuristic ?? 'haversine') : undefined;
   if (heuristic && HEURISTICS[heuristic].on === 'grid') {
     throw new ConfigError(`Heuristic "${heuristic}" does not fit road graphs`);
@@ -30,6 +35,7 @@ function normalize(variant: Variant): Variant {
     algorithm: variant.algorithm,
     ...(heuristic && { heuristic }),
     ...(usesWeight && { weight: variant.weight ?? DEFAULT_WEIGHT }),
+    ...(variant.algorithm === 'alt' && { landmarks: variant.landmarks ?? DEFAULT_LANDMARKS }),
   };
 }
 

@@ -1,6 +1,8 @@
 /** Requests and responses of the HTTP API: validated by the server, typed for the frontend. */
 import { z } from 'zod';
 
+import { ALGORITHM_IDS } from './search';
+
 export const MAX_GRID_SIDE = 300;
 export const MAX_COMPARED = 4;
 
@@ -9,7 +11,7 @@ export type GraphKind = (typeof GRAPH_KINDS)[number];
 /** Kinds whose whole road network may be drawn ("show network"). */
 export const NETWORK_LINE_KINDS: readonly GraphKind[] = ['test', 'city', 'oblast', 'national'];
 
-export const algorithmIdSchema = z.enum(['bfs', 'dfs', 'dijkstra', 'greedy', 'astar', 'wastar']);
+export const algorithmIdSchema = z.enum(ALGORITHM_IDS);
 export const heuristicSchema = z.enum([
   'haversine',
   'equirectangular',

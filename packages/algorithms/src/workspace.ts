@@ -23,6 +23,7 @@ export class SearchWorkspace {
   readonly cursor: Int32Array;
   readonly heap = new BinaryHeap();
   generation = 0;
+  private second?: SearchWorkspace;
 
   constructor(readonly capacity: number) {
     this.dist = new Float64Array(capacity);
@@ -32,6 +33,14 @@ export class SearchWorkspace {
     this.closed = new Uint32Array(capacity);
     this.list = new Int32Array(capacity);
     this.cursor = new Int32Array(capacity);
+  }
+
+  /**
+   * The arrays of the backward half of a bidirectional search, allocated by the first one. A
+   * bidirectional search calls `begin` on it too.
+   */
+  get backward(): SearchWorkspace {
+    return (this.second ??= new SearchWorkspace(this.capacity));
   }
 
   /** Start a new query: forget everything from the previous one in O(1). */

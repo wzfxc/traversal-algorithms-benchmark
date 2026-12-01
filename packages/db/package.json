@@ -14,6 +14,7 @@
     "db:sync-graphs": "tsx scripts/sync-graphs.ts"
   },
   "dependencies": {
+    "@pathfinding/algorithms": "workspace:*",
     "@pathfinding/experiments": "workspace:*",
     "@pathfinding/graph": "workspace:*",
     "@pathfinding/shared": "workspace:*",

@@ -53,13 +53,19 @@ export function createGrid(grid: GridDefinition): Graph {
   const edges: EdgeInput[] = [];
   const lat = new Float64Array(size);
   const lon = new Float64Array(size);
+  const blocked = new Uint8Array(size);
+  let uniform = true;
 
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
       const from = vertexOfCell(width, row, col);
       lat[from] = row;
       lon[from] = col;
-      if (!free(row, col)) continue;
+      if (!free(row, col)) {
+        blocked[from] = 1;
+        continue;
+      }
+      if ((weights?.[from] ?? 1) !== 1) uniform = false;
       for (const [dy, dx] of diagonal ? [...STRAIGHT, ...DIAGONAL] : STRAIGHT) {
         if (!free(row + dy, col + dx)) continue;
         const step = dy && dx ? Math.SQRT2 : 1;
@@ -72,5 +78,5 @@ export function createGrid(grid: GridDefinition): Graph {
       }
     }
   }
-  return graphFromEdges({ lat, lon }, edges, { diagonal });
+  return graphFromEdges({ lat, lon }, edges, { diagonal, cells: { width, blocked, uniform } });
 }

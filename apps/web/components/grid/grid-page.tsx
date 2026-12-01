@@ -94,6 +94,9 @@ export function GridPage() {
             <strong>{uk.errors.title}.</strong> {errorText(search.error)}
           </p>
         )}
+        {algorithms.some((id) => id.startsWith('bi')) && (
+          <p className="text-xs text-muted-foreground">{uk.grid.backward}</p>
+        )}
         {truncated && <p className="text-xs text-muted-foreground">{uk.grid.notInLink}</p>}
 
         <div className={`grid gap-4 ${algorithms.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>

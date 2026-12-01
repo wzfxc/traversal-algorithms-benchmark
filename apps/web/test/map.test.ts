@@ -261,3 +261,25 @@ describe('API client of the map pages', () => {
     await expect(fetchNearest('x', 0, 0)).rejects.toMatchObject({ code: 'unreachable' });
   });
 });
+
+describe('traces of bidirectional searches', () => {
+  it('build one tree per side and no line for the meeting point', () => {
+    const { frontier, expanded, expandedBackward, meeting } = TRACE_EVENT;
+    const events = Int32Array.from(
+      [
+        [frontier, 0, -1],
+        [frontier, 2, -1],
+        [expanded, 0, -1],
+        [expandedBackward, 2, -1],
+        [frontier, 1, 0],
+        [expanded, 1, 0],
+        [expandedBackward, 3, 2],
+        [meeting, 1, 0],
+      ].flat(),
+    );
+    const vertices = Float32Array.from([0, 0, 1, 1, 2, 2, 3, 3]);
+    const { tree, backwardTree } = buildTraceGeometry(events, vertices);
+    expect([tree.length, [...tree.shownAt]]).toEqual([1, [5]]);
+    expect([backwardTree.length, [...backwardTree.shownAt]]).toEqual([1, [6]]);
+  });
+});

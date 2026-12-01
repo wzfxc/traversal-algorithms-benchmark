@@ -1,0 +1,14 @@
+# E4, part 1: the influence of the heuristic with the metric "length" (docs/SPEC.md, 11.3).
+# Run it before e4-time.yaml, which measures the same pairs. Planned for stage 10.
+name: E4-length
+graphs: [zakarpattia, cherkasy, kyiv-oblast]
+algorithms:
+  - dijkstra
+  - { algorithm: astar, heuristic: haversine }
+  - { algorithm: astar, heuristic: equirectangular }
+  - { algorithm: astar, heuristic: zero }
+  - { algorithm: alt, landmarks: 16 }
+metric: length
+pairs: 1000
+seed: 42
+requireAcPower: true

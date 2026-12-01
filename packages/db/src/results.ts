@@ -13,7 +13,12 @@ import {
 import type { Database } from './client';
 import { Prisma } from './generated/prisma/client';
 
-type Options = { metric: string; heuristic?: Variant['heuristic']; weight?: number };
+type Options = {
+  metric: string;
+  heuristic?: Variant['heuristic'];
+  weight?: number;
+  landmarks?: number;
+};
 
 interface Group {
   graph_id: string;
@@ -26,6 +31,7 @@ const variantOf = ({ graph_id, algorithm, options }: Group) => ({
   algorithm,
   heuristic: options.heuristic,
   weight: options.weight,
+  landmarks: options.landmarks,
 });
 
 const QUANTILES = Prisma.raw('ARRAY[0, 0.05, 0.25, 0.5, 0.75, 0.95, 1]');
@@ -143,6 +149,7 @@ export async function experimentRuns(
         algorithm: run.algorithm as Variant['algorithm'],
         heuristic: options.heuristic,
         weight: options.weight,
+        landmarks: options.landmarks,
         seq: pair.seq,
         source: pair.source,
         target: pair.target,
@@ -195,6 +202,7 @@ export async function* experimentCsv(
             metric: options.metric,
             heuristic: options.heuristic,
             weight: options.weight,
+            landmarks: options.landmarks,
             time_ms_median: run.timeMsMedian,
             time_ms_samples: run.timeMsSamples,
             expanded: run.expanded,

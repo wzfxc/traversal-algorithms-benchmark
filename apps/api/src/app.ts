@@ -88,13 +88,15 @@ export async function buildApp(
   const catalog = await Catalog.read(config.graphsDir);
   for (const problem of catalog.problems) app.log.warn(`graph skipped: ${problem}`);
   const database = createDatabase(config.databaseUrl);
+  const routes = new RouteService(config.routeWorkers, config.routeTimeoutMs);
   const services: Services = {
     config,
     catalog,
-    cache: new GraphCache(catalog, config.graphCacheBytes, undefined, (details, message) =>
-      app.log.warn(details, message),
-    ),
-    routes: new RouteService(config.routeWorkers, config.routeTimeoutMs),
+    cache: new GraphCache(catalog, config.graphCacheBytes, {
+      warn: (details, message) => app.log.warn(details, message),
+      preprocess: (task) => routes.preprocess(task),
+    }),
+    routes,
     database,
     experiments: new ExperimentRunner(
       database,

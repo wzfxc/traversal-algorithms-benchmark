@@ -10,14 +10,14 @@ import {
   type GraphKind,
 } from './api';
 import { ALGORITHM_NAMES } from './palette';
-import type { AlgorithmId, HeuristicKind } from './search';
+import { LANDMARK_STRATEGIES, type AlgorithmId, type HeuristicKind } from './search';
 
 /** Limits of experiments started from the web page (docs/SPEC.md, 9.1). */
 export const ONLINE_LIMITS = {
   pairs: 200,
   graphs: 5,
   repeats: 10,
-  algorithms: 8,
+  algorithms: 10,
   queued: 10,
 } as const;
 
@@ -33,6 +33,8 @@ export const variantSchema = z.strictObject({
   algorithm: algorithmIdSchema,
   heuristic: heuristicSchema.optional(),
   weight: z.number().min(1).max(3).optional(),
+  /** Number of landmarks of ALT. */
+  landmarks: z.int().min(1).max(64).optional(),
 });
 
 const count = z.int().positive();
@@ -51,6 +53,8 @@ export const experimentConfigSchema = z.strictObject({
   pairs: count.max(100_000).optional(),
   repeats: count.max(50).default(5),
   seed: z.int().nonnegative().default(42),
+  /** How ALT chooses its landmarks. */
+  landmarkStrategy: z.enum(LANDMARK_STRATEGIES).default('avoid'),
   /** Pairs every algorithm runs before the measurements, so that V8 compiles the hot code. */
   warmup: z.int().nonnegative().max(500).default(30),
   /** Graphs that cover only a part of their area are skipped unless this is set. */
@@ -65,7 +69,13 @@ export const experimentConfigSchema = z.strictObject({
 });
 
 export const onlineExperimentSchema = experimentConfigSchema
-  .omit({ sampling: true, requireAcPower: true, warmup: true, pairsFrom: true })
+  .omit({
+    sampling: true,
+    requireAcPower: true,
+    warmup: true,
+    pairsFrom: true,
+    landmarkStrategy: true,
+  })
   .extend({
     graphs: z.array(graphIdSchema).min(1).max(ONLINE_LIMITS.graphs),
     algorithms: z.array(variantSchema).min(1).max(ONLINE_LIMITS.algorithms),
@@ -82,11 +92,13 @@ export function variantLabel(variant: {
   algorithm: AlgorithmId;
   heuristic?: HeuristicKind;
   weight?: number;
+  landmarks?: number;
 }): string {
   const details = [
     // The default heuristic of the road graphs goes without saying.
     variant.heuristic && variant.heuristic !== 'haversine' ? variant.heuristic : undefined,
     variant.weight === undefined ? undefined : `w=${variant.weight}`,
+    variant.landmarks === undefined ? undefined : `k=${variant.landmarks}`,
   ].filter(Boolean);
   const name = ALGORITHM_NAMES[variant.algorithm];
   return details.length ? `${name} (${details.join(', ')})` : name;
@@ -178,6 +190,7 @@ const variantFields = {
   algorithm: algorithmIdSchema,
   heuristic: heuristicSchema.optional(),
   weight: z.number().optional(),
+  landmarks: z.int().optional(),
 };
 
 export const summaryRowSchema = z.object({

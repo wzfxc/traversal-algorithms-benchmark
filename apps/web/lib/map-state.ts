@@ -1,5 +1,6 @@
 /** State of the map pages (/region and /compare) and its form in the query string. */
 import {
+  ALGORITHM_GRAPHS,
   algorithmIdSchema,
   MAX_COMPARED,
   metricSchema,
@@ -120,7 +121,11 @@ export function decodeQuery(search: string, mode: MapMode): MapQuery {
     ...new Set(
       (params.get('a') ?? '')
         .split('.')
-        .filter((id): id is AlgorithmId => algorithmIdSchema.safeParse(id).success),
+        .filter(
+          (id): id is AlgorithmId =>
+            algorithmIdSchema.safeParse(id).success &&
+            ALGORITHM_GRAPHS[id as AlgorithmId].includes('road'),
+        ),
     ),
   ].slice(0, max);
   const heuristic = params.get('he') as MapHeuristic;

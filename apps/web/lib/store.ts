@@ -3,7 +3,7 @@ import { MAX_COMPARED, type AlgorithmId } from '@pathfinding/shared';
 import { create } from 'zustand';
 
 import type { SearchResponse } from './api';
-import { emptyGrid, type Grid, type SearchSettings, type Tool } from './grid-model';
+import { emptyGrid, isSupported, type Grid, type SearchSettings, type Tool } from './grid-model';
 import { initialPlayer, playerReducer, type PlayerAction, type PlayerState } from './playback';
 import type { PageState } from './url-state';
 
@@ -33,10 +33,18 @@ interface GridStore extends PageState {
   dispatch(action: PlayerAction): void;
 }
 
+/** A change of the field or the settings may take an algorithm away. */
+function supported({ grid, settings, algorithms }: PageState): { algorithms: AlgorithmId[] } {
+  const kept = algorithms.filter((id) => isSupported(id, grid, settings.diagonal));
+  if (kept.length === algorithms.length) return { algorithms };
+  return { algorithms: kept.length ? kept : DEFAULT_PAGE.algorithms };
+}
+
 export const useGridStore = create<GridStore>()((set) => {
   /** Apply a change of the question: earlier answers no longer belong to it. */
   const change = (state: GridStore, next: Partial<PageState>) => ({
     ...next,
+    ...supported({ ...state, ...next }),
     outcomes: [],
     revision: state.revision + 1,
     player: playerReducer(state.player, { type: 'load', total: 0 }),

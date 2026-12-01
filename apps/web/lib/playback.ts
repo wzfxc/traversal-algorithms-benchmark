@@ -4,7 +4,7 @@
  */
 import { TRACE_EVENT } from '@pathfinding/shared';
 
-export const CELL = { untouched: 0, frontier: 1, expanded: 2 } as const;
+export const CELL = { untouched: 0, frontier: 1, expanded: 2, expandedBackward: 3 } as const;
 
 /** The state of the cells after the first `position` events of one trace. */
 export class TraceTrack {
@@ -31,8 +31,11 @@ export class TraceTrack {
     for (; this.applied < target; this.applied++) {
       const type = this.events[3 * this.applied]!;
       const node = this.events[3 * this.applied + 1]!;
-      if (type !== TRACE_EVENT.frontier) this.cells[node] = CELL.expanded;
-      else if (this.cells[node] !== CELL.expanded) this.cells[node] = CELL.frontier;
+      if (type === TRACE_EVENT.expanded) this.cells[node] = CELL.expanded;
+      else if (type === TRACE_EVENT.expandedBackward) this.cells[node] = CELL.expandedBackward;
+      else if (type === TRACE_EVENT.frontier && this.cells[node]! < CELL.expanded) {
+        this.cells[node] = CELL.frontier;
+      } // the meeting point is marked by the expansions already
     }
   }
 

@@ -19,9 +19,15 @@ import {
 import maplibregl from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 
-import { hexToRgb, PATH_COLOR } from '@/lib/grid-image';
+import { darker, hexToRgb, PATH_COLOR } from '@/lib/grid-image';
 import { useMapStore, type MapOutcome } from '@/lib/map-store';
-import { buildTraceGeometry, filterRanges, segmentsOf, type TraceGeometry } from '@/lib/map-trace';
+import {
+  buildTraceGeometry,
+  filterRanges,
+  segmentsOf,
+  type TraceGeometry,
+  type Tree,
+} from '@/lib/map-trace';
 
 import type { ViewSync } from './view-sync';
 
@@ -113,22 +119,31 @@ export default function MapView(props: MapViewProps) {
     };
     // Built once per result, so that the GPU buffers are filled once.
     let built:
-      { outcome: MapOutcome; geometry: TraceGeometry; tree: object; frontier: object } | undefined;
+      | {
+          outcome: MapOutcome;
+          geometry: TraceGeometry;
+          tree: object;
+          backwardTree: object;
+          frontier: object;
+        }
+      | undefined;
+    const treeData = (tree: Tree) => ({
+      length: tree.length,
+      attributes: {
+        getSourcePosition: binary(tree.source, 2),
+        getTargetPosition: binary(tree.target, 2),
+        getFilterValue: binary(tree.shownAt, 1),
+      },
+    });
     const prepare = (outcome: MapOutcome) => {
       if (built?.outcome === outcome) return built;
       const geometry = buildTraceGeometry(outcome.events, vertices!);
-      const { tree, frontier } = geometry;
+      const { tree, backwardTree, frontier } = geometry;
       built = {
         outcome,
         geometry,
-        tree: {
-          length: tree.length,
-          attributes: {
-            getSourcePosition: binary(tree.source, 2),
-            getTargetPosition: binary(tree.target, 2),
-            getFilterValue: binary(tree.shownAt, 1),
-          },
-        },
+        tree: treeData(tree),
+        backwardTree: treeData(backwardTree),
         frontier: {
           length: frontier.length,
           attributes: {
@@ -185,6 +200,17 @@ export default function MapView(props: MapViewProps) {
               id: 'tree',
               data: data.tree as never,
               getColor: [...color, 220],
+              getWidth: 1.5,
+              widthUnits: 'pixels',
+              extensions: [lines],
+              filterRange: ranges.tree,
+            }),
+          data &&
+            data.geometry.backwardTree.length > 0 &&
+            new LineLayer<unknown, DataFilterExtensionProps>({
+              id: 'backward-tree',
+              data: data.backwardTree as never,
+              getColor: [...darker(color), 220],
               getWidth: 1.5,
               widthUnits: 'pixels',
               extensions: [lines],

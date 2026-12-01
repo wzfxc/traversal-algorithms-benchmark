@@ -1,0 +1,14 @@
+# E4, part 2: the same queries with the metric "time". Needs a complete E4-length.
+name: E4-time
+pairsFrom: E4-length
+graphs: [zakarpattia, cherkasy, kyiv-oblast]
+algorithms:
+  - dijkstra
+  - { algorithm: astar, heuristic: haversine }
+  - { algorithm: astar, heuristic: equirectangular }
+  - { algorithm: astar, heuristic: zero }
+  - { algorithm: alt, landmarks: 16 }
+metric: time
+pairs: 1000
+seed: 42
+requireAcPower: true

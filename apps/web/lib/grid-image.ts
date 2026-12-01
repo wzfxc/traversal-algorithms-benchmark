@@ -26,6 +26,13 @@ export const DARK: GridColors = {
 
 export const PATH_COLOR: Rgb = [250, 204, 21];
 
+/** The shade of the search that comes from the goal. */
+export const darker = ([r, g, b]: Rgb): [number, number, number] => [
+  Math.round(r * 0.5),
+  Math.round(g * 0.5),
+  Math.round(b * 0.5),
+];
+
 export function hexToRgb(hex: string): Rgb {
   const value = Number.parseInt(hex.slice(1), 16);
   return [value >> 16, (value >> 8) & 255, value & 255];
@@ -58,8 +65,10 @@ export function paintGrid(
     const base = grid.walls[cell] ? colors.wall : grid.swamps[cell] ? colors.swamp : colors.empty;
     const state = overlay?.cells[cell] ?? CELL.untouched;
     // Expanded cells are strongly tinted, the frontier faintly; swamps stay visible through both.
-    const share = state === CELL.expanded ? 0.65 : state === CELL.frontier ? 0.3 : 0;
-    mix(base, overlay?.color ?? base, share, 4 * cell);
+    const backward = state === CELL.expandedBackward;
+    const share = state === CELL.expanded || backward ? 0.65 : state === CELL.frontier ? 0.3 : 0;
+    const tint = overlay?.color ?? base;
+    mix(base, backward ? darker(tint) : tint, share, 4 * cell);
   }
   for (let i = 0; i < (overlay?.path?.length ?? 0); i++) {
     mix(PATH_COLOR, PATH_COLOR, 1, 4 * overlay!.path![i]!);

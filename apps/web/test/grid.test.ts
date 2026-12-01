@@ -6,13 +6,14 @@ import {
   cellsBetween,
   emptyGrid,
   generate,
+  isSupported,
   moveEndpoint,
   paint,
   toRequest,
   type SearchSettings,
 } from '../lib/grid-model';
 import { decodeState, encodeState, type PageState } from '../lib/url-state';
-import { useGridStore } from '../lib/store';
+import { DEFAULT_PAGE, useGridStore } from '../lib/store';
 
 const settings: SearchSettings = { diagonal: false, heuristic: 'auto', weight: 1.5 };
 
@@ -171,5 +172,26 @@ describe('page store', () => {
     expect(store().algorithms).toEqual(['astar', 'dijkstra', 'bfs', 'dfs']);
     for (const id of ['astar', 'dijkstra', 'bfs', 'dfs'] as const) store().toggleAlgorithm(id);
     expect(store().algorithms).toEqual(['dfs']);
+  });
+});
+
+describe('algorithms a grid supports', () => {
+  it('offer JPS only with diagonals and without swamps', () => {
+    const plain = emptyGrid(5, 5);
+    const swamped = paint(plain, [0], 'swamp');
+    expect(isSupported('jps', plain, true)).toBe(true);
+    expect(isSupported('jps', plain, false)).toBe(false);
+    expect(isSupported('jps', swamped, true)).toBe(false);
+    expect(isSupported('astar', swamped, false)).toBe(true);
+  });
+
+  it('drop JPS when a change takes it away, and keep the roads-only ones out of links', () => {
+    const store = useGridStore.getState();
+    store.load({ ...DEFAULT_PAGE, settings: { ...DEFAULT_PAGE.settings, diagonal: true } });
+    store.toggleAlgorithm('jps');
+    expect(useGridStore.getState().algorithms).toContain('jps');
+    store.setSettings({ diagonal: false });
+    expect(useGridStore.getState().algorithms).not.toContain('jps');
+    expect(decodeState('a=alt.astar', DEFAULT_PAGE).algorithms).toEqual(['astar']);
   });
 });

@@ -22,7 +22,17 @@ export interface Graph {
   /** Largest length / time over all edges, in m/s. Keeps the time heuristic admissible. */
   maxSpeed: number;
   /** Set for grids: `lat` is the row, `lon` the column. Absent for maps. */
-  planar?: { diagonal: boolean };
+  planar?: {
+    diagonal: boolean;
+    /** Set by grids, for Jump Point Search, which works on cells rather than edges. */
+    cells?: {
+      width: number;
+      /** Non-zero means wall; row by row. */
+      blocked: Uint8Array;
+      /** Every cell costs the same to enter. */
+      uniform: boolean;
+    };
+  };
   /** Transposed graph; `edge[i]` is the forward edge index, used to look up weights. */
   reverse?: { offsets: Int32Array; sources: Int32Array; edge: Int32Array };
   /** Intermediate points of edge `e`: pairs `offsets[e] .. offsets[e + 1] - 1` of `coords`. */

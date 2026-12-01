@@ -224,7 +224,11 @@ export function ExperimentDashboard({ id }: { id: number }) {
                 title={`${t.boxTitle}: ${t.measures[value]} (${t.whiskers})`}
                 name={file(`box-${value}`)}
                 build={(theme) => boxOption(series, graphRows, value, theme)}
-                note={t.boxNote}
+                note={
+                  series.some((s) => ['bfs', 'dfs'].includes(s.variant.algorithm))
+                    ? `${t.boxNote} ${t.blindNote}`
+                    : t.boxNote
+                }
               />
             ))}
             <Chart
