@@ -13,7 +13,9 @@ export const DEFAULT_WEIGHT = 1.5;
  * vertex is expanded at most once. Re-expanding improved vertices would keep the same bound at a
  * much higher cost (on road graphs about twice the expansions for w = 1.5).
  * Sources: I. Pohl, "Heuristic search viewed as path finding in a graph", 1970; M. Likhachev,
- * G. Gordon, S. Thrun, "ARA*: Anytime A* with provable bounds on sub-optimality", 2003.
+ * G. Gordon, S. Thrun, "ARA*: Anytime A* with provable bounds on sub-optimality", NIPS, 2003:
+ * the bound for an inflated consistent heuristic with each vertex expanded at most once.
+ * Measurements with and without re-expansion: docs/measurements/algorithms.md.
  */
 export const wastar: PathfindingAlgorithm = (graph, source, target, options, workspace) => {
   const weight = options.weight ?? DEFAULT_WEIGHT;

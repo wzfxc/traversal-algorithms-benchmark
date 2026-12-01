@@ -13,7 +13,29 @@ import type { HeuristicKind, Metric } from '@pathfinding/shared';
 
 export type Heuristic = (vertex: number) => number;
 
-const GRID_KINDS: ReadonlySet<HeuristicKind> = new Set(['manhattan', 'octile', 'euclidean']);
+export interface HeuristicDescriptor {
+  /** Kind of graph the estimate makes sense on. */
+  on: 'map' | 'grid' | 'any';
+  /** Never exceeds the true cost (and is consistent). */
+  admissible: boolean;
+  /** Admissible only on a grid without diagonal steps. */
+  needsStraightSteps?: true;
+}
+
+export const HEURISTICS: Readonly<Record<HeuristicKind, HeuristicDescriptor>> = {
+  haversine: { on: 'map', admissible: true },
+  equirectangular: { on: 'map', admissible: false },
+  manhattan: { on: 'grid', admissible: true, needsStraightSteps: true },
+  octile: { on: 'grid', admissible: true },
+  euclidean: { on: 'grid', admissible: true },
+  zero: { on: 'any', admissible: true },
+};
+
+/** Whether the heuristic can be computed on this kind of graph at all. */
+export function fitsGraph(graph: Pick<Graph, 'planar'>, kind: HeuristicKind): boolean {
+  const { on } = HEURISTICS[kind];
+  return on === 'any' || (on === 'grid') === Boolean(graph.planar);
+}
 
 export function defaultHeuristic(graph: Graph): HeuristicKind {
   if (!graph.planar) return 'haversine';
@@ -22,9 +44,8 @@ export function defaultHeuristic(graph: Graph): HeuristicKind {
 
 /** Whether the heuristic is a lower bound of the true cost on this kind of graph. */
 export function isAdmissible(graph: Graph, kind: HeuristicKind): boolean {
-  if (kind === 'zero') return true;
-  if (!graph.planar) return kind === 'haversine';
-  return kind === 'euclidean' || kind === 'octile' || !graph.planar.diagonal;
+  const { admissible, needsStraightSteps } = HEURISTICS[kind];
+  return fitsGraph(graph, kind) && admissible && !(needsStraightSteps && graph.planar?.diagonal);
 }
 
 export function createHeuristic(
@@ -34,7 +55,7 @@ export function createHeuristic(
   kind: HeuristicKind = defaultHeuristic(graph),
 ): Heuristic {
   if (kind === 'zero') return () => 0;
-  if (GRID_KINDS.has(kind) !== Boolean(graph.planar)) {
+  if (!fitsGraph(graph, kind)) {
     throw new RangeError(`Heuristic "${kind}" does not fit this graph`);
   }
   // Without a single timed edge (a grid of walls only) there is no speed to estimate with.

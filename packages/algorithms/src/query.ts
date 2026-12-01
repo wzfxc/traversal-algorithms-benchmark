@@ -72,6 +72,7 @@ export function finishQuery(
 ): SearchResult {
   const { prev, prevEdge } = query.workspace;
   let path = new Int32Array(0);
+  let pathEdges = new Int32Array(0);
   let cost = Infinity;
   let pathLengthMeters = 0;
   let pathTimeSeconds = 0;
@@ -80,16 +81,16 @@ export function finishQuery(
     let count = 1;
     for (let v = target; v !== source; v = prev[v]!) count++;
     path = new Int32Array(count);
-    const edges = new Int32Array(count - 1);
+    pathEdges = new Int32Array(count - 1);
     for (let v = target, i = count - 1; i > 0; v = prev[v]!, i--) {
       path[i] = v;
-      edges[i - 1] = prevEdge[v]!;
+      pathEdges[i - 1] = prevEdge[v]!;
     }
     path[0] = source;
     // Summed from the source, in the order in which a search accumulates its distances.
     const weights = graph.weights[options.metric];
     cost = 0;
-    for (const e of edges) {
+    for (const e of pathEdges) {
       cost += weights[e]!;
       pathLengthMeters += graph.weights.length[e]!;
       pathTimeSeconds += graph.weights.time[e]!;
@@ -101,6 +102,7 @@ export function finishQuery(
   return {
     found,
     path,
+    pathEdges,
     cost,
     pathLengthMeters,
     pathTimeSeconds,

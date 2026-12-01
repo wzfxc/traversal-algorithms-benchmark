@@ -65,6 +65,8 @@ export interface SearchResult {
   found: boolean;
   /** Vertices from source to target; empty if not found. */
   path: Int32Array;
+  /** Edges between consecutive path vertices, to know which of parallel edges were used. */
+  pathEdges: Int32Array;
   /** Sum of the weights of the chosen metric along the path; `Infinity` if not found. */
   cost: number;
   pathLengthMeters: number;

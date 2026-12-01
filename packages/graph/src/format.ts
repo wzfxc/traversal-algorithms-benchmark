@@ -23,7 +23,11 @@ type TypedArrayConstructor<T> = {
  * Create a graph whose arrays are views into `data`, without copying.
  * The only exception: input that does not start on an 8-byte boundary is copied once.
  */
-export function parseGraph(data: ArrayBufferLike | Uint8Array): Graph {
+export function parseGraph(
+  data: ArrayBufferLike | Uint8Array,
+  /** Pass a known maximum speed to skip the pass over all edges that computes it. */
+  known: { maxSpeed?: number } = {},
+): Graph {
   let bytes = ArrayBuffer.isView(data) ? data : new Uint8Array(data);
   if (bytes.byteOffset % 8 !== 0) bytes = new Uint8Array(bytes);
   // Typed arrays use the byte order of the machine, the file is little-endian.
@@ -63,7 +67,7 @@ export function parseGraph(data: ArrayBufferLike | Uint8Array): Graph {
     offsets: section(2, Int32Array, n + 1),
     targets: section(3, Int32Array, m),
     weights: { length, time },
-    maxSpeed: maxSpeedOf(length, time),
+    maxSpeed: known.maxSpeed ?? maxSpeedOf(length, time),
   };
   if (graph.offsets[0] !== 0 || graph.offsets[n] !== m) {
     throw new GraphFormatError('Corrupted graph file: edge offsets do not match the edge count');

@@ -51,6 +51,12 @@ export function expectValidPath(
   expect(result.path[0]).toBe(source);
   expect(result.path[result.path.length - 1]).toBe(target);
   expect(result.stats.pathNodes).toBe(result.path.length);
+  expect(result.pathEdges.length).toBe(result.path.length - 1);
+  result.pathEdges.forEach((e, i) => {
+    const from = result.path[i]!;
+    expect(e >= g.offsets[from]! && e < g.offsets[from + 1]!).toBe(true);
+    expect(g.targets[e]).toBe(result.path[i + 1]);
+  });
   let cheapest = 0;
   let dearest = 0;
   for (let i = 1; i < result.path.length; i++) {

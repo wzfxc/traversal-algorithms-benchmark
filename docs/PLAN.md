@@ -162,6 +162,8 @@
 ## Етап 7. Бенчмарки і дослідження
 
 - [ ] `packages/experiments`: пари з seed (mulberry32), Dijkstra rank, warm-up, повтори, перемішування, GC, перевірка cost проти Dijkstra
+- [ ] Час міряти зовнішньою обгорткою (`hrtime` навколо виклику), а не лише `stats.timeMs`
+- [ ] E4: фактична субоптимальність equirectangular поруч із haversine
 - [ ] Збіг `cost` з Dijkstra вимагати лише там, де `ALGORITHMS[id].isOptimal(graph, options)`
 - [ ] Генератор експериментів пропускає `partial`-графи в E1 та E2, якщо явно не вказано інше
 - [ ] Продовження з місця зупинки (пари пишуться по одній); режим живлення в `environment`; 1000 × 5 або 300 × 5 за `kind`

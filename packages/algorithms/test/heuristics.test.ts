@@ -4,7 +4,7 @@ import { loadGraph } from '@pathfinding/graph/node';
 import { createGrid } from '../../grid/src';
 import { describe, expect, it } from 'vitest';
 
-import { ALGORITHMS, createHeuristic, defaultHeuristic, isAdmissible } from '../src';
+import { ALGORITHMS, createHeuristic, defaultHeuristic, HEURISTICS, isAdmissible } from '../src';
 import { distances } from './helpers';
 
 const road = await loadGraph(
@@ -67,6 +67,7 @@ describe('which heuristic guarantees what', () => {
   });
 
   it('knows the inadmissible cases', () => {
+    expect(HEURISTICS.equirectangular.admissible).toBe(false);
     expect(isAdmissible(road, 'equirectangular')).toBe(false);
     expect(isAdmissible(diagonal, 'manhattan')).toBe(false);
     expect(isAdmissible(straight, 'manhattan')).toBe(true);
