@@ -53,6 +53,15 @@ def load_catalog(path: Path = PIPELINE_DIR / "regions.yaml") -> tuple[dict, dict
     return catalog["source"], graphs
 
 
+def mask_of(outline):
+    """Which points belong to the area, including its boundary.
+
+    Roads often cross a border at a node they share with the boundary line; OSMnx keeps it too.
+    """
+    shapely.prepare(outline)
+    return lambda lon, lat: shapely.intersects_xy(outline, lon, lat)
+
+
 def anchors_of(graph: GraphData, kind: str, outline, places: list[dict]) -> list[dict]:
     """Towns inside the area, each with the vertex nearest to its centre."""
     wanted = ("city",) if kind in ("national", "full") else ("city", "town")
@@ -89,10 +98,9 @@ def anchors_of(graph: GraphData, kind: str, outline, places: list[dict]) -> list
 def build(entry: dict, extract: Extract, source: dict, graphs_dir: Path) -> dict:
     started = time.perf_counter()
     outline = unary_union([extract.boundaries[r] for r in entry["relations"]])
-    shapely.prepare(outline)
     graph = build_graph(
         extract.roads,
-        inside=lambda lon, lat: shapely.contains_xy(outline, lon, lat),
+        inside=mask_of(outline),
         highways=config.NATIONAL_HIGHWAYS if entry["kind"] == "national" else None,
     )
     anchors = anchors_of(graph, entry["kind"], outline, extract.places)

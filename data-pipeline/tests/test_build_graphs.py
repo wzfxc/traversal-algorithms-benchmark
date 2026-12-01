@@ -51,6 +51,11 @@ def test_batch_writes_meta_skips_built_and_survives_a_failure(tmp_path, monkeypa
     assert 100 < meta["anchors"][0]["distance_m"] < 200
 
 
+def test_a_node_on_the_boundary_belongs_to_the_area():
+    inside = build_graphs.mask_of(box(0, 0, 1, 1))
+    assert inside(np.array([1.0, 0.5, 1.001]), np.array([0.5, 0.5, 0.5])).tolist() == [1, 1, 0]
+
+
 def test_area_on_the_sphere():
     degree_km = 6371.009 * np.pi / 180
     expected = degree_km**2 * np.cos(np.radians(50))
