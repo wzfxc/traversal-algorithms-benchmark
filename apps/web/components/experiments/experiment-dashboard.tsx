@@ -50,6 +50,14 @@ function Conditions({ experiment }: { experiment: Experiment }) {
           {t.metric[config.metric]}; {t.repeats}: {config.repeats}; {t.warmup}: {config.warmup};
           seed: {config.seed}; {t.sampling[config.sampling]}
         </li>
+        {config.plan.pairsExperimentId !== undefined && (
+          <li>
+            {t.pairsFrom}{' '}
+            <Link className="underline" href={`/experiments/${config.plan.pairsExperimentId}`}>
+              #{config.plan.pairsExperimentId} {config.pairsFrom}
+            </Link>
+          </li>
+        )}
         {config.plan.skippedPartial.length > 0 && (
           <li>
             {t.skippedPartial}: {config.plan.skippedPartial.join(', ')}
@@ -62,6 +70,8 @@ function Conditions({ experiment }: { experiment: Experiment }) {
             {s.gitCommit?.slice(0, 7) ?? '—'}
             {s.gitDirty ? '+' : ''}, {t.power[s.power.source]}
             {s.power.plan ? ` (${s.power.plan})` : ''}, {t.workers}: {s.workers}
+            {'; '}
+            {s.powerAtEnd ? `${t.powerAtEnd} ${t.power[s.powerAtEnd.source]}` : t.powerNotRecorded}
           </li>
         ))}
       </ul>
@@ -132,6 +142,11 @@ export function ExperimentDashboard({ id }: { id: number }) {
           <a href={experimentCsvUrl(id)}>{t.exportCsv}</a>
         </Button>
       </div>
+      {experiment.data.powerChanged && (
+        <p role="alert" className="rounded-md border border-amber-500 p-3 text-sm">
+          {t.powerChanged}
+        </p>
+      )}
       <Conditions experiment={experiment.data} />
 
       {/* One row of filters that scope everything below. */}
@@ -206,7 +221,7 @@ export function ExperimentDashboard({ id }: { id: number }) {
             {(['timeMs', 'expanded'] as const).map((value) => (
               <Chart
                 key={value}
-                title={`${t.boxTitle}: ${t.measures[value]}`}
+                title={`${t.boxTitle}: ${t.measures[value]} (${t.whiskers})`}
                 name={file(`box-${value}`)}
                 build={(theme) => boxOption(series, graphRows, value, theme)}
                 note={t.boxNote}

@@ -342,7 +342,8 @@ Fastify-сервер на порту `API_PORT` (за замовчуванням
 | `GET /api/experiments/:id/summary` | Агрегати по алгоритмах: медіана, p25/p75, p95, середнє, довірчі інтервали |
 | `GET /api/experiments/:id/runs` | Сирі результати з пагінацією та фільтрами |
 | `GET /api/experiments/:id/export.csv` | Експорт для аналізу в Python/Excel |
-| `POST /api/experiments/import` | Імпорт результатів, згенерованих CLI (або CLI пише в БД напряму через Prisma) |
+
+Результати CLI пише в БД напряму (пакет `packages/db`), тому ендпоінта імпорту немає.
 
 Відповідь пошуку з трасою — бінарна (`PFE1`: JSON і трійки трас), без траси — JSON; мережа графа — `PFN1`. Обидва формати описані в `packages/shared/src/binary.ts`. `POST /api/route/compare` приймає `runs: [{ algorithm, options }]`.
 

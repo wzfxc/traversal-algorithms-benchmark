@@ -1,5 +1,5 @@
 export { CSV_COLUMNS, csvHeader, csvLine, type CsvRow } from './csv';
-export { collectEnvironment, garbageCollector } from './environment';
+export { collectEnvironment, garbageCollector, powerState } from './environment';
 export { rankPairs, randomPairs, ranksOf, settleOrder, type Pair } from './pairs';
 export { ConfigError, planExperiment } from './plan';
 export { randomFor, shuffled } from './random';

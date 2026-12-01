@@ -14,13 +14,13 @@ export function SummaryTable({ series, rows }: { series: Series[]; rows: Summary
         <thead>
           <tr className="text-xs text-muted-foreground">
             <th />
-            <th className="px-2 font-normal" colSpan={4}>
+            <th className="px-2 font-normal" colSpan={6}>
               {uk.experiments.measures.timeMs}
             </th>
             <th className="border-l px-2 font-normal" colSpan={3}>
               {uk.experiments.measures.expanded}
             </th>
-            <th className="border-l px-2 font-normal" colSpan={3}>
+            <th className="border-l px-2 font-normal" colSpan={2}>
               {uk.experiments.suboptimality}
             </th>
           </tr>
@@ -28,14 +28,15 @@ export function SummaryTable({ series, rows }: { series: Series[]; rows: Summary
             {[
               [t.algorithm, 'text-left'],
               [t.median],
+              [t.meanRatio],
               [t.quartiles],
               [t.p95],
               [t.mean],
+              [t.nsPerExpanded],
               [t.median, 'border-l'],
               [t.quartiles],
               [t.p95],
               [t.optimalShare, 'border-l'],
-              [t.meanRatio],
               [t.maxRatio],
             ].map(([label, className], i) => (
               <th key={i} className={`px-2 py-1 font-normal ${className ?? ''}`}>
@@ -51,14 +52,16 @@ export function SummaryTable({ series, rows }: { series: Series[]; rows: Summary
             const { timeMs, expanded, suboptimality } = row;
             const cells: [string, string?][] = [
               [formatNumber(timeMs.median)],
+              // Next to the time: a fast search is no use if its path is long (BFS, DFS).
+              [suboptimality ? `×${formatNumber(suboptimality.mean, 4)}` : '—'],
               [`${formatNumber(timeMs.p25)} – ${formatNumber(timeMs.p75)}`],
               [formatNumber(timeMs.p95)],
               [`${formatNumber(timeMs.mean)} ± ${formatNumber(timeMs.ci95, 2)}`],
+              [row.nsPerExpanded === null ? '—' : formatNumber(row.nsPerExpanded)],
               [formatNumber(expanded.median), 'border-l'],
               [`${formatNumber(expanded.p25)} – ${formatNumber(expanded.p75)}`],
               [formatNumber(expanded.p95)],
               [percent(row.optimalShare), 'border-l'],
-              [suboptimality ? formatNumber(suboptimality.mean, 5) : '—'],
               [suboptimality ? formatNumber(suboptimality.max, 5) : '—'],
             ];
             return (

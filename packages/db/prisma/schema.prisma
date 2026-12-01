@@ -66,6 +66,8 @@ model Experiment {
   finishedAt  DateTime?        @map("finished_at")
   /// Why a failed experiment stopped.
   error       String?
+  /// The power source or plan changed during the measurement.
+  powerChanged Boolean         @default(false) @map("power_changed")
 
   queryPairs QueryPair[]
 

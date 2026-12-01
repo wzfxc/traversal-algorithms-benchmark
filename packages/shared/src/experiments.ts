@@ -57,10 +57,15 @@ export const experimentConfigSchema = z.strictObject({
   includePartial: z.boolean().default(false),
   /** Refuse to run on battery: for final timings. */
   requireAcPower: z.boolean().default(false),
+  /**
+   * Measure the pairs of the newest complete experiment of this name instead of generating
+   * them: so that experiments that differ in the metric (E4) compare the same queries.
+   */
+  pairsFrom: z.string().trim().min(1).max(100).optional(),
 });
 
 export const onlineExperimentSchema = experimentConfigSchema
-  .omit({ sampling: true, requireAcPower: true, warmup: true })
+  .omit({ sampling: true, requireAcPower: true, warmup: true, pairsFrom: true })
   .extend({
     graphs: z.array(graphIdSchema).min(1).max(ONLINE_LIMITS.graphs),
     algorithms: z.array(variantSchema).min(1).max(ONLINE_LIMITS.algorithms),
@@ -103,11 +108,20 @@ export const storedConfigSchema = experimentConfigSchema.extend({
   plan: z.object({
     graphs: z.array(plannedGraphSchema),
     skippedPartial: z.array(z.string()),
+    /** The experiment `pairsFrom` stood for when this one was planned. */
+    pairsExperimentId: z.int().optional(),
   }),
 });
 
 export type PlannedGraph = z.infer<typeof plannedGraphSchema>;
 export type StoredConfig = z.infer<typeof storedConfigSchema>;
+
+const powerSchema = z.object({
+  source: z.enum(['ac', 'battery', 'unknown']),
+  plan: z.string().nullable(),
+});
+
+export type Power = z.infer<typeof powerSchema>;
 
 export const environmentSchema = z.object({
   startedAt: z.string(),
@@ -120,10 +134,9 @@ export const environmentSchema = z.object({
   gitCommit: z.string().nullable(),
   /** Uncommitted changes in the working tree. */
   gitDirty: z.boolean().nullable(),
-  power: z.object({
-    source: z.enum(['ac', 'battery', 'unknown']),
-    plan: z.string().nullable(),
-  }),
+  power: powerSchema,
+  /** Absent if the session was killed before it could look. */
+  powerAtEnd: powerSchema.optional(),
   workers: z.int(),
 });
 
@@ -137,6 +150,8 @@ export const experimentSchema = z.object({
   config: storedConfigSchema,
   /** One entry per session: an interrupted experiment may be continued later. */
   sessions: z.array(environmentSchema),
+  /** The power source or plan was not the same all the time: timings are suspect. */
+  powerChanged: z.boolean(),
   createdAt: z.string(),
   finishedAt: z.string().nullable(),
   error: z.string().nullable(),
@@ -174,6 +189,8 @@ export const summaryRowSchema = z.object({
   timeMs: distributionSchema,
   expanded: distributionSchema,
   suboptimality: z.object({ mean: z.number(), median: z.number(), max: z.number() }).nullable(),
+  /** Median over the runs of time / expanded vertices: the cost of one step of the search. */
+  nsPerExpanded: z.number().nullable(),
 });
 
 /** Medians of the pairs whose Dijkstra rank lies in `[rank, 2 * rank)`. */

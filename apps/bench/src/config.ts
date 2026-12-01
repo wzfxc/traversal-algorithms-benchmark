@@ -18,6 +18,7 @@ export const OPTIONS = {
   metric: { type: 'string' },
   heuristic: { type: 'string' },
   sampling: { type: 'string' },
+  'pairs-from': { type: 'string' },
   'include-partial': { type: 'boolean' },
   'require-ac': { type: 'boolean' },
   workers: { type: 'string' },
@@ -58,6 +59,7 @@ export function readOptions(file: Raw, values: Values): ExperimentConfig {
   for (const key of ['pairs', 'repeats', 'seed', 'warmup'] as const) set(key, number(key));
   set('metric', text('metric'));
   set('sampling', text('sampling'));
+  set('pairsFrom', text('pairs-from'));
   set('includePartial', values['include-partial']);
   set('requireAcPower', values['require-ac']);
 

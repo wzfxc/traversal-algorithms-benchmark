@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { parentPort, workerData } from 'node:worker_threads';
 
-import { createDatabase, pairStore } from '@pathfinding/db';
+import { createDatabase, pairStore, readPairs } from '@pathfinding/db';
 import { garbageCollector, runGraph } from '@pathfinding/experiments';
 import { loadGraph } from '@pathfinding/graph/node';
 
@@ -18,6 +18,7 @@ try {
     {
       store: pairStore(db, experimentId),
       loadGraph: (id) => loadGraph(join(graphsDir, `${id}.bin`)),
+      sharedPairs: (id) => readPairs(db, config.plan.pairsExperimentId!, id),
       collect: garbageCollector(),
       onProgress: (progress) => parentPort!.postMessage(progress),
     },

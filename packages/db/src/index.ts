@@ -8,5 +8,8 @@ export {
   pairStore,
   queueExperiment,
   readExperiment,
+  readPairs,
+  resolvePairsFrom,
 } from './experiments';
+export { powerDiffers } from './power';
 export { experimentCsv, experimentRuns, experimentSummary } from './results';

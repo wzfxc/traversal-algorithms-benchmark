@@ -51,6 +51,7 @@ const row = (graphId: string, median: number) => {
     timeMs: d,
     expanded: d,
     suboptimality: null,
+    nsPerExpanded: 100,
   };
 };
 
@@ -75,6 +76,21 @@ describe('experiment charts', () => {
     };
     expect(option.xAxis.data).toEqual(['Dijkstra']);
     expect(option.series[0].data[0]!.value).toEqual([2, 3, 4, 5, 6]);
+  });
+
+  it('never show the time of BFS without the price of its paths', () => {
+    const blind = seriesOf({ config: { algorithms: [{ algorithm: 'bfs' }] } } as Experiment);
+    const rows = [
+      {
+        ...row('lviv', 4),
+        algorithm: 'bfs' as const,
+        suboptimality: { mean: 1.25, median: 1.2, max: 2 },
+      },
+    ];
+    const labels = (measure: 'timeMs' | 'expanded') =>
+      (boxOption(blind, rows, measure, THEMES.light) as { xAxis: { data: string[] } }).xAxis.data;
+    expect(labels('timeMs')).toEqual(['BFS\nшлях ×1,25']);
+    expect(labels('expanded')).toEqual(['BFS']);
   });
 
   it('order the points of the scale chart by graph size', () => {

@@ -19,6 +19,9 @@ export function Status({ experiment }: { experiment: Experiment }) {
           aria-label={uk.experiments.progress}
         />
       )}
+      {experiment.powerChanged && (
+        <p className="text-xs text-amber-600">⚠ {uk.experiments.powerChangedShort}</p>
+      )}
       {error && <p className="max-w-md text-xs text-destructive">{error}</p>}
     </div>
   );

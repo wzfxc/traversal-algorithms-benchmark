@@ -21,6 +21,7 @@ import {
   loadRootEnv,
   readExperiment,
   REPO_ROOT,
+  resolvePairsFrom,
   type Database,
 } from '@pathfinding/db';
 import { ConfigError, planExperiment, type Progress } from '@pathfinding/experiments';
@@ -35,6 +36,7 @@ const USAGE = `Usage:
   pnpm bench run --graphs a,b --algorithms dijkstra,astar [options]
       --pairs N --repeats N --seed N --warmup N --metric length|time --heuristic NAME
       --sampling random|rank --name TEXT --include-partial --require-ac
+      --pairs-from NAME   the pairs of the newest complete experiment of that name
       --workers N   graphs measured at the same time (1 for final timings)
       --fresh       start a new experiment instead of continuing an equal one
   pnpm bench list
@@ -58,7 +60,7 @@ async function run(db: Database, graphsDir: string, args: string[]): Promise<voi
   const fromFile = values.config ? await readConfigFile(values.config) : {};
   const config = readOptions(fromFile, values);
   const { graphs } = await readGraphMetas(graphsDir);
-  const planned = planExperiment(config, graphs);
+  const planned = await resolvePairsFrom(db, planExperiment(config, graphs));
   if (planned.plan.skippedPartial.length) {
     console.log(`Skipped partial graphs: ${planned.plan.skippedPartial.join(', ')}`);
   }

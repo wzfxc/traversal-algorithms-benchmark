@@ -107,7 +107,15 @@ export function boxOption(
 ): EChartsOption {
   const shown = series.flatMap((s) => {
     const row = rows.find((r) => variantKey(r) === s.key);
-    return row ? [{ ...s, d: row[measure] }] : [];
+    if (!row) return [];
+    // These two ignore the weights: their time is never shown without the price of their paths.
+    const blind = measure === 'timeMs' && ['bfs', 'dfs'].includes(s.variant.algorithm);
+    const ratio = blind ? row.suboptimality?.mean : undefined;
+    const name =
+      ratio === undefined
+        ? s.label
+        : `${s.label}\n${uk.experiments.pathRatio}${formatNumber(ratio)}`;
+    return [{ ...s, name, d: row[measure] }];
   });
   return {
     ...base(theme),
@@ -115,7 +123,7 @@ export function boxOption(
     grid: { left: 70, right: 16, top: 16, bottom: 56 },
     xAxis: {
       type: 'category',
-      data: shown.map((s) => s.label),
+      data: shown.map((s) => s.name),
       axisLabel: { color: theme.text, interval: 0, width: 90, overflow: 'break' },
       axisLine: { lineStyle: { color: theme.grid } },
     },

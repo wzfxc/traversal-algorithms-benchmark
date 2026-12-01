@@ -1,5 +1,5 @@
 /** Experiments in the database. The queue of the online ones is this table itself. */
-import type { ExperimentStore } from '@pathfinding/experiments';
+import { ConfigError, type ExperimentStore, type Pair } from '@pathfinding/experiments';
 import {
   environmentSchema,
   storedConfigSchema,
@@ -92,6 +92,7 @@ async function present(db: Database, rows: Row[]): Promise<Experiment[]> {
       status: row.status,
       config,
       sessions: sessionsOf(row),
+      powerChanged: row.powerChanged,
       createdAt: row.createdAt.toISOString(),
       finishedAt: row.finishedAt?.toISOString() ?? null,
       error: row.error,
@@ -111,6 +112,40 @@ export async function listExperiments(db: Database): Promise<Experiment[]> {
 export async function readExperiment(db: Database, id: number): Promise<Experiment | undefined> {
   const row = await db.experiment.findUnique({ where: { id } });
   return row ? (await present(db, [row]))[0] : undefined;
+}
+
+/**
+ * Point a planned experiment at the pairs of the one its `pairsFrom` names: the newest complete
+ * one of that name, which must have measured the same graph files.
+ */
+export async function resolvePairsFrom(db: Database, config: StoredConfig): Promise<StoredConfig> {
+  const name = config.pairsFrom;
+  if (name === undefined) return config;
+  const row = await db.experiment.findFirst({
+    where: { name, status: 'done' },
+    orderBy: { id: 'desc' },
+  });
+  if (!row) throw new ConfigError(`pairsFrom: no complete experiment named "${name}"`);
+  const source = storedConfigSchema.parse(row.config);
+  for (const graph of config.plan.graphs) {
+    const other = source.plan.graphs.find((g) => g.id === graph.id);
+    if (!other || other.fileSha256 !== graph.fileSha256 || other.pairs < graph.pairs) {
+      throw new ConfigError(
+        `pairsFrom: experiment ${row.id} has no ${graph.pairs} pairs of this "${graph.id}" graph`,
+      );
+    }
+  }
+  return { ...config, plan: { ...config.plan, pairsExperimentId: row.id } };
+}
+
+/** The queries of an experiment on one graph. Their Dijkstra ranks depend on its metric. */
+export async function readPairs(db: Database, experimentId: number, graphId: string) {
+  const rows: Pair[] = await db.queryPair.findMany({
+    where: { experimentId, graphId },
+    select: { seq: true, source: true, target: true },
+    orderBy: { seq: 'asc' },
+  });
+  return rows;
 }
 
 export function pairStore(db: Database, experimentId: number): ExperimentStore {

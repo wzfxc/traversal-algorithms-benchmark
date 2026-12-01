@@ -6,15 +6,17 @@ import {
   ConfigError,
   garbageCollector,
   OptimalityError,
+  powerState,
   runExperiment,
   type Progress,
 } from '@pathfinding/experiments';
 import { loadGraph, readGraphMetas } from '@pathfinding/graph/node';
-import { storedConfigSchema, type StoredConfig } from '@pathfinding/shared';
+import { storedConfigSchema, type Environment, type StoredConfig } from '@pathfinding/shared';
 
 import { syncGraphs, type Database } from './client';
 import { REPO_ROOT } from './env';
-import { pairStore, sessionsOf } from './experiments';
+import { pairStore, readPairs, sessionsOf } from './experiments';
+import { powerDiffers } from './power';
 
 export interface ExecuteOptions {
   graphsDir: string;
@@ -67,6 +69,15 @@ export async function executeExperiment(
     warn('The code changed since the previous session of this experiment.');
   }
 
+  /** Record the power state at the end of this session, whichever way it ended. */
+  const finish = async () => {
+    const ended: Environment = { ...environment, powerAtEnd: await powerState() };
+    const all = [...sessions, ended];
+    const powerChanged = powerDiffers(all);
+    if (powerChanged) warn('The power source or plan changed: these timings are suspect.');
+    return { environment: { sessions: all }, powerChanged };
+  };
+
   await syncGraphs(db, used);
   await db.experiment.update({
     where: { id },
@@ -85,6 +96,7 @@ export async function executeExperiment(
       await runExperiment(config, {
         store: pairStore(db, id),
         loadGraph: (graphId) => loadGraph(join(graphsDir, `${graphId}.bin`)),
+        sharedPairs: (graphId) => readPairs(db, config.plan.pairsExperimentId!, graphId),
         collect: garbageCollector(),
         onProgress,
       });
@@ -92,9 +104,12 @@ export async function executeExperiment(
   } catch (error) {
     await db.experiment.update({
       where: { id },
-      data: { status: 'failed', error: publicError(error) },
+      data: { status: 'failed', error: publicError(error), ...(await finish()) },
     });
     throw error;
   }
-  await db.experiment.update({ where: { id }, data: { status: 'done', finishedAt: new Date() } });
+  await db.experiment.update({
+    where: { id },
+    data: { status: 'done', finishedAt: new Date(), ...(await finish()) },
+  });
 }

@@ -17,6 +17,7 @@ import {
 } from '@pathfinding/shared';
 
 import { rankPairs, randomPairs, type Pair } from './pairs';
+import { ConfigError } from './plan';
 import { randomFor, shuffled } from './random';
 
 /** Pairs measured between two garbage collections. */
@@ -66,6 +67,8 @@ export interface Progress {
 export interface RunContext {
   store: ExperimentStore;
   loadGraph(graphId: string): Promise<Graph>;
+  /** The pairs of the experiment named by `pairsFrom`, in the order of their `seq`. */
+  sharedPairs?(graphId: string): Promise<Pair[]>;
   /** Collect garbage; called between blocks of pairs, never inside a measurement. */
   collect(): void;
   onProgress?(progress: Progress): void;
@@ -102,10 +105,22 @@ export async function runGraph(
   const { metric, seed, repeats } = config;
   const random = randomFor(seed, planned.id, 'pairs');
   const count = config.pairs ?? planned.pairs;
-  const pairs: Pair[] =
-    config.sampling === 'rank'
-      ? rankPairs(graph, count, metric, random)
-      : randomPairs(graph.n, planned.pairs, random);
+  let pairs: Pair[];
+  if (config.plan.pairsExperimentId !== undefined) {
+    pairs = (await context.sharedPairs?.(planned.id))?.slice(0, planned.pairs) ?? [];
+    // Never fall back to generating: the point is that the queries are the same.
+    if (pairs.length < planned.pairs) {
+      throw new ConfigError(
+        `Experiment ${config.plan.pairsExperimentId} has ${pairs.length} pairs of ` +
+          `${planned.id}, ${planned.pairs} are needed`,
+      );
+    }
+  } else {
+    pairs =
+      config.sampling === 'rank'
+        ? rankPairs(graph, count, metric, random)
+        : randomPairs(graph.n, planned.pairs, random);
+  }
   const pending = pairs.filter((pair) => !finished.has(pair.seq));
   const workspace = new SearchWorkspace(graph.n);
 

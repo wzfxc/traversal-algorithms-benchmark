@@ -19,7 +19,7 @@ async function output(command: string, args: string[], cwd?: string): Promise<st
   }
 }
 
-async function powerState(): Promise<Environment['power']> {
+export async function powerState(): Promise<Environment['power']> {
   if (process.platform === 'win32') {
     const [line, plan] = await Promise.all([
       output('powershell.exe', [

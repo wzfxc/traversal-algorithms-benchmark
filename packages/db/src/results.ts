@@ -60,6 +60,7 @@ export async function experimentSummary(db: Database, id: number): Promise<Exper
       sub_mean: number | null;
       sub_median: number | null;
       sub_max: number | null;
+      ns_per_expanded: number | null;
     })[]
   >`
     SELECT q.graph_id, r.algorithm, r.options,
@@ -74,7 +75,10 @@ export async function experimentSummary(db: Database, id: number): Promise<Exper
       stddev_samp(r.expanded)::float8 AS expanded_sd,
       avg(r.suboptimality) AS sub_mean,
       percentile_cont(0.5) WITHIN GROUP (ORDER BY r.suboptimality) AS sub_median,
-      max(r.suboptimality) AS sub_max
+      max(r.suboptimality) AS sub_max,
+      percentile_cont(0.5) WITHIN GROUP (
+        ORDER BY r.time_ms_median * 1000000 / nullif(r.expanded, 0)
+      ) AS ns_per_expanded
     FROM runs r JOIN query_pairs q ON q.id = r.pair_id
     WHERE q.experiment_id = ${id}
     GROUP BY q.graph_id, r.algorithm, r.options`;
@@ -102,6 +106,7 @@ export async function experimentSummary(db: Database, id: number): Promise<Exper
       expanded: distribution(r.expanded_q, r.expanded_mean, r.expanded_sd, r.count),
       suboptimality:
         r.sub_mean === null ? null : { mean: r.sub_mean, median: r.sub_median!, max: r.sub_max! },
+      nsPerExpanded: r.ns_per_expanded,
     })),
     ranks: ranks.map((r) => ({
       ...variantOf(r),
