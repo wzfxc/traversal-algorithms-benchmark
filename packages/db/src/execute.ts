@@ -5,6 +5,7 @@ import {
   collectEnvironment,
   ConfigError,
   garbageCollector,
+  OptimalityError,
   runExperiment,
   type Progress,
 } from '@pathfinding/experiments';
@@ -25,6 +26,15 @@ export interface ExecuteOptions {
   /** Measure in another way, e.g. in worker threads; by default in this thread. */
   measure?(config: StoredConfig): Promise<void>;
 }
+
+/**
+ * What may be stored and shown through the API: the messages written for the user. Others can
+ * carry paths or connection details and belong in the log only.
+ */
+export const publicError = (error: unknown): string =>
+  error instanceof ConfigError || error instanceof OptimalityError
+    ? error.message
+    : 'Internal error: see the log of the process that ran the experiment';
 
 export async function executeExperiment(
   db: Database,
@@ -82,7 +92,7 @@ export async function executeExperiment(
   } catch (error) {
     await db.experiment.update({
       where: { id },
-      data: { status: 'failed', error: error instanceof Error ? error.message : String(error) },
+      data: { status: 'failed', error: publicError(error) },
     });
     throw error;
   }

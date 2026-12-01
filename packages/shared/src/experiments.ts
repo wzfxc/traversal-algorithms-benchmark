@@ -13,7 +13,13 @@ import { ALGORITHM_NAMES } from './palette';
 import type { AlgorithmId, HeuristicKind } from './search';
 
 /** Limits of experiments started from the web page (docs/SPEC.md, 9.1). */
-export const ONLINE_LIMITS = { pairs: 200, graphs: 5, repeats: 10, algorithms: 8 } as const;
+export const ONLINE_LIMITS = {
+  pairs: 200,
+  graphs: 5,
+  repeats: 10,
+  algorithms: 8,
+  queued: 10,
+} as const;
 
 /** Cost may differ from the optimum by rounding only: the relative tolerance of every check. */
 export const COST_TOLERANCE = 1e-9;

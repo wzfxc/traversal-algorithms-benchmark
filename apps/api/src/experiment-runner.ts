@@ -4,7 +4,7 @@
  */
 import { Worker } from 'node:worker_threads';
 
-import type { Database } from '@pathfinding/db';
+import { publicError, type Database } from '@pathfinding/db';
 
 export interface ExperimentWorkerInput {
   id: number;
@@ -88,10 +88,10 @@ export class ExperimentRunner {
     if (this.closed || !failure) return;
 
     this.log(failure, `experiment ${id} failed`);
-    // It may have failed before it could say so itself, and must not stay in the queue.
-    await this.db.experiment.update({
-      where: { id },
-      data: { status: 'failed', error: failure.message },
+    // A worker that crashed could not record it, and the experiment must not stay queued.
+    await this.db.experiment.updateMany({
+      where: { id, status: { in: ['queued', 'running'] } },
+      data: { status: 'failed', error: publicError(failure) },
     });
   }
 }

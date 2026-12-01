@@ -9,11 +9,11 @@ import { PlayerControls } from '@/components/player-controls';
 import { Button } from '@/components/ui/button';
 import {
   compareRoutes,
+  errorText,
   fetchAnchors,
   fetchGraphs,
   fetchNearest,
   fetchNetwork,
-  RequestError,
 } from '@/lib/api';
 import {
   canShowNetwork,
@@ -30,11 +30,6 @@ import { MetricsTable } from './metrics-table';
 import { createViewSync } from './view-sync';
 
 const MapView = dynamic(() => import('./map-view'), { ssr: false });
-
-function errorText(error: Error): string {
-  const known: Record<string, string> = uk.errors;
-  return (error instanceof RequestError && known[error.code]) || error.message;
-}
 
 /** Take the state from the link on entry and keep the link up to date afterwards. */
 function useUrlState(mode: MapMode): boolean {

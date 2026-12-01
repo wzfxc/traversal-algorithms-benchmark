@@ -1,7 +1,12 @@
-import { createDatabase } from '@pathfinding/db';
+import { createDatabase, publicError } from '@pathfinding/db';
 import { prepareTestDatabase } from '@pathfinding/db/testing';
-import { CSV_COLUMNS } from '@pathfinding/experiments';
-import type { Experiment, ExperimentSummary, ExperimentRun } from '@pathfinding/shared';
+import { ConfigError, CSV_COLUMNS } from '@pathfinding/experiments';
+import {
+  ONLINE_LIMITS,
+  type Experiment,
+  type ExperimentRun,
+  type ExperimentSummary,
+} from '@pathfinding/shared';
 import { rm } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -120,6 +125,30 @@ describe('online experiments', () => {
     }
     expect((await get('/api/experiments/999999')).statusCode).toBe(404);
     expect((await get('/api/docs/json')).statusCode).toBe(200);
+  });
+
+  it('are refused when too many are waiting', async () => {
+    const database = createDatabase(databaseUrl);
+    const { config } = (await get(`/api/experiments/${id}`)).json<Experiment>();
+    // `running` rows that no worker owns: the runner takes only queued ones.
+    await database.experiment.createMany({
+      data: Array.from({ length: ONLINE_LIMITS.queued }, () => ({
+        name: 'waiting',
+        source: 'web' as const,
+        status: 'running' as const,
+        config,
+      })),
+    });
+    const response = await post(request);
+    expect(response.statusCode).toBe(429);
+    expect(response.json()).toMatchObject({ error: { code: 'queue_full' } });
+    await database.experiment.deleteMany({ where: { name: 'waiting' } });
+    await database.$disconnect();
+  });
+
+  it('show only messages meant for the user', () => {
+    expect(publicError(new ConfigError('Graph is missing'))).toBe('Graph is missing');
+    expect(publicError(new Error('postgresql://user:secret@host'))).not.toContain('secret');
   });
 
   it('fail with a reason when a graph was rebuilt', async () => {

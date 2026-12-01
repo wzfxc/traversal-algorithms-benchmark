@@ -2,12 +2,17 @@
 import {
   decodeEnvelope,
   decodeNetwork,
+  uk,
   type Anchor,
   type ApiError,
   type CompareRequest,
+  type Experiment,
+  type ExperimentRun,
+  type ExperimentSummary,
   type GraphSummary,
   type GridRouteRequest,
   type Network,
+  type OnlineExperiment,
   type RouteResult,
 } from '@pathfinding/shared';
 
@@ -21,6 +26,12 @@ export class RequestError extends Error {
     super(message);
     this.name = 'RequestError';
   }
+}
+
+/** A message for the user: the known codes in Ukrainian, otherwise what the server said. */
+export function errorText(error: Error): string {
+  const known: Record<string, string> = uk.errors;
+  return (error instanceof RequestError && known[error.code]) || error.message;
 }
 
 export interface SearchResponse {
@@ -108,3 +119,35 @@ export async function fetchNetwork(graphId: string, lines: boolean): Promise<Net
   const response = await request(`/graphs/${graphId}/network${lines ? '?lines=true' : ''}`);
   return decodeNetwork(new Uint8Array(await response.arrayBuffer()));
 }
+
+export async function fetchExperiments(): Promise<Experiment[]> {
+  const response = await request('/experiments');
+  return ((await response.json()) as { experiments: Experiment[] }).experiments;
+}
+
+export async function fetchExperiment(id: number): Promise<Experiment> {
+  return (await request(`/experiments/${id}`)).json() as Promise<Experiment>;
+}
+
+export async function createExperiment(body: OnlineExperiment): Promise<Experiment> {
+  return (await post('/experiments', body)).json() as Promise<Experiment>;
+}
+
+export async function fetchSummary(id: number): Promise<ExperimentSummary> {
+  return (await request(`/experiments/${id}/summary`)).json() as Promise<ExperimentSummary>;
+}
+
+/** Every run on one graph, page by page. */
+export async function fetchAllRuns(id: number, graphId: string): Promise<ExperimentRun[]> {
+  const runs: ExperimentRun[] = [];
+  for (;;) {
+    const response = await request(
+      `/experiments/${id}/runs?graphId=${graphId}&limit=10000&offset=${runs.length}`,
+    );
+    const page = (await response.json()) as { total: number; runs: ExperimentRun[] };
+    runs.push(...page.runs);
+    if (page.runs.length === 0 || runs.length >= page.total) return runs;
+  }
+}
+
+export const experimentCsvUrl = (id: number): string => `${API_URL}/experiments/${id}/export.csv`;

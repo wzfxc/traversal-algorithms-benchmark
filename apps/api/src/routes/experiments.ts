@@ -14,6 +14,7 @@ import {
   experimentConfigSchema,
   experimentSchema,
   experimentsResponseSchema,
+  ONLINE_LIMITS,
   onlineExperimentSchema,
   runsQuerySchema,
   runsResponseSchema,
@@ -60,6 +61,13 @@ export function experimentRoutes(app: App, { catalog, database, experiments }: S
           throw new HttpError(400, 'invalid_request', error.message);
         }
         throw error;
+      }
+      // There is no authentication: at least the queue must not grow without bound.
+      const waiting = await database.experiment.count({
+        where: { source: 'web', status: { in: ['queued', 'running'] } },
+      });
+      if (waiting >= ONLINE_LIMITS.queued) {
+        throw new HttpError(429, 'queue_full', 'Too many experiments are waiting');
       }
       const id = await createExperiment(database, 'web', config);
       const created = await found(id);

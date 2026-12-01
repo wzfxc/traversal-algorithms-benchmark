@@ -10,7 +10,7 @@ const PAGES = [
   { href: '/region', label: uk.nav.region, ready: true },
   { href: '/national', label: uk.nav.national, ready: false },
   { href: '/compare', label: uk.nav.compare, ready: true },
-  { href: '/experiments', label: uk.nav.experiments, ready: false },
+  { href: '/experiments', label: uk.nav.experiments, ready: true },
 ];
 
 export function Nav() {

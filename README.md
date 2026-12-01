@@ -2,7 +2,7 @@
 
 Вебдодаток дипломного проєкту: BFS, DFS, Dijkstra, A* та інші алгоритми на сітці й на дорожніх графах міст України.
 
-> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи, базові алгоритми (BFS, DFS, Dijkstra, Greedy, A*, Weighted A*), сітка, бекенд API та сторінки сітки, регіону й порівняння. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
+> Чернетка. Зараз є каркас монорепозиторію, конвеєр даних, усі графи, базові алгоритми (BFS, DFS, Dijkstra, Greedy, A*, Weighted A*), сітка, бекенд API, бенчмарк-CLI та сторінки сітки, регіону, порівняння й досліджень. Таблиця графів — [docs/measurements/graphs.md](docs/measurements/graphs.md). Стан робіт — [docs/PLAN.md](docs/PLAN.md), специфікація — [docs/SPEC.md](docs/SPEC.md).
 
 ## Вимоги
 
@@ -67,10 +67,28 @@ pnpm search:compare chernivtsi 100 length   # граф, кількість па�
 
 Це швидка перевірка, а не бенчмарк. Результати — [docs/measurements/algorithms.md](docs/measurements/algorithms.md).
 
+## Експерименти
+
+Потрібні запущена БД із застосованими міграціями (`pnpm db:migrate`) і зібрані графи.
+
+```bash
+pnpm bench run --config experiments/e1.yaml     # E1: п'ять областей, 1000 пар × 5 повторів
+pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 100 --name test
+pnpm bench list
+pnpm bench export 1 --out results.csv
+```
+
+Результати пишуться в БД попарно: після переривання та сама команда продовжує з місця зупинки (`--fresh` починає заново). Час міряється навколо кожного виклику (`process.hrtime`), зберігається медіана і всі семпли. Cost алгоритмів, що гарантують оптимум, звіряється з Dijkstra; розбіжність зупиняє прогін. Часткові графи пропускаються, якщо не задано `includePartial: true`.
+
+**Фінальні виміри — лише від мережі**, без інших навантажень і з одним воркером. `requireAcPower: true` у конфігурації не дасть почати прогін від батареї; режим живлення, процесор, версія Node і коміт зберігаються з кожним сеансом. Живлення перевіряється на початку сеансу: не відключайте ноутбук під час прогону.
+
+Перегляд — сторінка `/experiments`: таблиця, графіки (експорт PNG і SVG), CSV.
+
 ## Структура
 
 - `apps/` — `web`, `api`, `bench`
-- `packages/` — `shared`, `graph`, `algorithms`, `grid`, `experiments`
+- `packages/` — `shared`, `graph`, `algorithms`, `grid`, `experiments`, `db`
+- `experiments/` — YAML-конфігурації експериментів
 - `data-pipeline/` — Python: OpenStreetMap → бінарні графи
 - `data/graphs/` — згенеровані графи
 

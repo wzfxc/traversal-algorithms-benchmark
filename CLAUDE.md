@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Diploma thesis project: a web app comparing pathfinding algorithms on grids and on real road graphs of Ukrainian oblasts from OpenStreetMap, with the emphasis on reproducible benchmarks.
 
-The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, the packages `shared`, `graph`, `algorithms`, `grid`, `apps/api` without the experiment endpoints, and `apps/web` with the home, `/grid`, `/region` and `/compare` pages (stages 1–6). `packages/experiments` and `apps/bench` are stubs, so for them the architecture below is the intended design. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
+The specification [docs/SPEC.md](docs/SPEC.md) (in Ukrainian) is the source of truth; read it before implementing. **Implemented so far** (see docs/PLAN.md): the scaffold, the data pipeline with all graphs, all packages, `apps/api`, the `apps/bench` CLI, and `apps/web` with the home, `/grid`, `/region`, `/compare` and `/experiments` pages (stages 1–7). The algorithms are the basic six; bidirectional searches, ALT and JPS are stage 8. `spikes/region-sizing/` is throwaway measurement code: never import it. Update this file wherever the code diverges.
 
 ## Workflow (SPEC §15–16)
 
@@ -30,10 +30,14 @@ pnpm format              # Prettier write
 pnpm typecheck
 pnpm db:migrate          # apply migrations (after: cp .env.example .env)
 pnpm db:sync-graphs      # data/graphs/*.meta.json -> `graphs` table
+pnpm bench run --config experiments/e1.yaml   # continues an equal unfinished experiment
+pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --repeats 5 --seed 42 --metric length
+pnpm bench list
+pnpm bench export <experimentId> --out results.csv
 pnpm dev                 # API on :4000 (Swagger at /api/docs) and web on :3000
 pnpm build               # production build of the web app
-pnpm --filter @pathfinding/api exec prisma migrate dev --name <change>   # after editing schema.prisma
-pnpm --filter @pathfinding/api db:generate                                # then regenerate the client
+pnpm --filter @pathfinding/db exec prisma migrate dev --name <change>    # after editing schema.prisma
+pnpm --filter @pathfinding/db db:generate                                 # then regenerate the client
 pnpm data:build --graph chernivtsi  # also --kind oblast, --all, --force; first run reads the 886 MB extract
 pnpm graph:info chernivtsi          # N, M, load time
 docker compose run --rm pipeline build_graphs.py --graph chernivtsi
@@ -52,28 +56,22 @@ pnpm search:compare chernivtsi 100 length   # quick algorithm comparison, not th
 .venv/Scripts/python tests/make_fixture.py   # after a format change
 ```
 
-Planned, not implemented yet (the pnpm scripts below exit with a pointer to their stage in docs/PLAN.md):
+Planned, not implemented yet:
 
 ```bash
-
-pnpm bench run --config experiments/main.yaml
-pnpm bench run --graphs kyiv,lviv --algorithms dijkstra,astar --pairs 1000 --repeats 5 --seed 42 --metric length
-pnpm bench list
-pnpm bench export <experimentId> --out results.csv
-pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16
-
-docker compose up        # web :3000, api :4000 (Swagger at /api/docs), db :5432
+pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16   # stage 8
+docker compose up        # web :3000, api :4000 (Swagger at /api/docs), db :5432 (stage 10)
 ```
 
-TypeScript is pinned to 6.0 because typescript-eslint does not support 7. Packages export their TypeScript source directly (no build step). `tsconfig.base.json` has `types: []`; only `api`, `bench` and `experiments` get Node types, and ESLint forbids Node imports in the browser-reachable packages. Tests go in `{apps,packages}/*/{src,test}/**/*.test.ts`.
+TypeScript is pinned to 6.0 because typescript-eslint does not support 7. Packages export their TypeScript source directly (no build step). `tsconfig.base.json` has `types: []`; only `api`, `bench`, `db` and `experiments` get Node types, and ESLint forbids Node imports in the browser-reachable packages. Tests go in `{apps,packages}/*/{src,test}/**/*.test.ts`.
 
 ## Architecture
 
-pnpm monorepo: `apps/{web,api,bench}`, `packages/{graph,algorithms,grid,shared,experiments}`, and a separate Python `data-pipeline/`.
+pnpm monorepo: `apps/{web,api,bench}`, `packages/{graph,algorithms,grid,shared,experiments,db}`, and a separate Python `data-pipeline/`.
 
 Data flow: Python (offline only) → `data/graphs/<id>.bin` + `<id>.meta.json` → TypeScript runtime reads them. PostgreSQL (Prisma) stores only graph metadata, experiments and results, never the graphs themselves.
 
-Package dependencies: `shared` ← `graph` ← `algorithms` ← (`api`, `bench`). `grid` depends on `graph` and `algorithms`. `web` imports only `shared` (types) and `grid` (maze generation and cell ↔ node mapping). `experiments` depends on `shared`, `graph` and `algorithms` and is used by `api` and `bench`. The main entry points of `graph`, `algorithms` and `grid` must stay browser-safe; file reading goes in a separate `./node` entry (`src/node/`). In `graph`, `src/node`, `test` and `scripts` each have their own `tsconfig.json` with Node types, so that the main one proves browser safety.
+Package dependencies: `shared` ← `graph` ← `algorithms` ← (`api`, `bench`). `grid` depends on `graph` and `algorithms`. `web` imports only `shared` (types) and `grid` (maze generation and cell ↔ node mapping). `experiments` depends on `shared`, `graph` and `algorithms` and is used by `db`, `api` and `bench`; `db` (Prisma) depends on `experiments`, `graph` and `shared` and is used by `api` and `bench`. The main entry points of `graph`, `algorithms` and `grid` must stay browser-safe; file reading goes in a separate `./node` entry (`src/node/`). In `graph`, `src/node`, `test` and `scripts` each have their own `tsconfig.json` with Node types, so that the main one proves browser safety.
 
 Env: `.env.example` holds host values (database on `localhost`, local graphs path, a relative `GRAPHS_DIR` resolves from the repo root); `docker-compose.yml` overrides them for containers.
 
@@ -88,12 +86,22 @@ Invariants that span several packages:
 - Searches in the API run in a `worker_threads` pool; graphs are shared with workers through `SharedArrayBuffer` (`GRAPH_CACHE_MB` defaults to 1024).
 - A trace is an `Int32Array` of `[type, node, prev]` triples, at most 200 000 events, sampled above that.
 
+Experiments (`packages/experiments`, `packages/db`, `apps/bench`):
+
+- `runExperiment` knows nothing of the database: it hands results to an `ExperimentStore`, pair by pair in one transaction, and skips pairs the store already has (`query_pairs.seq`). Measuring is synchronous; saving is awaited between pairs.
+- Every random choice is seeded per graph and purpose (`randomFor`), so a continued run has the same pairs and the same algorithm order.
+- `planExperiment` resolves a configuration into the stored one (graphs, pair counts, file hashes, explicit options). The CLI continues an experiment only if that is identical; a rebuilt graph stops it.
+- `executeExperiment` (db) is the one way to run a stored experiment: environment per session, `requireAcPower`, status. Only `ConfigError` and `OptimalityError` messages are stored and shown (`publicError`).
+- Changing the order or content of the random draws changes the pairs of future experiments: do not do it casually.
+- Dashboard logic is pure, in `apps/web/lib/experiment-charts.ts`; chart exports are redrawn in the light theme.
+
 API (`apps/api`):
 
 - Request and response schemas live in `packages/shared/src/api.ts`; the binary formats for traces (`PFE1`) and networks (`PFN1`) in `binary.ts`; every Ukrainian string in `uk.ts`.
 - `buildApp` (app.ts) is separate from `server.ts` for tests. Graph lists come from the `meta.json` files, not the database; only experiments need the database.
 - Workers get the graph as a `SharedArrayBuffer`, parse it per task and keep nothing, so `GraphCache` alone decides what is cached. A worker collects garbage before a task on a different graph than its previous one (otherwise it retains evicted graphs); an idle worker keeps its last graph (docs/measurements/memory.md). `RouteService` counts active searches itself: piscina's `maxQueue` does not apply to abortable tasks.
-- The Prisma client is generated into `src/generated/` (git-ignored) by the root `postinstall`.
+- The Prisma schema and client live in `packages/db`; the client is generated into its `src/generated/` (git-ignored) by the root `postinstall`.
+- `ExperimentRunner` runs one queued web experiment at a time in a worker thread; `running` ones are requeued on start.
 - On Windows, stopping `pnpm dev` can leave the server process holding port 4000.
 
 Web (`apps/web`, Next.js 16, Tailwind 4, shadcn/ui):
