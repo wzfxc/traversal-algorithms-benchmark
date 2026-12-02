@@ -1,0 +1,49 @@
+<svg width="1280" height="780" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 1280 780">
+<rect width="1280" height="780" x="0" y="0" fill="#ffffff"></rect>
+<path d="M120 574.5L1240 574.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr67-cls-437"></path>
+<path d="M120 408.5L1240 408.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr67-cls-437"></path>
+<path d="M120 242.5L1240 242.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr67-cls-437"></path>
+<path d="M120 76.5L1240 76.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr67-cls-437"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:18px;font-family:Arial, sans-serif;" xml:space="preserve" y="-9" transform="matrix(0,-1,1,0,31.34,325)" fill="#62626a">Розкрито вершин</text>
+<path d="M120 574.5L1240 574.5" fill="none" pointer-events="visible" stroke="#e4e4e7" stroke-linecap="round" class="zr67-cls-437"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="translate(112 574)" fill="#62626a">100</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 408)" fill="#62626a">1 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 242)" fill="#62626a">10 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 76)" fill="#62626a">100 000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(306.6667 582)" fill="#18181b">Dijkstra</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" y="8" transform="translate(680 582)" fill="#18181b">A* (octile)</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" y="8" transform="translate(1053.3333 582)" fill="#18181b">Jump Point </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" y="24" transform="translate(1053.3333 582)" fill="#18181b">Search </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="40" transform="translate(1053.3333 582)" fill="#18181b">(octile)</text>
+<path d="M286.7 228.4L326.7 228.4L326.7 148.5L286.7 148.5ZM306.7 331L306.7 228.4M306.7 130.7L306.7 148.5M286.7 331L326.7 331M286.7 130.7L326.7 130.7M286.7 176.4L326.7 176.4" fill="#0072B255" stroke="#0072B2" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr67-cls-438"></path>
+<path d="M660 393.8L700 393.8L700 282.7L660 282.7ZM680 501.6L680 393.8M680 233.9L680 282.7M660 501.6L700 501.6M660 233.9L700 233.9M660 329.1L700 329.1" fill="#009E7355" stroke="#009E73" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr67-cls-439"></path>
+<path d="M1033.3 443.6L1073.3 443.6L1073.3 329.3L1033.3 329.3ZM1053.3 551.3L1053.3 443.6M1053.3 280.1L1053.3 329.3M1033.3 551.3L1073.3 551.3M1033.3 280.1L1073.3 280.1M1033.3 376.9L1073.3 376.9" fill="#00A5A555" stroke="#00A5A5" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr67-cls-440"></path>
+<path d="M-5 -5l10 0l0 10l-10 0Z" transform="translate(640 13)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr67-cls-437"></path>
+<path d="M-563.5 -5l1127.1 0l0 68l-1127.1 0Z" transform="translate(640 711)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr67-cls-437"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:22px;font-family:Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="11" transform="translate(640 711)" fill="#18181b">Розподіл: Розкрито вершин, grid-random-256x256-d25-s1 (вуса — p5 і p95)</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="37" transform="translate(640 711)" fill="#62626a">E8 №80. 12th Gen Intel(R) Core(TM) i5-12450H, 16 ГБ, Windows 11 Pro, Node v26.13.1, від мережі, режим «найвища продуктивність», </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="51" transform="translate(640 711)" fill="#62626a">план «Збалансований», 02.12.2026. Різниці часу менші за 7 % не значущі.</text>
+<style ><![CDATA[
+.zr67-cls-437:hover {
+pointer-events:none;
+}
+.zr67-cls-438:hover {
+cursor:pointer;
+fill:rgba(0,125,195,0.3333333333333333);
+stroke-width:2;
+}
+.zr67-cls-439:hover {
+cursor:pointer;
+fill:rgba(0,173,126,0.3333333333333333);
+stroke-width:2;
+}
+.zr67-cls-440:hover {
+cursor:pointer;
+fill:rgba(0,181,181,0.3333333333333333);
+stroke-width:2;
+}
+
+]]>
+
+</style>
+</svg>

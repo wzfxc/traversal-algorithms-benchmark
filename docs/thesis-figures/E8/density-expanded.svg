@@ -1,0 +1,129 @@
+<svg width="1280" height="780" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 1280 780">
+<rect width="1280" height="780" x="0" y="0" fill="#ffffff"></rect>
+<path d="M120 582.5L1240 582.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M120 413.5L1240 413.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M120 244.5L1240 244.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M120 76.5L1240 76.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M120.5 76L120.5 582" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M306.5 76L306.5 582" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M493.5 76L493.5 582" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M680.5 76L680.5 582" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M866.5 76L866.5 582" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M1053.5 76L1053.5 582" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M1240.5 76L1240.5 582" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:18px;font-family:Arial, sans-serif;" xml:space="preserve" y="-9" transform="matrix(0,-1,1,0,31.34,329)" fill="#62626a">Розкрито вершин</text>
+<path d="M120.5 582L120.5 76" fill="none" pointer-events="visible" stroke="#e4e4e7" stroke-linecap="round" class="zr71-cls-456"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:18px;font-family:Arial, sans-serif;" xml:space="preserve" y="9" transform="translate(680 626)" fill="#62626a">Щільність перешкод, %</text>
+<path d="M120 582.5L1240 582.5" fill="none" pointer-events="visible" stroke="#e4e4e7" stroke-linecap="round" class="zr71-cls-456"></path>
+<path d="M120 582.5L115 582.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M120 413.5L115 413.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M120 244.5L115 244.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M120 76.5L115 76.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M120.5 582L120.5 587" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M306.5 582L306.5 587" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M493.5 582L493.5 587" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M680.5 582L680.5 587" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M866.5 582L866.5 587" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M1053.5 582L1053.5 587" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<path d="M1240.5 582L1240.5 587" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr71-cls-456"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="translate(112 582)" fill="#62626a">100</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 413.3333)" fill="#62626a">1 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 244.6667)" fill="#62626a">10 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 76)" fill="#62626a">100 000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(120 590)" fill="#62626a">10</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(306.6667 590)" fill="#62626a">15</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(493.3333 590)" fill="#62626a">20</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(680 590)" fill="#62626a">25</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(866.6667 590)" fill="#62626a">30</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(1053.3333 590)" fill="#62626a">35</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(1240 590)" fill="#62626a">40</text>
+<g clip-path="url(#zr71-c0)">
+<path d="M120 165.1L306.7 167.7L493.3 177.6L680 178L866.7 188.3L1053.3 192.8L1240 264.7" fill="none" pointer-events="visible" stroke="#0072B2" stroke-width="2" stroke-linejoin="bevel" class="zr71-cls-458"></path>
+</g>
+<g clip-path="url(#zr71-c1)">
+<path d="M120 383.5L306.7 374.1L493.3 355.4L680 333.1L866.7 320.8L1053.3 295.9L1240 307.3" fill="none" pointer-events="visible" stroke="#009E73" stroke-width="2" stroke-linejoin="bevel" class="zr71-cls-458"></path>
+</g>
+<g clip-path="url(#zr71-c2)">
+<path d="M120 444.4L306.7 426.6L493.3 404.7L680 381.8L866.7 372.6L1053.3 352.1L1240 367" fill="none" pointer-events="visible" stroke="#00A5A5" stroke-width="2" stroke-linejoin="bevel" class="zr71-cls-458"></path>
+</g>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,120,165.1371)" fill="#0072B2" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr71-cls-459"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,306.6667,167.6609)" fill="#0072B2" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr71-cls-459"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,493.3333,177.6354)" fill="#0072B2" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr71-cls-459"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,680,178.0325)" fill="#0072B2" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr71-cls-459"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,866.6667,188.2758)" fill="#0072B2" ecmeta_series_index="0" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr71-cls-459"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,1053.3334,192.833)" fill="#0072B2" ecmeta_series_index="0" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr71-cls-459"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,1240,264.7454)" fill="#0072B2" ecmeta_series_index="0" ecmeta_data_index="6" ecmeta_ssr_type="chart" class="zr71-cls-459"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,120,383.5106)" fill="#009E73" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr71-cls-460"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,306.6667,374.1204)" fill="#009E73" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr71-cls-460"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,493.3333,355.4284)" fill="#009E73" ecmeta_series_index="1" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr71-cls-460"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,680,333.128)" fill="#009E73" ecmeta_series_index="1" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr71-cls-460"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,866.6667,320.7658)" fill="#009E73" ecmeta_series_index="1" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr71-cls-460"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,1053.3334,295.9476)" fill="#009E73" ecmeta_series_index="1" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr71-cls-460"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,1240,307.2675)" fill="#009E73" ecmeta_series_index="1" ecmeta_data_index="6" ecmeta_ssr_type="chart" class="zr71-cls-460"></path>
+<path d="M-0.5 -1L0.5 -1A0.5 0.5 0 0 1 1 -0.5L1 0.5A0.5 0.5 0 0 1 0.5 1L-0.5 1A0.5 0.5 0 0 1 -1 0.5L-1 -0.5A0.5 0.5 0 0 1 -0.5 -1Z" transform="matrix(4,0,0,4,120,444.4392)" fill="#00A5A5" ecmeta_series_index="2" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr71-cls-461"></path>
+<path d="M-0.5 -1L0.5 -1A0.5 0.5 0 0 1 1 -0.5L1 0.5A0.5 0.5 0 0 1 0.5 1L-0.5 1A0.5 0.5 0 0 1 -1 0.5L-1 -0.5A0.5 0.5 0 0 1 -0.5 -1Z" transform="matrix(4,0,0,4,306.6667,426.5861)" fill="#00A5A5" ecmeta_series_index="2" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr71-cls-461"></path>
+<path d="M-0.5 -1L0.5 -1A0.5 0.5 0 0 1 1 -0.5L1 0.5A0.5 0.5 0 0 1 0.5 1L-0.5 1A0.5 0.5 0 0 1 -1 0.5L-1 -0.5A0.5 0.5 0 0 1 -0.5 -1Z" transform="matrix(4,0,0,4,493.3333,404.7056)" fill="#00A5A5" ecmeta_series_index="2" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr71-cls-461"></path>
+<path d="M-0.5 -1L0.5 -1A0.5 0.5 0 0 1 1 -0.5L1 0.5A0.5 0.5 0 0 1 0.5 1L-0.5 1A0.5 0.5 0 0 1 -1 0.5L-1 -0.5A0.5 0.5 0 0 1 -0.5 -1Z" transform="matrix(4,0,0,4,680,381.7762)" fill="#00A5A5" ecmeta_series_index="2" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr71-cls-461"></path>
+<path d="M-0.5 -1L0.5 -1A0.5 0.5 0 0 1 1 -0.5L1 0.5A0.5 0.5 0 0 1 0.5 1L-0.5 1A0.5 0.5 0 0 1 -1 0.5L-1 -0.5A0.5 0.5 0 0 1 -0.5 -1Z" transform="matrix(4,0,0,4,866.6667,372.5925)" fill="#00A5A5" ecmeta_series_index="2" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr71-cls-461"></path>
+<path d="M-0.5 -1L0.5 -1A0.5 0.5 0 0 1 1 -0.5L1 0.5A0.5 0.5 0 0 1 0.5 1L-0.5 1A0.5 0.5 0 0 1 -1 0.5L-1 -0.5A0.5 0.5 0 0 1 -0.5 -1Z" transform="matrix(4,0,0,4,1053.3334,352.0676)" fill="#00A5A5" ecmeta_series_index="2" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr71-cls-461"></path>
+<path d="M-0.5 -1L0.5 -1A0.5 0.5 0 0 1 1 -0.5L1 0.5A0.5 0.5 0 0 1 0.5 1L-0.5 1A0.5 0.5 0 0 1 -1 0.5L-1 -0.5A0.5 0.5 0 0 1 -0.5 -1Z" transform="matrix(4,0,0,4,1240,366.9947)" fill="#00A5A5" ecmeta_series_index="2" ecmeta_data_index="6" ecmeta_ssr_type="chart" class="zr71-cls-461"></path>
+<path d="M-5 -5l449.3 0l0 27l-449.3 0Z" transform="translate(420.345 13)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr71-cls-456"></path>
+<path d="M0 7L25 7" transform="translate(421.345 14.5)" fill="#000" stroke="#0072B2" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="zr71-cls-456"></path>
+<path d="M18.1 7A5.6 5.6 0 1 1 18.1 6.4A5.6 5.6 0 0 1 18.1 7" transform="translate(421.345 14.5)" fill="#0072B2" class="zr71-cls-456"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:Arial, sans-serif;" x="30" y="7" transform="translate(421.345 14.5)" fill="#18181b">Dijkstra</text>
+<path d="M-1 -1.5l87.6 0l0 17l-87.6 0Z" transform="translate(421.345 14.5)" fill="none" pointer-events="visible" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="legend" class="zr71-cls-462"></path>
+<path d="M0 7L25 7" transform="translate(516.955 14.5)" fill="#000" stroke="#009E73" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="zr71-cls-456"></path>
+<path d="M18.1 7A5.6 5.6 0 1 1 18.1 6.4A5.6 5.6 0 0 1 18.1 7" transform="translate(516.955 14.5)" fill="#009E73" class="zr71-cls-456"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:Arial, sans-serif;" xml:space="preserve" x="30" y="7" transform="translate(516.955 14.5)" fill="#18181b">A* (octile)</text>
+<path d="M-1 -1.5l104.8 0l0 17l-104.8 0Z" transform="translate(516.955 14.5)" fill="none" pointer-events="visible" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="legend" class="zr71-cls-462"></path>
+<path d="M0 7L25 7" transform="translate(629.735 14.5)" fill="#000" stroke="#00A5A5" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="zr71-cls-456"></path>
+<path d="M9.7 1.4L15.3 1.4A2.8 2.8 0 0 1 18.1 4.2L18.1 9.8A2.8 2.8 0 0 1 15.3 12.6L9.7 12.6A2.8 2.8 0 0 1 6.9 9.8L6.9 4.2A2.8 2.8 0 0 1 9.7 1.4Z" transform="translate(629.735 14.5)" fill="#00A5A5" class="zr71-cls-456"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:Arial, sans-serif;" xml:space="preserve" x="30" y="7" transform="translate(629.735 14.5)" fill="#18181b">Jump Point Search (octile)</text>
+<path d="M-1 -1.5l230.9 0l0 17l-230.9 0Z" transform="translate(629.735 14.5)" fill="none" pointer-events="visible" ecmeta_series_index="2" ecmeta_data_index="2" ecmeta_ssr_type="legend" class="zr71-cls-462"></path>
+<path d="M-563.5 -5l1127.1 0l0 68l-1127.1 0Z" transform="translate(640 711)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr71-cls-456"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:22px;font-family:Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="11" transform="translate(640 711)" fill="#18181b">Залежність від щільності перешкод: Розкрито вершин</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="37" transform="translate(640 711)" fill="#62626a">E8 №80. 12th Gen Intel(R) Core(TM) i5-12450H, 16 ГБ, Windows 11 Pro, Node v26.13.1, від мережі, режим «найвища продуктивність», </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="51" transform="translate(640 711)" fill="#62626a">план «Збалансований», 02.12.2026. Різниці часу менші за 7 % не значущі.</text>
+<defs >
+<clipPath id="zr71-c0">
+<path d="M119 75l1122 0l0 508l-1122 0Z" fill="#000" class="zr71-cls-457"></path>
+</clipPath>
+<clipPath id="zr71-c1">
+<path d="M119 75l1122 0l0 508l-1122 0Z" fill="#000" class="zr71-cls-457"></path>
+</clipPath>
+<clipPath id="zr71-c2">
+<path d="M119 75l1122 0l0 508l-1122 0Z" fill="#000" class="zr71-cls-457"></path>
+</clipPath>
+</defs>
+<style ><![CDATA[
+.zr71-cls-456:hover {
+pointer-events:none;
+}
+.zr71-cls-457:hover {
+cursor:pointer;
+fill:rgba(0,0,0,1);
+}
+.zr71-cls-458:hover {
+cursor:pointer;
+}
+.zr71-cls-459:hover {
+cursor:pointer;
+fill:rgba(0,125,195,1);
+}
+.zr71-cls-460:hover {
+cursor:pointer;
+fill:rgba(0,173,126,1);
+}
+.zr71-cls-461:hover {
+cursor:pointer;
+fill:rgba(0,181,181,1);
+}
+.zr71-cls-462:hover {
+cursor:pointer;
+fill:rgba(0,0,0,0);
+}
+
+]]>
+
+</style>
+</svg>

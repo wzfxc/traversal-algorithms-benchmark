@@ -1,0 +1,89 @@
+<svg width="1280" height="780" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 1280 780">
+<rect width="1280" height="780" x="0" y="0" fill="#ffffff"></rect>
+<path d="M120 526.5L1240 526.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr9-cls-90"></path>
+<path d="M120 376.5L1240 376.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr9-cls-90"></path>
+<path d="M120 226.5L1240 226.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr9-cls-90"></path>
+<path d="M120 76.5L1240 76.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr9-cls-90"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:18px;font-family:Arial, sans-serif;" xml:space="preserve" y="-9" transform="matrix(0,-1,1,0,31.34,301)" fill="#62626a">Розкрито вершин</text>
+<path d="M120 526.5L1240 526.5" fill="none" pointer-events="visible" stroke="#e4e4e7" stroke-linecap="round" class="zr9-cls-90"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="translate(112 526)" fill="#62626a">100</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 376)" fill="#62626a">1 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 226)" fill="#62626a">10 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 76)" fill="#62626a">100 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,182.2222,534)" fill="#18181b">BFS</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,306.6667,534)" fill="#18181b">DFS</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,431.1111,534)" fill="#18181b">Dijkstra</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="matrix(0.766,-0.643,0.643,0.766,555.5556,534)" fill="#18181b">Greedy Best-First</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,680,534)" fill="#18181b">A*</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="matrix(0.766,-0.643,0.643,0.766,804.4444,534)" fill="#18181b">Weighted A* (w=1.5)</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="matrix(0.766,-0.643,0.643,0.766,928.8889,534)" fill="#18181b">Bidirectional Dijkstra</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="matrix(0.766,-0.643,0.643,0.766,1053.3333,534)" fill="#18181b">Bidirectional A*</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="matrix(0.766,-0.643,0.643,0.766,1177.7778,534)" fill="#18181b">ALT (k=16)</text>
+<path d="M162.2 179.2L202.2 179.2L202.2 104.4L162.2 104.4ZM182.2 285.3L182.2 179.2M182.2 90.1L182.2 104.4M162.2 285.3L202.2 285.3M162.2 90.1L202.2 90.1M162.2 133.9L202.2 133.9" fill="#E69F0055" stroke="#E69F00" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr9-cls-91"></path>
+<path d="M286.7 178.6L326.7 178.6L326.7 106.2L286.7 106.2ZM306.7 285.8L306.7 178.6M306.7 89.9L306.7 106.2M286.7 285.8L326.7 285.8M286.7 89.9L326.7 89.9M286.7 133.4L326.7 133.4" fill="#D55E0055" stroke="#D55E00" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr9-cls-92"></path>
+<path d="M411.1 181.1L451.1 181.1L451.1 103.8L411.1 103.8ZM431.1 277.6L431.1 181.1M431.1 89.8L431.1 103.8M411.1 277.6L451.1 277.6M411.1 89.8L451.1 89.8M411.1 132.8L451.1 132.8" fill="#0072B255" stroke="#0072B2" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr9-cls-93"></path>
+<path d="M535.6 460.9L575.6 460.9L575.6 372.9L535.6 372.9ZM555.6 523.5L555.6 460.9M555.6 243.9L555.6 372.9M535.6 523.5L575.6 523.5M535.6 243.9L575.6 243.9M535.6 423.2L575.6 423.2" fill="#9A9A0055" stroke="#9A9A00" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr9-cls-94"></path>
+<path d="M660 291.9L700 291.9L700 185.5L660 185.5ZM680 398.1L680 291.9M680 141.7L680 185.5M660 398.1L700 398.1M660 141.7L700 141.7M660 235.5L700 235.5" fill="#009E7355" stroke="#009E73" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr9-cls-95"></path>
+<path d="M784.4 423.6L824.4 423.6L824.4 315.5L784.4 315.5ZM804.4 494.2L804.4 423.6M804.4 206.8L804.4 315.5M784.4 494.2L824.4 494.2M784.4 206.8L824.4 206.8M784.4 376.8L824.4 376.8" fill="#6CC36C55" stroke="#6CC36C" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr9-cls-96"></path>
+<path d="M908.9 208.4L948.9 208.4L948.9 120.6L908.9 120.6ZM928.9 319L928.9 208.4M928.9 105.7L928.9 120.6M908.9 319L948.9 319M908.9 105.7L948.9 105.7M908.9 154.7L948.9 154.7" fill="#56B4E955" stroke="#56B4E9" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="6" ecmeta_ssr_type="chart" class="zr9-cls-97"></path>
+<path d="M1033.3 299.6L1073.3 299.6L1073.3 199.3L1033.3 199.3ZM1053.3 397.4L1053.3 299.6M1053.3 150.7L1053.3 199.3M1033.3 397.4L1073.3 397.4M1033.3 150.7L1073.3 150.7M1033.3 249.6L1073.3 249.6" fill="#2E7D3255" stroke="#2E7D32" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="7" ecmeta_ssr_type="chart" class="zr9-cls-98"></path>
+<path d="M1157.8 394.2L1197.8 394.2L1197.8 286.6L1157.8 286.6ZM1177.8 477.5L1177.8 394.2M1177.8 233.9L1177.8 286.6M1157.8 477.5L1197.8 477.5M1157.8 233.9L1197.8 233.9M1157.8 337.1L1197.8 337.1" fill="#8E44AD55" stroke="#8E44AD" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="8" ecmeta_ssr_type="chart" class="zr9-cls-99"></path>
+<path d="M-5 -5l10 0l0 10l-10 0Z" transform="translate(640 13)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr9-cls-90"></path>
+<path d="M-611.1 -5l1222.2 0l0 68l-1222.2 0Z" transform="translate(640 711)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr9-cls-90"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:22px;font-family:Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="11" transform="translate(640 711)" fill="#18181b">Розподіл: Розкрито вершин, Київська область і Київ (вуса — p5 і p95)</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="37" transform="translate(640 711)" fill="#62626a">E1 №71. 12th Gen Intel(R) Core(TM) i5-12450H, 16 ГБ, Windows 11 Pro, Node v26.13.1, від мережі, режим «найвища продуктивність», </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="51" transform="translate(640 711)" fill="#62626a">план «Збалансований», 02.12.2026. Різниці часу менші за 7 % не значущі.</text>
+<style ><![CDATA[
+.zr9-cls-90:hover {
+pointer-events:none;
+}
+.zr9-cls-91:hover {
+cursor:pointer;
+fill:rgba(253,174,0,0.3333333333333333);
+stroke-width:2;
+}
+.zr9-cls-92:hover {
+cursor:pointer;
+fill:rgba(234,103,0,0.3333333333333333);
+stroke-width:2;
+}
+.zr9-cls-93:hover {
+cursor:pointer;
+fill:rgba(0,125,195,0.3333333333333333);
+stroke-width:2;
+}
+.zr9-cls-94:hover {
+cursor:pointer;
+fill:rgba(169,169,0,0.3333333333333333);
+stroke-width:2;
+}
+.zr9-cls-95:hover {
+cursor:pointer;
+fill:rgba(0,173,126,0.3333333333333333);
+stroke-width:2;
+}
+.zr9-cls-96:hover {
+cursor:pointer;
+fill:rgba(118,214,118,0.3333333333333333);
+stroke-width:2;
+}
+.zr9-cls-97:hover {
+cursor:pointer;
+fill:rgba(94,198,255,0.3333333333333333);
+stroke-width:2;
+}
+.zr9-cls-98:hover {
+cursor:pointer;
+fill:rgba(50,137,55,0.3333333333333333);
+stroke-width:2;
+}
+.zr9-cls-99:hover {
+cursor:pointer;
+fill:rgba(156,74,190,0.3333333333333333);
+stroke-width:2;
+}
+
+]]>
+
+</style>
+</svg>

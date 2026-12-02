@@ -1,0 +1,70 @@
+<svg width="1280" height="780" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 1280 780">
+<rect width="1280" height="780" x="0" y="0" fill="#ffffff"></rect>
+<path d="M120 526.5L1240 526.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr62-cls-410"></path>
+<path d="M120 413.5L1240 413.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr62-cls-410"></path>
+<path d="M120 301.5L1240 301.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr62-cls-410"></path>
+<path d="M120 188.5L1240 188.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr62-cls-410"></path>
+<path d="M120 76.5L1240 76.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr62-cls-410"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:18px;font-family:Arial, sans-serif;" xml:space="preserve" y="-9" transform="matrix(0,-1,1,0,31.34,301)" fill="#62626a">Розкрито вершин</text>
+<path d="M120 526.5L1240 526.5" fill="none" pointer-events="visible" stroke="#e4e4e7" stroke-linecap="round" class="zr62-cls-410"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="translate(112 526)" fill="#62626a">10</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="translate(112 413.5)" fill="#62626a">100</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 301)" fill="#62626a">1 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 188.5)" fill="#62626a">10 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="translate(112 76)" fill="#62626a">100 000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,213.3333,534)" fill="#18181b">Dijkstra</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,400,534)" fill="#18181b">A*</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="matrix(0.766,-0.643,0.643,0.766,586.6667,534)" fill="#18181b">Bidirectional Dijkstra</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="matrix(0.766,-0.643,0.643,0.766,773.3333,534)" fill="#18181b">Bidirectional A*</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="matrix(0.766,-0.643,0.643,0.766,960,534)" fill="#18181b">ALT (k=16)</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" transform="matrix(0.766,-0.643,0.643,0.766,1146.6667,534)" fill="#18181b">Weighted A* (w=1.5)</text>
+<path d="M193.3 217.5L233.3 217.5L233.3 155.1L193.3 155.1ZM213.3 282.1L213.3 217.5M213.3 145.7L213.3 155.1M193.3 282.1L233.3 282.1M193.3 145.7L233.3 145.7M193.3 172.8L233.3 172.8" fill="#0072B255" stroke="#0072B2" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr62-cls-411"></path>
+<path d="M380 278.9L420 278.9L420 196.3L380 196.3ZM400 349.5L400 278.9M400 158.6L400 196.3M380 349.5L420 349.5M380 158.6L420 158.6M380 234.9L420 234.9" fill="#009E7355" stroke="#009E73" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr62-cls-412"></path>
+<path d="M566.7 229.3L606.7 229.3L606.7 160.8L566.7 160.8ZM586.7 302.6L586.7 229.3M586.7 147.2L586.7 160.8M566.7 302.6L606.7 302.6M566.7 147.2L606.7 147.2M566.7 190.4L606.7 190.4" fill="#56B4E955" stroke="#56B4E9" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr62-cls-413"></path>
+<path d="M753.3 277.9L793.3 277.9L793.3 198.9L753.3 198.9ZM773.3 340.4L773.3 277.9M773.3 150.7L773.3 198.9M753.3 340.4L793.3 340.4M753.3 150.7L793.3 150.7M753.3 234.2L793.3 234.2" fill="#2E7D3255" stroke="#2E7D32" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr62-cls-414"></path>
+<path d="M940 354.5L980 354.5L980 288.1L940 288.1ZM960 417.4L960 354.5M960 249L960 288.1M940 417.4L980 417.4M940 249L980 249M940 320.8L980 320.8" fill="#8E44AD55" stroke="#8E44AD" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr62-cls-415"></path>
+<path d="M1126.7 362L1166.7 362L1166.7 284.7L1126.7 284.7ZM1146.7 417.6L1146.7 362M1146.7 190.7L1146.7 284.7M1126.7 417.6L1166.7 417.6M1126.7 190.7L1166.7 190.7M1126.7 324.2L1166.7 324.2" fill="#6CC36C55" stroke="#6CC36C" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr62-cls-416"></path>
+<path d="M-5 -5l10 0l0 10l-10 0Z" transform="translate(640 13)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr62-cls-410"></path>
+<path d="M-571.9 -5l1143.9 0l0 68l-1143.9 0Z" transform="translate(640 711)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr62-cls-410"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:22px;font-family:Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="11" transform="translate(640 711)" fill="#18181b">Розподіл: Розкрито вершин, Магістралі України (вуса — p5 і p95)</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="37" transform="translate(640 711)" fill="#62626a">E7 №83. 12th Gen Intel(R) Core(TM) i5-12450H, 16 ГБ, Windows 11 Pro, Node v26.13.1, від мережі, режим «найвища продуктивність», </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="51" transform="translate(640 711)" fill="#62626a">план «Збалансований», 02.12.2026. Різниці часу менші за 7 % не значущі.</text>
+<style ><![CDATA[
+.zr62-cls-410:hover {
+pointer-events:none;
+}
+.zr62-cls-411:hover {
+cursor:pointer;
+fill:rgba(0,125,195,0.3333333333333333);
+stroke-width:2;
+}
+.zr62-cls-412:hover {
+cursor:pointer;
+fill:rgba(0,173,126,0.3333333333333333);
+stroke-width:2;
+}
+.zr62-cls-413:hover {
+cursor:pointer;
+fill:rgba(94,198,255,0.3333333333333333);
+stroke-width:2;
+}
+.zr62-cls-414:hover {
+cursor:pointer;
+fill:rgba(50,137,55,0.3333333333333333);
+stroke-width:2;
+}
+.zr62-cls-415:hover {
+cursor:pointer;
+fill:rgba(156,74,190,0.3333333333333333);
+stroke-width:2;
+}
+.zr62-cls-416:hover {
+cursor:pointer;
+fill:rgba(118,214,118,0.3333333333333333);
+stroke-width:2;
+}
+
+]]>
+
+</style>
+</svg>

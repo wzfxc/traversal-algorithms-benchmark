@@ -1,0 +1,53 @@
+<svg width="1280" height="780" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 1280 780">
+<rect width="1280" height="780" x="0" y="0" fill="#ffffff"></rect>
+<path d="M120 574.5L1240 574.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr41-cls-319"></path>
+<path d="M120 408.5L1240 408.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr41-cls-319"></path>
+<path d="M120 242.5L1240 242.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr41-cls-319"></path>
+<path d="M120 76.5L1240 76.5" fill="none" pointer-events="visible" stroke="#e4e4e7" class="zr41-cls-319"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:18px;font-family:Arial, sans-serif;" xml:space="preserve" y="-9" transform="matrix(0,-1,1,0,38,325)" fill="#62626a">Час, мс</text>
+<path d="M120 574.5L1240 574.5" fill="none" pointer-events="visible" stroke="#e4e4e7" stroke-linecap="round" class="zr41-cls-319"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="translate(112 574)" fill="#62626a">0,01</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="translate(112 408)" fill="#62626a">0,1</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="translate(112 242)" fill="#62626a">1</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, sans-serif;" transform="translate(112 76)" fill="#62626a">10</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(232 582)" fill="#18181b">Dijkstra</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="8" transform="translate(456 582)" fill="#18181b">A*</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" y="8" transform="translate(680 582)" fill="#18181b">A* </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="24" transform="translate(680 582)" fill="#18181b">(equirectang</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" y="40" transform="translate(680 582)" fill="#18181b">ular)</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" y="8" transform="translate(904 582)" fill="#18181b">A* (zero)</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" y="8" transform="translate(1128 582)" fill="#18181b">ALT (k=16)</text>
+<path d="M212 204.6L252 204.6L252 114.5L212 114.5ZM232 326.4L232 204.6M232 99L232 114.5M212 326.4L252 326.4M212 99L252 99M212 147L252 147" fill="#0072B255" stroke="#0072B2" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr41-cls-320"></path>
+<path d="M436 231.7L476 231.7L476 119.4L436 119.4ZM456 337.8L456 231.7M456 87L456 119.4M436 337.8L476 337.8M436 87L476 87M436 161.9L476 161.9" fill="#009E7355" stroke="#009E73" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr41-cls-321"></path>
+<path d="M660 248.4L700 248.4L700 133.2L660 133.2ZM680 355.2L680 248.4M680 100L680 133.2M660 355.2L700 355.2M660 100L700 100M660 176.2L700 176.2" fill="#009E7355" stroke="#009E73" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr41-cls-321"></path>
+<path d="M884 203.3L924 203.3L924 112.2L884 112.2ZM904 323.9L904 203.3M904 96.4L904 112.2M884 323.9L924 323.9M884 96.4L924 96.4M884 144.1L924 144.1" fill="#009E7355" stroke="#009E73" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr41-cls-321"></path>
+<path d="M1108 402.1L1148 402.1L1148 286.1L1108 286.1ZM1128 509.3L1128 402.1M1128 239.7L1128 286.1M1108 509.3L1148 509.3M1108 239.7L1148 239.7M1108 336.9L1148 336.9" fill="#8E44AD55" stroke="#8E44AD" stroke-width="2" ecmeta_series_index="0" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr41-cls-322"></path>
+<path d="M-5 -5l10 0l0 10l-10 0Z" transform="translate(640 13)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr41-cls-319"></path>
+<path d="M-579.1 -5l1158.1 0l0 68l-1158.1 0Z" transform="translate(640 711)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr41-cls-319"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:22px;font-family:Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="11" transform="translate(640 711)" fill="#18181b">Розподіл: Час, мс, Київська область і Київ (вуса — p5 і p95)</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="37" transform="translate(640 711)" fill="#62626a">E4-time №76. 12th Gen Intel(R) Core(TM) i5-12450H, 16 ГБ, Windows 11 Pro, Node v26.13.1, від мережі, режим «найвища продуктивність», </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="51" transform="translate(640 711)" fill="#62626a">план «Збалансований», 02.12.2026. Різниці часу менші за 7 % не значущі.</text>
+<style ><![CDATA[
+.zr41-cls-319:hover {
+pointer-events:none;
+}
+.zr41-cls-320:hover {
+cursor:pointer;
+fill:rgba(0,125,195,0.3333333333333333);
+stroke-width:2;
+}
+.zr41-cls-321:hover {
+cursor:pointer;
+fill:rgba(0,173,126,0.3333333333333333);
+stroke-width:2;
+}
+.zr41-cls-322:hover {
+cursor:pointer;
+fill:rgba(156,74,190,0.3333333333333333);
+stroke-width:2;
+}
+
+]]>
+
+</style>
+</svg>
