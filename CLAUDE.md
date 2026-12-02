@@ -37,7 +37,7 @@ pnpm bench archive 21-65 67             # service series: hidden in /experiments
 pnpm bench final --list                 # every final run of the thesis with a time estimate (experiments/final.yaml)
 pnpm bench final                        # warm-up run, then E1-E8 in order; the same command continues after an interruption
 pnpm bench export <experimentId> --out results.csv
-pnpm figures [--only E1,E2] [--experiment 67]   # thesis tables and charts -> docs/thesis-figures/ (reads the database; never while final runs are going)
+pnpm figures [--only E1,E2] [--experiment 67]   # thesis tables and charts -> docs/thesis-figures/ (reads the database; never while final runs are going; the README index lists only what this call built)
 pnpm bench preprocess --graph kyiv --algorithm alt --landmarks 16   # recompute and time landmarks
 pnpm dev                 # API on :4000 (Swagger at /api/docs) and web on :3000
 pnpm build               # production build of the web app

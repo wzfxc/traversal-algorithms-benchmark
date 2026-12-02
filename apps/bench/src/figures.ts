@@ -51,6 +51,7 @@ import {
   breakEven,
   conditionsLine,
   conditionsMarkdown,
+  latestSeries,
   summaryCsvRows,
   summaryTable,
   toCsv,
@@ -62,6 +63,16 @@ const SIZE = { width: 1280, height: 780 };
 /** More graphs than this: box plots only for the smallest, the middle and the largest. */
 const MAX_BOX_GRAPHS = 6;
 const FONT = 'Arial, sans-serif';
+
+/** What happened to particular runs, added to their `conditions.md`. */
+const RUN_NOTES: Record<number, string[]> = {
+  // The final E6.
+  78: [
+    'Прогін виконано у два заходи. Перший зупинився на старті з помилкою (дочірній процес зник до прив’язки до ядер) і не зберіг жодної пари; усі пари виміряні в другому (сеанс 2).',
+    'Передобчислення ALT: використано найновішу серію (02.12.2026, 23:24–23:28). Старіші серії в базі не використовуються: серію 20:44 виміряно під навантаженням (відкриті інші програми), і для частини графів вона повільніша до 54 %; серія з фінального прогону (21:35) відрізняється від найновішої не більше ніж на 11 %.',
+    '**Увага, часи під питанням:** на тих самих парах (розкриті вершини збігаються) медіанний час A* і ALT (16) тут більший, ніж в E2 (№73): `kyiv` на 10 %, `kyiv-oblast` на 18–19 %, `ukraine` на 34–49 %, тобто понад поріг значущості. Причину не з’ясовано.',
+  ],
+};
 
 type Option = echarts.EChartsOption;
 
@@ -266,11 +277,17 @@ async function preprocessing(c: Context, summary: ExperimentSummary) {
   });
   const groups = new Map<
     string,
-    { graphId: string; landmarks: number; best: number[]; other: number[]; bytes: bigint }
+    {
+      graphId: string;
+      landmarks: number;
+      best: { ms: number; warmup: boolean }[];
+      other: { ms: number; warmup: boolean }[];
+      bytes: bigint;
+    }
   >();
   for (const row of rows) {
     const p = row.params as PreprocessParams;
-    if (p.warmup || p.metric !== config.metric || p.strategy !== config.landmarkStrategy) continue;
+    if (p.metric !== config.metric || p.strategy !== config.landmarkStrategy) continue;
     const key = `${row.graphId}|${p.landmarks}`;
     const group = groups.get(key) ?? {
       graphId: row.graphId,
@@ -280,7 +297,7 @@ async function preprocessing(c: Context, summary: ExperimentSummary) {
       bytes: row.bytes,
     };
     const reliable = p.power?.mode === 'best-performance' && p.power.source === 'ac';
-    (reliable ? group.best : group.other).push(row.timeMs);
+    (reliable ? group.best : group.other).push({ ms: row.timeMs, warmup: p.warmup === true });
     groups.set(key, group);
   }
   if (groups.size === 0) return;
@@ -300,8 +317,10 @@ async function preprocessing(c: Context, summary: ExperimentSummary) {
     (a, b) => a.graphId.localeCompare(b.graphId) || a.landmarks - b.landmarks,
   );
   for (const g of sorted) {
-    const reliable = g.best.length > 0;
-    const samples = reliable ? g.best : g.other;
+    const best = latestSeries(g.best);
+    const reliable = best.length > 0;
+    const samples = reliable ? best : latestSeries(g.other);
+    if (samples.length === 0) continue;
     const ms = median(samples);
     const mib = Number(g.bytes) / 2 ** 20;
     const rowsOfGraph = summary.rows.filter((r) => r.graphId === g.graphId);
@@ -328,6 +347,8 @@ async function preprocessing(c: Context, summary: ExperimentSummary) {
     [
       `# Передобчислення ALT і точка беззбитковості: ${experiment.name} №${experiment.id}`,
       '',
+      'Час — медіана найновішої серії вимірів графа й кількості орієнтирів.',
+      '',
       'Запитів до окупності = час передобчислення / (медіана часу A* − медіана часу ALT). «—»: ALT не швидший за A*.',
       '',
       toMarkdown(header, text),
@@ -347,7 +368,12 @@ async function figures(
   const dir = join(out, slug(experiment.name));
   await mkdir(dir, { recursive: true });
   const c: Context = { db, dir, experiment, series: seriesOf(experiment), names, files: [] };
-  await writeFile(join(dir, 'conditions.md'), conditionsMarkdown(experiment));
+  const notes = RUN_NOTES[experiment.id];
+  await writeFile(
+    join(dir, 'conditions.md'),
+    conditionsMarkdown(experiment) +
+      (notes ? ['', '## Примітки', '', ...notes.map((n) => `- ${n}`), ''].join('\n') : ''),
+  );
   c.files.push({ file: 'conditions.md', caption: 'Умови вимірювання' });
 
   const summary = await experimentSummary(db, experiment.id);

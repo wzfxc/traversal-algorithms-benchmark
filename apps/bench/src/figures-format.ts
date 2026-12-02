@@ -233,3 +233,22 @@ export function breakEven(preprocessingMs: number, astarMs: number, altMs: numbe
   const saved = astarMs - altMs;
   return saved > 0 ? Math.ceil(preprocessingMs / saved) : null;
 }
+
+/**
+ * The timings of the newest series among the measurements of one preprocessing, in the order they
+ * were recorded. `bench preprocess` begins every series with a warm-up build, so that a new
+ * measurement replaces the older ones instead of being mixed with them.
+ */
+export function latestSeries(builds: readonly { ms: number; warmup: boolean }[]): number[] {
+  let latest: number[] = [];
+  let current: number[] | undefined;
+  for (const build of builds) {
+    if (build.warmup) {
+      current = undefined;
+      continue;
+    }
+    if (!current) latest = current = [];
+    current.push(build.ms);
+  }
+  return latest;
+}
