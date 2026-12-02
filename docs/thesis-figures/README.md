@@ -144,7 +144,7 @@
 - [scatter-cherkasy.svg](E5/scatter-cherkasy.svg) — Час і якість кожного запуску, Черкаська область
 - [scatter-cherkasy.png](E5/scatter-cherkasy.png) — Час і якість кожного запуску, Черкаська область
 
-## E6 (№78)
+## E6 (№85)
 
 - [conditions.md](E6/conditions.md) — Умови вимірювання
 - [summary.csv](E6/summary.csv) — Зведення
@@ -168,7 +168,7 @@
 - [preprocessing.csv](E6/preprocessing.csv) — Передобчислення ALT
 - [preprocessing.md](E6/preprocessing.md) — Передобчислення ALT
 
-## E7 (№83)
+## E7 (№87)
 
 - [conditions.md](E7/conditions.md) — Умови вимірювання
 - [summary.csv](E7/summary.csv) — Зведення
@@ -182,7 +182,7 @@
 - [scatter-ukraine-major.svg](E7/scatter-ukraine-major.svg) — Час і якість кожного запуску, Магістралі України
 - [scatter-ukraine-major.png](E7/scatter-ukraine-major.png) — Час і якість кожного запуску, Магістралі України
 
-## E8 (№80)
+## E8 (№89)
 
 - [conditions.md](E8/conditions.md) — Умови вимірювання
 - [summary.csv](E8/summary.csv) — Зведення

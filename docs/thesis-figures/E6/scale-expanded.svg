@@ -84,7 +84,7 @@
 <path d="M-1 -1.5l115.7 0l0 17l-115.7 0Z" transform="translate(787.65 14.5)" fill="none" pointer-events="visible" ecmeta_series_index="4" ecmeta_data_index="4" ecmeta_ssr_type="legend" class="zr60-cls-402"></path>
 <path d="M-563.5 -5l1127.1 0l0 68l-1127.1 0Z" transform="translate(640 711)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr60-cls-397"></path>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:22px;font-family:Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="11" transform="translate(640 711)" fill="#18181b">Залежність від розміру графа: Розкрито вершин</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="37" transform="translate(640 711)" fill="#62626a">E6 №78. 12th Gen Intel(R) Core(TM) i5-12450H, 16 ГБ, Windows 11 Pro, Node v26.13.1, від мережі, режим «найвища продуктивність», </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="37" transform="translate(640 711)" fill="#62626a">E6 №85. 12th Gen Intel(R) Core(TM) i5-12450H, 16 ГБ, Windows 11 Pro, Node v26.13.1, від мережі, режим «найвища продуктивність», </text>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="51" transform="translate(640 711)" fill="#62626a">план «Збалансований», 02.12.2026. Різниці часу менші за 7 % не значущі.</text>
 <defs >
 <clipPath id="zr60-c0">

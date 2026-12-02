@@ -32,35 +32,35 @@
 <text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" y="8" transform="translate(856.7733 590)" fill="#62626a">1 000 000</text>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, sans-serif;" xml:space="preserve" y="8" transform="translate(1225.16 590)" fill="#62626a">10 000 000</text>
 <g clip-path="url(#zr59-c0)">
-<path d="M123.5 429.2L461.7 306.1L873.8 148.8" fill="none" pointer-events="visible" stroke="#009E73" stroke-width="2" stroke-linejoin="bevel" class="zr59-cls-393"></path>
+<path d="M123.5 434.2L461.7 314.1L873.8 161.2" fill="none" pointer-events="visible" stroke="#009E73" stroke-width="2" stroke-linejoin="bevel" class="zr59-cls-393"></path>
 </g>
 <g clip-path="url(#zr59-c1)">
-<path d="M123.5 502.4L461.7 359.4L873.8 217.2" fill="none" pointer-events="visible" stroke="#8E44AD" stroke-width="2" stroke-linejoin="bevel" class="zr59-cls-393"></path>
+<path d="M123.5 506.2L461.7 368.7L873.8 229.9" fill="none" pointer-events="visible" stroke="#8E44AD" stroke-width="2" stroke-linejoin="bevel" class="zr59-cls-393"></path>
 </g>
 <g clip-path="url(#zr59-c2)">
-<path d="M123.5 519.3L461.7 384.8L873.8 243.1" fill="none" pointer-events="visible" stroke="#8E44AD" stroke-width="2" stroke-dasharray="8,4" stroke-linejoin="bevel" class="zr59-cls-393"></path>
+<path d="M123.5 524.9L461.7 393L873.8 255.8" fill="none" pointer-events="visible" stroke="#8E44AD" stroke-width="2" stroke-dasharray="8,4" stroke-linejoin="bevel" class="zr59-cls-393"></path>
 </g>
 <g clip-path="url(#zr59-c3)">
-<path d="M123.5 521.7L461.7 400L873.8 250.7" fill="none" pointer-events="visible" stroke="#8E44AD" stroke-width="2" stroke-dasharray="2" stroke-linejoin="bevel" class="zr59-cls-393"></path>
+<path d="M123.5 525.9L461.7 408.4L873.8 266.9" fill="none" pointer-events="visible" stroke="#8E44AD" stroke-width="2" stroke-dasharray="2" stroke-linejoin="bevel" class="zr59-cls-393"></path>
 </g>
 <g clip-path="url(#zr59-c4)">
-<path d="M123.5 509.5L461.7 395.6L873.8 253.1" fill="none" pointer-events="visible" stroke="#8E44AD" stroke-width="2" stroke-dasharray="8,4" stroke-linejoin="bevel" class="zr59-cls-393"></path>
+<path d="M123.5 513.9L461.7 404.8L873.8 267.6" fill="none" pointer-events="visible" stroke="#8E44AD" stroke-width="2" stroke-dasharray="8,4" stroke-linejoin="bevel" class="zr59-cls-393"></path>
 </g>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,123.5442,429.2002)" fill="#009E73" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-394"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,461.6971,306.0854)" fill="#009E73" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-394"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,873.8083,148.7788)" fill="#009E73" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-394"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,123.5442,502.4442)" fill="#8E44AD" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,461.6971,359.4259)" fill="#8E44AD" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,873.8083,217.2172)" fill="#8E44AD" ecmeta_series_index="1" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,123.5442,519.3137)" fill="#8E44AD" ecmeta_series_index="2" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,461.6971,384.8234)" fill="#8E44AD" ecmeta_series_index="2" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,873.8083,243.0777)" fill="#8E44AD" ecmeta_series_index="2" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,123.5442,521.7358)" fill="#8E44AD" ecmeta_series_index="3" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,461.6971,400.0444)" fill="#8E44AD" ecmeta_series_index="3" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,873.8083,250.7118)" fill="#8E44AD" ecmeta_series_index="3" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,123.5442,509.4583)" fill="#8E44AD" ecmeta_series_index="4" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,461.6971,395.6131)" fill="#8E44AD" ecmeta_series_index="4" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
-<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,873.8083,253.141)" fill="#8E44AD" ecmeta_series_index="4" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,123.5442,434.2224)" fill="#009E73" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-394"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,461.6971,314.0856)" fill="#009E73" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-394"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,873.8083,161.1741)" fill="#009E73" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-394"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,123.5442,506.1838)" fill="#8E44AD" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,461.6971,368.7197)" fill="#8E44AD" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,873.8083,229.9063)" fill="#8E44AD" ecmeta_series_index="1" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,123.5442,524.9462)" fill="#8E44AD" ecmeta_series_index="2" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,461.6971,392.9983)" fill="#8E44AD" ecmeta_series_index="2" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,873.8083,255.8007)" fill="#8E44AD" ecmeta_series_index="2" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,123.5442,525.9272)" fill="#8E44AD" ecmeta_series_index="3" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,461.6971,408.3849)" fill="#8E44AD" ecmeta_series_index="3" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,873.8083,266.8747)" fill="#8E44AD" ecmeta_series_index="3" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,123.5442,513.8863)" fill="#8E44AD" ecmeta_series_index="4" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,461.6971,404.7664)" fill="#8E44AD" ecmeta_series_index="4" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
+<path d="M-1 -1l2 0l0 2l-2 0Z" transform="matrix(4,0,0,4,873.8083,267.6263)" fill="#8E44AD" ecmeta_series_index="4" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr59-cls-395"></path>
 <path d="M-5 -5l534.6 0l0 27l-534.6 0Z" transform="translate(377.69 13)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr59-cls-391"></path>
 <path d="M0 7L25 7" transform="translate(378.69 14.5)" fill="#000" stroke="#009E73" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="zr59-cls-391"></path>
 <path d="M18.1 7A5.6 5.6 0 1 1 18.1 6.4A5.6 5.6 0 0 1 18.1 7" transform="translate(378.69 14.5)" fill="#009E73" class="zr59-cls-391"></path>
@@ -84,7 +84,7 @@
 <path d="M-1 -1.5l115.7 0l0 17l-115.7 0Z" transform="translate(787.65 14.5)" fill="none" pointer-events="visible" ecmeta_series_index="4" ecmeta_data_index="4" ecmeta_ssr_type="legend" class="zr59-cls-396"></path>
 <path d="M-563.5 -5l1127.1 0l0 68l-1127.1 0Z" transform="translate(640 711)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr59-cls-391"></path>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:22px;font-family:Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="11" transform="translate(640 711)" fill="#18181b">Залежність від розміру графа: Час, мс</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="37" transform="translate(640 711)" fill="#62626a">E6 №78. 12th Gen Intel(R) Core(TM) i5-12450H, 16 ГБ, Windows 11 Pro, Node v26.13.1, від мережі, режим «найвища продуктивність», </text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="37" transform="translate(640 711)" fill="#62626a">E6 №85. 12th Gen Intel(R) Core(TM) i5-12450H, 16 ГБ, Windows 11 Pro, Node v26.13.1, від мережі, режим «найвища продуктивність», </text>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:Arial, sans-serif;" xml:space="preserve" y="51" transform="translate(640 711)" fill="#62626a">план «Збалансований», 02.12.2026. Різниці часу менші за 7 % не значущі.</text>
 <defs >
 <clipPath id="zr59-c0">
