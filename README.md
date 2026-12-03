@@ -48,6 +48,11 @@ docker compose up        # db, api, web
 - **Розмір.** Витяг і кеш у `data/raw/` — близько 1,5 ГБ, готові графи в `data/graphs/` — близько 570 МБ (найбільший, уся Україна, 198 МБ).
 - **Docker не потрібен для збирання.** Він потрібен лише для `db`, `api` і `web` (і за бажанням для образу `pipeline`). Простіше зібрати графи локально, у venv з Python 3.11+ (нижче), і лише потім запускати `docker compose up`.
 
+**Власні копії (Google Drive).** Це ті дані, на яких виконано експерименти роботи:
+
+- [`ukraine-261129.osm.pbf`](https://drive.google.com/file/d/1oZgQl1b22wi2dR75usqUhEDIW8GO2lgx/view?usp=sharing) — той самий витяг OpenStreetMap для України (зріз Geofabrik від 29.11.2026), сирі дані для збирання. Покладіть файл у `data/raw/geofabrik/` і запустіть збирання (`pnpm data:build --all`, команди нижче): будівник не завантажуватиме його вдруге, а лише звірить MD5.
+- [`graphs.rar`](https://drive.google.com/file/d/1GCzOtu08Gzp1rjPT3nzzu2P_UMynYZgi/view?usp=sharing) — уже зібрані графи; з ними витяг і Python не потрібні. Розпакуйте так, щоб файли `<id>.bin` і `<id>.meta.json` лежали безпосередньо в `data/graphs/`, і перевірте: `pnpm graph:info --all`.
+
 Усі графи перелічені в `data-pipeline/regions.yaml` і будуються власним потоковим будівником з одного зафіксованого витягу Geofabrik (886 МБ; завантажується під час першої збірки в `data/raw/geofabrik/`). Geofabrik зберігає датовані файли обмежений час, тому бережіть свою копію. Склад: місто Київ, 25 областей (Київська разом із Києвом, Крим із Севастополем), об'єднання 3, 6 і 12 областей, магістралі України й уся Україна. Таблиця — [docs/measurements/graphs.md](docs/measurements/graphs.md).
 
 Те саме через образ `pipeline` (необов'язково):
